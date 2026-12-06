@@ -2,13 +2,13 @@
 
 Unofficial personal planner for Hellfest 2027. Independent project, not affiliated with Hellfest.
 
-## v0.1.1 — development prototype
+## v0.2 — development prototype
 
 - Preliminary lineup: 307 entries, including an unannounced guest placeholder. Days, stages and spelling must be checked against the official lineup before release.
 - Search and filter bands by day, stage and preference.
 - Save priorities, previous attendance, favourite songs and notes locally.
 - Spotify search links, responsive layout and initial PWA/offline implementation.
-- Start/end times, genres and countries are intentionally null until verified.
+- Thursday: 50 sample set times transcribed from https://clashfinder.com/s/hf27/?rev=1 (not official). Friday through Sunday times remain pending. HellPredict metadata currently verified for four bands; other genres/countries remain null. Killswitch Engage replaces the erroneous All That Remains entry with a new stable ID. A–Z/Z–A sorting, individual favorite songs and albums, priority-colored stage schedule, and flame-H logo added. Existing newline-separated songs migrate on edit.
 
 ## Run locally
 
