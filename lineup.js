@@ -59,15 +59,16 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": "17:30",
     "end": "18:10",
-    "genre": "Punk rock",
+    "genre": "Punk rock / rock alternativo",
     "country": "Canadá",
     "status": "listed",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/billy-talent",
+    "metadataStatus": "verified",
     "runningOrder": 2,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Billy%20Talent"
+    "spotifyUrl": "https://open.spotify.com/search/Billy%20Talent",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "17-1-5",
@@ -114,11 +115,12 @@ window.LINEUP = [
     "country": "Suecia",
     "status": "listed",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/europe",
+    "metadataStatus": "verified",
     "runningOrder": 3,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Europe"
+    "spotifyUrl": "https://open.spotify.com/search/Europe",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "17-2-3",
@@ -127,15 +129,16 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": "01:10",
     "end": "02:10",
-    "genre": "Dark synthwave",
+    "genre": "Darksynth",
     "country": "Francia",
     "status": "listed",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/carpenter-brut",
+    "metadataStatus": "verified",
     "runningOrder": 5,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Carpenter%20Brut"
+    "spotifyUrl": "https://open.spotify.com/search/Carpenter%20Brut",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "17-2-4",
@@ -148,11 +151,12 @@ window.LINEUP = [
     "country": "Reino Unido",
     "status": "listed",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/british-lion",
+    "metadataStatus": "verified",
     "runningOrder": 2,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/British%20Lion"
+    "spotifyUrl": "https://open.spotify.com/search/British%20Lion",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "17-2-5",
@@ -437,11 +441,12 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/the-mars-volta",
+    "metadataStatus": "verified",
     "runningOrder": 5,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/The%20Mars%20Volta"
+    "spotifyUrl": "https://open.spotify.com/search/The%20Mars%20Volta",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "17-6-2",
@@ -705,15 +710,16 @@ window.LINEUP = [
     "stage": "Temple",
     "start": "21:05",
     "end": "22:05",
-    "genre": "Metal extremo / gótico",
+    "genre": "Metal extremo",
     "country": "Reino Unido",
     "status": "listed",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/cradle-of-filth",
+    "metadataStatus": "verified",
     "runningOrder": 4,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Cradle%20of%20Filth"
+    "spotifyUrl": "https://open.spotify.com/search/Cradle%20of%20Filth",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "17-9-3",
@@ -790,15 +796,16 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": "22:10",
     "end": "23:10",
-    "genre": "Metal gótico / doom",
+    "genre": "Metal gótico / doom metal",
     "country": "Reino Unido",
     "status": "listed",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/paradise-lost",
+    "metadataStatus": "verified",
     "runningOrder": 4,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Paradise%20Lost"
+    "spotifyUrl": "https://open.spotify.com/search/Paradise%20Lost",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "17-10-3",
@@ -811,11 +818,12 @@ window.LINEUP = [
     "country": "Portugal",
     "status": "listed",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/moonspell",
+    "metadataStatus": "verified",
     "runningOrder": 3,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Moonspell"
+    "spotifyUrl": "https://open.spotify.com/search/Moonspell",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "17-10-4",
@@ -881,15 +889,16 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": "20:50",
     "end": "21:50",
-    "genre": "Deathcore sinfónico",
+    "genre": "Deathcore",
     "country": "Estados Unidos",
     "status": "listed",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/lorna-shore",
+    "metadataStatus": "verified",
     "runningOrder": 7,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Lorna%20Shore"
+    "spotifyUrl": "https://open.spotify.com/search/Lorna%20Shore",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "18-1-3",
@@ -901,12 +910,13 @@ window.LINEUP = [
     "genre": "Metalcore / metal industrial",
     "country": "Estados Unidos",
     "status": "listed",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/motionless-in-white",
+    "metadataStatus": "verified",
     "runningOrder": 6,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Motionless%20in%20White"
+    "spotifyUrl": "https://open.spotify.com/search/Motionless%20in%20White",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "18-1-4",
@@ -915,15 +925,16 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": "16:50",
     "end": "17:40",
-    "genre": "Metalcore",
+    "genre": "Metalcore / metal alternativo",
     "country": "Estados Unidos",
     "status": "listed",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/i-prevail",
+    "metadataStatus": "verified",
     "runningOrder": 5,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/I%20Prevail"
+    "spotifyUrl": "https://open.spotify.com/search/I%20Prevail",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "18-1-5",
@@ -966,15 +977,16 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": "12:15",
     "end": "12:45",
-    "genre": "Post-hardcore",
+    "genre": "Metalcore / post-hardcore / emo",
     "country": "Reino Unido",
     "status": "listed",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/static-dress",
+    "metadataStatus": "verified",
     "runningOrder": 2,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Static%20Dress"
+    "spotifyUrl": "https://open.spotify.com/search/Static%20Dress",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "18-1-8",
@@ -1462,12 +1474,13 @@ window.LINEUP = [
     "genre": "Hard rock",
     "country": "Estados Unidos",
     "status": "listed",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/genres/aor",
+    "metadataStatus": "verified",
     "runningOrder": 8,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Blue%20%C3%96yster%20Cult"
+    "spotifyUrl": "https://open.spotify.com/search/Blue%20%C3%96yster%20Cult",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "18-5-3",
@@ -2377,15 +2390,16 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": "00:50",
     "end": "02:00",
-    "genre": "Big beat / electrónica",
+    "genre": "Big beat / rock electrónico",
     "country": "Reino Unido",
     "status": "listed",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/genres/electronic",
+    "metadataStatus": "verified",
     "runningOrder": 9,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/The%20Prodigy"
+    "spotifyUrl": "https://open.spotify.com/search/The%20Prodigy",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "19-1-3",
@@ -4476,12 +4490,13 @@ window.LINEUP = [
     "genre": "Doom metal",
     "country": "Italia",
     "status": "listed",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/messa",
+    "metadataStatus": "verified",
     "runningOrder": 5,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Messa"
+    "spotifyUrl": "https://open.spotify.com/search/Messa",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "20-5-5",
@@ -4833,12 +4848,13 @@ window.LINEUP = [
     "genre": "Thrash metal",
     "country": "Alemania",
     "status": "listed",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/genres/speed-metal",
+    "metadataStatus": "verified",
     "runningOrder": 8,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Kreator"
+    "spotifyUrl": "https://open.spotify.com/search/Kreator",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "20-8-2",
@@ -4850,12 +4866,13 @@ window.LINEUP = [
     "genre": "Thrash metal",
     "country": "Estados Unidos",
     "status": "listed",
-    "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional",
+    "metadataSource": "https://hellpredict.fr/groupes/overkill",
+    "metadataStatus": "verified",
     "runningOrder": 7,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Overkill"
+    "spotifyUrl": "https://open.spotify.com/search/Overkill",
+    "metadataChecked": "2026-12-06"
   },
   {
     "id": "20-8-3",
