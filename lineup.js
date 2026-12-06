@@ -1,4 +1,4 @@
-// Preliminary data. Thursday times: https://clashfinder.com/s/hf27/?rev=1 (not official). Metadata: HellPredict, partial.
+// Hellfest 2027 preliminary lineup. Exact Thursday sample times: https://clashfinder.com/s/hf27/?rev=1. Metadata status distinguishes HellPredict references and provisional editorial classifications.
 window.LINEUP = [
   {
     "id": "17-1-1",
@@ -7,10 +7,12 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": "23:35",
     "end": "01:05",
-    "genre": null,
-    "country": null,
+    "genre": "Pop punk",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "https://hellpredict.fr/groupes/blink-182",
+    "metadataStatus": "verified"
   },
   {
     "id": "17-1-2",
@@ -19,10 +21,12 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": "21:05",
     "end": "22:15",
-    "genre": null,
-    "country": null,
+    "genre": "Rock alternativo / post-hardcore / punk",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "https://hellpredict.fr/groupes/turnstile",
+    "metadataStatus": "verified"
   },
   {
     "id": "17-1-3",
@@ -35,7 +39,8 @@ window.LINEUP = [
     "country": "Canadá",
     "status": "listed",
     "metadataSource": "HellPredict",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataStatus": "previous"
   },
   {
     "id": "17-1-4",
@@ -44,10 +49,12 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": "17:30",
     "end": "18:10",
-    "genre": null,
-    "country": null,
+    "genre": "Punk rock",
+    "country": "Canadá",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-1-5",
@@ -56,10 +63,12 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": "16:00",
     "end": "16:40",
-    "genre": null,
-    "country": null,
+    "genre": "Ska punk",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-2-1",
@@ -68,10 +77,12 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": "22:20",
     "end": "23:30",
-    "genre": null,
-    "country": null,
+    "genre": "Glam metal",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-2-2",
@@ -80,10 +91,12 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": "20:00",
     "end": "21:00",
-    "genre": null,
-    "country": null,
+    "genre": "Hard rock",
+    "country": "Suecia",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-2-3",
@@ -92,10 +105,12 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": "01:10",
     "end": "02:10",
-    "genre": null,
-    "country": null,
+    "genre": "Dark synthwave",
+    "country": "Francia",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-2-4",
@@ -104,10 +119,12 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": "18:15",
     "end": "19:00",
-    "genre": null,
-    "country": null,
+    "genre": "Hard rock",
+    "country": "Reino Unido",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-2-5",
@@ -116,10 +133,12 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": "16:45",
     "end": "17:25",
-    "genre": null,
-    "country": null,
+    "genre": "Glam rock",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-3-1",
@@ -128,10 +147,12 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": "23:15",
     "end": "00:30",
-    "genre": null,
-    "country": null,
+    "genre": "Metal alternativo / groove metal",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "https://hellpredict.fr/genres/groove-metal",
+    "metadataStatus": "verified"
   },
   {
     "id": "17-3-2",
@@ -140,10 +161,12 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": "21:05",
     "end": "22:05",
-    "genre": null,
-    "country": null,
+    "genre": "Hardcore punk",
+    "country": "Australia",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-3-3",
@@ -164,10 +187,12 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": "19:05",
     "end": "19:55",
-    "genre": null,
-    "country": null,
+    "genre": "Industrial hip hop / punk",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-3-5",
@@ -176,10 +201,12 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": "16:00",
     "end": "16:40",
-    "genre": null,
-    "country": null,
+    "genre": "Punk rock",
+    "country": "Grecia",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-4-1",
@@ -188,10 +215,12 @@ window.LINEUP = [
     "stage": "Riot",
     "start": "00:35",
     "end": "01:50",
-    "genre": null,
-    "country": null,
+    "genre": "Hardcore punk",
+    "country": "Reino Unido",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-4-2",
@@ -200,10 +229,12 @@ window.LINEUP = [
     "stage": "Riot",
     "start": "22:10",
     "end": "23:10",
-    "genre": null,
-    "country": null,
+    "genre": "Punk rock",
+    "country": "Reino Unido",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-4-3",
@@ -212,10 +243,12 @@ window.LINEUP = [
     "stage": "Riot",
     "start": "20:00",
     "end": "21:00",
-    "genre": null,
-    "country": null,
+    "genre": "Hardcore punk",
+    "country": "Reino Unido",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-4-4",
@@ -224,10 +257,12 @@ window.LINEUP = [
     "stage": "Riot",
     "start": "18:15",
     "end": "19:00",
-    "genre": null,
-    "country": null,
+    "genre": "D-beat / hardcore punk",
+    "country": "Reino Unido",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-4-5",
@@ -248,10 +283,12 @@ window.LINEUP = [
     "stage": "Valley",
     "start": "23:15",
     "end": "00:30",
-    "genre": null,
-    "country": null,
+    "genre": "Rock psicodélico",
+    "country": "Australia",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-5-2",
@@ -260,10 +297,12 @@ window.LINEUP = [
     "stage": "Valley",
     "start": "21:05",
     "end": "22:05",
-    "genre": null,
-    "country": null,
+    "genre": "Country alternativo",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-5-3",
@@ -272,10 +311,12 @@ window.LINEUP = [
     "stage": "Valley",
     "start": "19:05",
     "end": "19:55",
-    "genre": null,
-    "country": null,
+    "genre": "Rock alternativo",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-5-4",
@@ -284,10 +325,12 @@ window.LINEUP = [
     "stage": "Valley",
     "start": "17:30",
     "end": "18:10",
-    "genre": null,
-    "country": null,
+    "genre": "Rock psicodélico",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-5-5",
@@ -296,10 +339,12 @@ window.LINEUP = [
     "stage": "Valley",
     "start": "16:00",
     "end": "16:40",
-    "genre": null,
-    "country": null,
+    "genre": "Garage rock",
+    "country": "Suiza",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-6-1",
@@ -308,10 +353,12 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": "00:35",
     "end": "01:50",
-    "genre": null,
-    "country": null,
+    "genre": "Rock progresivo",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-6-2",
@@ -320,10 +367,12 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": "22:10",
     "end": "23:10",
-    "genre": null,
-    "country": null,
+    "genre": "Post-rock",
+    "country": "Japón",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-6-3",
@@ -332,10 +381,12 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": "20:00",
     "end": "21:00",
-    "genre": null,
-    "country": null,
+    "genre": "Post-rock",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-6-4",
@@ -344,10 +395,12 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": "18:15",
     "end": "19:00",
-    "genre": null,
-    "country": null,
+    "genre": "Post-rock",
+    "country": "Australia",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-6-5",
@@ -356,10 +409,12 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": "16:45",
     "end": "17:25",
-    "genre": null,
-    "country": null,
+    "genre": "Post-rock",
+    "country": "Bélgica",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-7-1",
@@ -368,10 +423,12 @@ window.LINEUP = [
     "stage": "Altar",
     "start": "23:15",
     "end": "00:30",
-    "genre": null,
-    "country": null,
+    "genre": "Death metal",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-7-2",
@@ -380,10 +437,12 @@ window.LINEUP = [
     "stage": "Altar",
     "start": "21:05",
     "end": "22:05",
-    "genre": null,
-    "country": null,
+    "genre": "Death metal",
+    "country": "Reino Unido",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-7-3",
@@ -392,10 +451,12 @@ window.LINEUP = [
     "stage": "Altar",
     "start": "19:05",
     "end": "19:55",
-    "genre": null,
-    "country": null,
+    "genre": "Death metal",
+    "country": "Países Bajos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-7-4",
@@ -404,10 +465,12 @@ window.LINEUP = [
     "stage": "Altar",
     "start": "17:30",
     "end": "18:10",
-    "genre": null,
-    "country": null,
+    "genre": "Death metal",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-7-5",
@@ -416,10 +479,12 @@ window.LINEUP = [
     "stage": "Altar",
     "start": "16:00",
     "end": "16:40",
-    "genre": null,
-    "country": null,
+    "genre": "Death metal",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-8-1",
@@ -428,10 +493,12 @@ window.LINEUP = [
     "stage": "Forge",
     "start": "00:35",
     "end": "01:50",
-    "genre": null,
-    "country": null,
+    "genre": "Metal sinfónico",
+    "country": "Suecia",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-8-2",
@@ -440,10 +507,12 @@ window.LINEUP = [
     "stage": "Forge",
     "start": "22:10",
     "end": "23:10",
-    "genre": null,
-    "country": null,
+    "genre": "Metal progresivo",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-8-3",
@@ -452,10 +521,12 @@ window.LINEUP = [
     "stage": "Forge",
     "start": "20:00",
     "end": "21:00",
-    "genre": null,
-    "country": null,
+    "genre": "Heavy metal",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-8-4",
@@ -464,10 +535,12 @@ window.LINEUP = [
     "stage": "Forge",
     "start": "18:15",
     "end": "19:00",
-    "genre": null,
-    "country": null,
+    "genre": "Heavy metal",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-8-5",
@@ -488,10 +561,12 @@ window.LINEUP = [
     "stage": "Temple",
     "start": "23:15",
     "end": "00:30",
-    "genre": null,
-    "country": null,
+    "genre": "Black metal sinfónico",
+    "country": "Noruega",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-9-2",
@@ -500,10 +575,12 @@ window.LINEUP = [
     "stage": "Temple",
     "start": "21:05",
     "end": "22:05",
-    "genre": null,
-    "country": null,
+    "genre": "Metal extremo / gótico",
+    "country": "Reino Unido",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-9-3",
@@ -512,10 +589,12 @@ window.LINEUP = [
     "stage": "Temple",
     "start": "19:05",
     "end": "19:55",
-    "genre": null,
-    "country": null,
+    "genre": "Black metal vanguardista",
+    "country": "Noruega",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-9-4",
@@ -524,10 +603,12 @@ window.LINEUP = [
     "stage": "Temple",
     "start": "17:30",
     "end": "18:10",
-    "genre": null,
-    "country": null,
+    "genre": "Black metal vanguardista",
+    "country": "Japón",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-9-5",
@@ -536,10 +617,12 @@ window.LINEUP = [
     "stage": "Temple",
     "start": "16:00",
     "end": "16:40",
-    "genre": null,
-    "country": null,
+    "genre": "Black metal",
+    "country": "Noruega",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-10-1",
@@ -548,10 +631,12 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": "00:35",
     "end": "01:50",
-    "genre": null,
-    "country": null,
+    "genre": "Metal extremo / doom",
+    "country": "Suiza",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-10-2",
@@ -560,10 +645,12 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": "22:10",
     "end": "23:10",
-    "genre": null,
-    "country": null,
+    "genre": "Metal gótico / doom",
+    "country": "Reino Unido",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-10-3",
@@ -572,10 +659,12 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": "20:00",
     "end": "21:00",
-    "genre": null,
-    "country": null,
+    "genre": "Metal gótico",
+    "country": "Portugal",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-10-4",
@@ -584,10 +673,12 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": "18:15",
     "end": "19:00",
-    "genre": null,
-    "country": null,
+    "genre": "Rock gótico",
+    "country": "Francia",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "17-10-5",
@@ -596,10 +687,12 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": "16:45",
     "end": "17:25",
-    "genre": null,
-    "country": null,
+    "genre": "Rock gótico / shoegaze",
+    "country": "Reino Unido",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-1-1",
@@ -611,7 +704,8 @@ window.LINEUP = [
     "genre": "Metalcore melódico",
     "country": "Australia",
     "status": "listed",
-    "metadataSource": "HellPredict"
+    "metadataSource": "HellPredict",
+    "metadataStatus": "previous"
   },
   {
     "id": "18-1-2",
@@ -620,9 +714,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Deathcore sinfónico",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-1-3",
@@ -631,9 +727,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore / metal industrial",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-1-4",
@@ -642,9 +740,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-1-5",
@@ -653,9 +753,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-hardcore",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-1-6",
@@ -664,9 +766,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rap metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-1-7",
@@ -675,9 +779,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-hardcore",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-1-8",
@@ -697,9 +803,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metal alternativo / rock alternativo",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/alternative-rock",
+    "metadataStatus": "verified"
   },
   {
     "id": "18-2-2",
@@ -708,9 +816,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metal industrial",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-2-killswitch-engage",
@@ -722,7 +832,8 @@ window.LINEUP = [
     "genre": "Metalcore melódico",
     "country": "Estados Unidos",
     "status": "listed",
-    "metadataSource": "HellPredict"
+    "metadataSource": "HellPredict",
+    "metadataStatus": "previous"
   },
   {
     "id": "18-2-4",
@@ -731,9 +842,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rap metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-2-5",
@@ -742,9 +855,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metal industrial",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-2-6",
@@ -753,9 +868,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-grunge",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-2-7",
@@ -764,9 +881,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore / thrash metal",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-2-8",
@@ -786,9 +905,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Deathcore",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-3-1",
@@ -797,9 +918,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-3-2",
@@ -808,9 +931,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-3-3",
@@ -819,9 +944,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-3-4",
@@ -830,9 +957,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-3-5",
@@ -841,9 +970,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-3-6",
@@ -852,9 +983,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-3-7",
@@ -863,9 +996,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-3-8",
@@ -885,9 +1020,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Punk rock",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-4-2",
@@ -896,9 +1033,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Skate punk",
+    "country": "Suecia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-4-3",
@@ -907,9 +1046,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Punk rock",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-4-4",
@@ -918,9 +1059,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/groupes/angel-dust",
+    "metadataStatus": "verified"
   },
   {
     "id": "18-4-5",
@@ -929,9 +1072,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-4-6",
@@ -951,9 +1096,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Punk rock",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-4-8",
@@ -984,9 +1131,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hard rock / blues rock",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-5-2",
@@ -995,9 +1144,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hard rock",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-5-3",
@@ -1006,9 +1157,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Dark folk / blues",
+    "country": "Polonia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-5-4",
@@ -1028,9 +1181,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Stoner rock",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-5-6",
@@ -1039,9 +1194,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock oscuro",
+    "country": "Países Bajos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-5-7",
@@ -1050,9 +1207,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock alternativo / stoner",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-5-8",
@@ -1061,9 +1220,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock psicodélico",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-5-9",
@@ -1083,9 +1244,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Stoner metal / sludge metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/stoner-rock",
+    "metadataStatus": "verified"
   },
   {
     "id": "18-6-2",
@@ -1094,9 +1257,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Zeuhl / rock progresivo",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-6-3",
@@ -1105,9 +1270,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Doom metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-6-4",
@@ -1116,9 +1283,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Doom metal",
+    "country": "Suecia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-6-5",
@@ -1138,9 +1307,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock alternativo",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-6-7",
@@ -1149,9 +1320,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Sludge metal",
+    "country": "Bélgica",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-6-8",
@@ -1171,9 +1344,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Doom / sludge metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-7-1",
@@ -1182,9 +1357,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Grindcore / death metal",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/grindcore",
+    "metadataStatus": "verified"
   },
   {
     "id": "18-7-2",
@@ -1193,9 +1370,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Deathgrind",
+    "country": "México",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/grindcore",
+    "metadataStatus": "verified"
   },
   {
     "id": "18-7-3",
@@ -1204,9 +1383,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Grindcore",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/grindcore",
+    "metadataStatus": "verified"
   },
   {
     "id": "18-7-4",
@@ -1215,9 +1396,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal / goregrind",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/grindcore",
+    "metadataStatus": "verified"
   },
   {
     "id": "18-7-5",
@@ -1226,9 +1409,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal melódico",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-7-6",
@@ -1237,9 +1422,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Slam death metal",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-7-7",
@@ -1248,9 +1435,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Slam death metal",
+    "country": "Bielorrusia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-7-8",
@@ -1259,9 +1448,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Goregrind",
+    "country": "Bélgica",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-7-9",
@@ -1270,9 +1461,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Grindcore",
+    "country": "Alemania",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-8-1",
@@ -1281,9 +1474,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Thrash metal / metal progresivo",
+    "country": "Suiza",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/groove-metal",
+    "metadataStatus": "verified"
   },
   {
     "id": "18-8-2",
@@ -1292,9 +1487,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Thrash / metal industrial",
+    "country": "Brasil / Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-8-3",
@@ -1303,9 +1500,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Thrash metal / groove metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/groove-metal",
+    "metadataStatus": "verified"
   },
   {
     "id": "18-8-4",
@@ -1314,9 +1513,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Thrash metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-8-5",
@@ -1325,9 +1526,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Thrash metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-8-6",
@@ -1336,9 +1539,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Thrash / groove metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-8-7",
@@ -1347,9 +1552,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Thrash / death metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-8-8",
@@ -1369,9 +1576,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Thrash metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-9-1",
@@ -1380,9 +1589,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Folk metal / death metal melódico",
+    "country": "Finlandia",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/melodic-death-metal",
+    "metadataStatus": "verified"
   },
   {
     "id": "18-9-2",
@@ -1391,9 +1602,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal / folk metal",
+    "country": "Irlanda",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-9-3",
@@ -1402,9 +1615,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Folk rock",
+    "country": "Alemania",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-9-4",
@@ -1413,9 +1628,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Folk metal",
+    "country": "Finlandia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-9-5",
@@ -1424,9 +1641,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock / metal",
+    "country": "Irlanda",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-9-6",
@@ -1435,9 +1654,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metal progresivo / black metal",
+    "country": "Noruega",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-9-7",
@@ -1446,9 +1667,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Folk metal",
+    "country": "Alemania",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-9-8",
@@ -1457,9 +1680,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Dark folk",
+    "country": "Chequia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-9-9",
@@ -1479,9 +1704,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal / metal progresivo",
+    "country": "Noruega",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/progressive-metal",
+    "metadataStatus": "verified"
   },
   {
     "id": "18-10-2",
@@ -1490,9 +1717,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal / rock progresivo",
+    "country": "Islandia",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/progressive-metal",
+    "metadataStatus": "verified"
   },
   {
     "id": "18-10-3",
@@ -1501,9 +1730,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal",
+    "country": "Alemania",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-10-4",
@@ -1512,9 +1743,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-black metal",
+    "country": "Austria",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-10-5",
@@ -1523,9 +1756,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metal progresivo",
+    "country": "Islandia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-10-6",
@@ -1534,9 +1769,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Atmospheric black metal",
+    "country": "Austria",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-10-7",
@@ -1545,9 +1782,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Atmospheric black metal",
+    "country": "Italia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-10-8",
@@ -1556,9 +1795,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal vanguardista",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "18-10-9",
@@ -1567,9 +1808,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal progresivo",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-1-1",
@@ -1578,9 +1821,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metal alternativo",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-1-2",
@@ -1589,9 +1834,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Big beat / electrónica",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-1-3",
@@ -1600,9 +1847,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Heavy metal / hard rock / rock alternativo",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/alternative-rock",
+    "metadataStatus": "verified"
   },
   {
     "id": "19-1-4",
@@ -1611,9 +1860,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Funk metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-1-5",
@@ -1622,9 +1873,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metal alternativo",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-1-6",
@@ -1633,9 +1886,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock alternativo",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-1-7",
@@ -1644,9 +1899,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-1-8",
@@ -1655,9 +1912,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock alternativo",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-1-9",
@@ -1666,9 +1925,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock alternativo",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-2-1",
@@ -1677,9 +1938,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Heavy metal / NWOBHM",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/nwobhm",
+    "metadataStatus": "verified"
   },
   {
     "id": "19-2-2",
@@ -1688,9 +1951,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hard rock",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-2-3",
@@ -1699,9 +1964,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Heavy metal",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-2-4",
@@ -1710,9 +1977,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock alternativo",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-2-5",
@@ -1732,9 +2001,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Power / thrash metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-2-7",
@@ -1754,9 +2025,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Heavy metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-3-1",
@@ -1765,9 +2038,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-3-2",
@@ -1787,9 +2062,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Canadá",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-3-4",
@@ -1798,9 +2075,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-3-5",
@@ -1809,9 +2088,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-3-6",
@@ -1853,9 +2134,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-4-1",
@@ -1864,9 +2147,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-punk",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-4-2",
@@ -1875,9 +2160,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-punk",
+    "country": "Suecia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-4-3",
@@ -1886,9 +2173,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-punk / hardcore",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-4-4",
@@ -1897,9 +2186,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock alternativo",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-4-5",
@@ -1908,9 +2199,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-punk",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-4-6",
@@ -1919,9 +2212,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-punk",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-4-7",
@@ -1930,9 +2225,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Punk rock",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-4-8",
@@ -1941,9 +2238,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Garage punk",
+    "country": "Australia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-4-9",
@@ -1963,9 +2262,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hard rock / blues rock",
+    "country": "Suecia",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/stoner-rock",
+    "metadataStatus": "verified"
   },
   {
     "id": "19-5-2",
@@ -1974,9 +2275,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Stoner rock",
+    "country": "Noruega",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-5-3",
@@ -1985,9 +2288,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Drone metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-5-4",
@@ -1996,9 +2301,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock psicodélico / stoner",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-5-5",
@@ -2007,9 +2314,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Sludge metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-5-6",
@@ -2018,9 +2327,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Stoner rock",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-5-7",
@@ -2029,9 +2340,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Stoner / doom",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-5-8",
@@ -2040,9 +2353,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock psicodélico",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-5-9",
@@ -2062,9 +2377,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-6-2",
@@ -2073,9 +2390,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Screamo / post-rock",
+    "country": "Japón",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-6-3",
@@ -2084,9 +2403,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Drone / experimental metal",
+    "country": "Japón",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-6-4",
@@ -2095,9 +2416,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hip hop experimental",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-6-5",
@@ -2117,9 +2440,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal / hardcore",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-6-7",
@@ -2128,9 +2453,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-hardcore",
+    "country": "Canadá",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-6-8",
@@ -2150,9 +2477,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Doom metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-7-1",
@@ -2161,9 +2490,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal melódico",
+    "country": "Finlandia",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/melodic-death-metal",
+    "metadataStatus": "verified"
   },
   {
     "id": "19-7-2",
@@ -2172,9 +2503,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal melódico",
+    "country": "Suecia",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/melodic-death-metal",
+    "metadataStatus": "verified"
   },
   {
     "id": "19-7-3",
@@ -2183,9 +2516,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal melódico",
+    "country": "Finlandia",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/melodic-death-metal",
+    "metadataStatus": "verified"
   },
   {
     "id": "19-7-4",
@@ -2194,9 +2529,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal progresivo",
+    "country": "Chile",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-7-5",
@@ -2205,9 +2542,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal melódico",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-7-6",
@@ -2216,9 +2555,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal progresivo",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-7-7",
@@ -2227,9 +2568,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal melódico",
+    "country": "Finlandia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-7-8",
@@ -2238,9 +2581,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal melódico",
+    "country": "Alemania",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-7-9",
@@ -2249,9 +2594,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal melódico",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-8-1",
@@ -2260,9 +2607,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Heavy metal",
+    "country": "Alemania",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-8-2",
@@ -2271,9 +2620,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hard rock",
+    "country": "Alemania",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-8-3",
@@ -2282,9 +2633,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hard rock / heavy metal",
+    "country": "Suecia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-8-4",
@@ -2293,9 +2646,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Heavy / power metal",
+    "country": "Alemania",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-8-5",
@@ -2315,9 +2670,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Heavy metal",
+    "country": "Alemania",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-8-7",
@@ -2326,9 +2683,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Heavy metal",
+    "country": "Suecia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-8-8",
@@ -2348,9 +2707,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Thrash metal",
+    "country": "España",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-9-1",
@@ -2359,9 +2720,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal sinfónico",
+    "country": "Noruega",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-9-2",
@@ -2370,9 +2733,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Speed / black metal",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-9-3",
@@ -2381,9 +2746,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal",
+    "country": "Noruega",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-9-4",
@@ -2392,9 +2759,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal",
+    "country": "Chequia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-9-5",
@@ -2403,9 +2772,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Depressive black metal",
+    "country": "Australia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-9-6",
@@ -2414,9 +2785,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal",
+    "country": "Italia / Noruega",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-9-7",
@@ -2425,9 +2798,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal",
+    "country": "Noruega",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-9-8",
@@ -2436,9 +2811,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-9-9",
@@ -2458,9 +2835,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Dark synthwave",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-10-2",
@@ -2469,9 +2848,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metal industrial / black metal",
+    "country": "Suiza",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-10-3",
@@ -2480,9 +2861,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metal gótico",
+    "country": "Alemania",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-10-4",
@@ -2491,9 +2874,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Industrial metal",
+    "country": "Noruega / Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-10-5",
@@ -2502,9 +2887,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Darkwave / post-punk",
+    "country": "Alemania / Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-10-6",
@@ -2513,9 +2900,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Industrial rock",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-10-7",
@@ -2524,9 +2913,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock gótico",
+    "country": "Suiza",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-10-8",
@@ -2535,9 +2926,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Industrial metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "19-10-9",
@@ -2546,9 +2939,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Darkwave / industrial rock",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-1-1",
@@ -2557,9 +2952,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal / metal progresivo",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/groove-metal",
+    "metadataStatus": "verified"
   },
   {
     "id": "20-1-2",
@@ -2568,9 +2965,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-1-3",
@@ -2579,9 +2978,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Nu metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-1-4",
@@ -2590,9 +2991,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore / crossover thrash",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/groove-metal",
+    "metadataStatus": "verified"
   },
   {
     "id": "20-1-5",
@@ -2601,9 +3004,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore progresivo",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-1-6",
@@ -2612,9 +3017,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death / thrash metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-1-7",
@@ -2623,9 +3030,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore / rock alternativo",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-1-8",
@@ -2634,9 +3043,11 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Grunge / rock alternativo",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-2-1",
@@ -2645,9 +3056,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock / metal alternativo",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-2-2",
@@ -2659,7 +3072,8 @@ window.LINEUP = [
     "genre": "Metalcore melódico",
     "country": "Reino Unido",
     "status": "listed",
-    "metadataSource": "HellPredict"
+    "metadataSource": "HellPredict",
+    "metadataStatus": "previous"
   },
   {
     "id": "20-2-3",
@@ -2668,9 +3082,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-grunge / nu metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-2-4",
@@ -2679,9 +3095,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock alternativo",
+    "country": "Canadá / Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-2-5",
@@ -2690,9 +3108,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock alternativo",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-2-6",
@@ -2701,9 +3121,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Pop punk / rock alternativo",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-2-7",
@@ -2712,9 +3134,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Pop alternativo",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-2-8",
@@ -2734,9 +3158,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore / mathcore",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-3-2",
@@ -2745,9 +3171,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-3-3",
@@ -2756,9 +3184,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore / hardcore",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-3-4",
@@ -2767,9 +3197,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Beatdown hardcore",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-3-5",
@@ -2778,9 +3210,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-3-6",
@@ -2789,9 +3223,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal / hardcore",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-3-7",
@@ -2800,9 +3236,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Punk / hardcore",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-3-8",
@@ -2822,9 +3260,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Punk rock",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-4-2",
@@ -2833,9 +3273,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Punk rock",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-4-3",
@@ -2844,9 +3286,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Punk rock",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-4-4",
@@ -2855,9 +3299,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Ska punk",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-4-5",
@@ -2866,9 +3312,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Punk rock",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-4-6",
@@ -2877,9 +3325,11 @@ window.LINEUP = [
     "stage": "Riot",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rap punk",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-4-7",
@@ -2910,9 +3360,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Stoner rock / hard rock",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/stoner-rock",
+    "metadataStatus": "verified"
   },
   {
     "id": "20-5-2",
@@ -2921,9 +3373,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Stoner rock / desert rock",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/stoner-rock",
+    "metadataStatus": "verified"
   },
   {
     "id": "20-5-3",
@@ -2932,9 +3386,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Stoner rock",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-5-4",
@@ -2943,9 +3399,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Doom metal",
+    "country": "Italia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-5-5",
@@ -2954,9 +3412,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Doom / psicodelia",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-5-6",
@@ -2965,9 +3425,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Doom metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-5-7",
@@ -2976,9 +3438,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Sludge / noise rock",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-5-8",
@@ -2987,9 +3451,11 @@ window.LINEUP = [
     "stage": "Valley",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Doom metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-6-1",
@@ -2998,9 +3464,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-hardcore / post-metal",
+    "country": "Bélgica",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-6-2",
@@ -3009,9 +3477,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Art rock / experimental",
+    "country": "Suecia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-6-3",
@@ -3020,9 +3490,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Dark folk / post-rock",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-6-4",
@@ -3031,9 +3503,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-black metal",
+    "country": "Bélgica",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-6-5",
@@ -3042,9 +3516,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Dark folk / post-rock",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-6-6",
@@ -3053,9 +3529,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Rock psicodélico",
+    "country": "Nueva Zelanda",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-6-7",
@@ -3064,9 +3542,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Jazz rock / fusión",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-6-8",
@@ -3075,9 +3555,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Doom punk",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-7-1",
@@ -3086,9 +3568,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal melódico / groove metal",
+    "country": "Suecia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-7-2",
@@ -3097,9 +3581,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal técnico",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-7-3",
@@ -3108,9 +3594,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-7-4",
@@ -3119,9 +3607,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal técnico",
+    "country": "Canadá",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-7-5",
@@ -3130,9 +3620,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-7-6",
@@ -3141,9 +3633,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-7-7",
@@ -3152,9 +3646,11 @@ window.LINEUP = [
     "stage": "Altar",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "War metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-7-8",
@@ -3174,9 +3670,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Thrash metal",
+    "country": "Alemania",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-8-2",
@@ -3185,9 +3683,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Thrash metal",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-8-3",
@@ -3196,9 +3696,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Thrash metal",
+    "country": "Alemania",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/groupes/destruction",
+    "metadataStatus": "verified"
   },
   {
     "id": "20-8-4",
@@ -3207,9 +3709,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Crossover thrash",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-8-5",
@@ -3218,9 +3722,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black / speed metal",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-8-6",
@@ -3229,9 +3735,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Crossover thrash",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-8-7",
@@ -3240,9 +3748,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black / thrash metal",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-8-8",
@@ -3251,9 +3761,11 @@ window.LINEUP = [
     "stage": "Forge",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Thrash metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-9-1",
@@ -3262,9 +3774,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal",
+    "country": "Suecia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-9-2",
@@ -3273,9 +3787,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Blackened death metal",
+    "country": "Austria",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-9-3",
@@ -3284,9 +3800,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal",
+    "country": "Israel / Países Bajos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-9-4",
@@ -3295,9 +3813,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-9-5",
@@ -3306,9 +3826,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal",
+    "country": "Irán / Noruega",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-9-6",
@@ -3317,9 +3839,11 @@ window.LINEUP = [
     "stage": "Temple",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Black metal",
+    "country": "Suiza",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-9-7",
@@ -3350,9 +3874,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Doom metal / rock alternativo",
+    "country": "Suecia",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/alternative-rock",
+    "metadataStatus": "verified"
   },
   {
     "id": "20-10-2",
@@ -3361,9 +3887,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death metal melódico",
+    "country": "Suecia",
+    "status": "listed",
+    "metadataSource": "https://hellpredict.fr/genres/melodic-death-metal",
+    "metadataStatus": "verified"
   },
   {
     "id": "20-10-3",
@@ -3372,9 +3900,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death doom",
+    "country": "Finlandia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-10-4",
@@ -3383,9 +3913,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metal progresivo instrumental",
+    "country": "Australia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-10-5",
@@ -3394,9 +3926,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Death doom",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-10-6",
@@ -3405,9 +3939,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Funeral doom",
+    "country": "Noruega",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-10-7",
@@ -3416,9 +3952,11 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-black metal",
+    "country": "Francia",
+    "status": "listed",
+    "metadataSource": "Clasificación editorial provisional",
+    "metadataStatus": "provisional"
   },
   {
     "id": "20-10-8",
