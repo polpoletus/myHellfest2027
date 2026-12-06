@@ -2,7 +2,7 @@
 
 Unofficial personal planner for Hellfest 2027. Independent project, not affiliated with Hellfest.
 
-## v0.5 — development prototype
+## v0.6 — development prototype
 
 - Preliminary lineup: 307 entries, including an unannounced guest placeholder. Days, stages and spelling must be checked against the official lineup before release.
 - Search and filter bands by day, stage and preference.
@@ -47,3 +47,10 @@ Download or clone this repository. Open `index.html` for a basic test (lineup em
 - Favorite songs and albums are individually removable chips; add via +, confirm or cancel, prevent case-insensitive duplicates. Existing preferences and legacy newline-separated songs preserved.
 - Verified 17 additional band classifications using HellPredict; 223 provisional records remain marked. Media coverage unchanged (two photos, five direct Spotify links).
 - Simulated DOM tests passed for rendering 308 cards, opening/closing profiles, retaining filters, adding/removing songs while preserving prior albums and priority, and opening a band from Friday's 89 timetable slots. Real browser testing pending.
+
+## v0.6 (2026-12-06)
+
+- Lineup cards display initials only; existing artist photos are reserved for a large full-width header on individual profiles, with initials fallback. Media coverage remains two photos and five direct Spotify links.
+- 'Ya vistas' lists artists marked as seen live, respecting existing filters.
+- 'Descubrir' offers a daily random artist, reroll, three pool modes (undecided and unseen, unseen, all named artists), Spotify and profile links, and a separate listened flag. Listened artists and unannounced slots are excluded. The daily pick and reroll history are saved locally; a new local calendar day resets the draw history. No push notification or automatic audio playback.
+- Simulated DOM tests passed for initials-only cards, profile photo, seen filter, stable daily draw, reroll, listened persistence, navigation, and preserving previous preferences. Browser/device validation pending.
