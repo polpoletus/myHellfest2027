@@ -1,556 +1,605 @@
-// Sources: https://hellfest.fr/lineup and https://labellebretagne.bzh/en/journal/hellfest-2027-programmation-annonce-26-novembre
-// Preliminary transcription, 2026-12-06. Stable IDs: preserve when updating; do not reorder IDs.
-// Friday Mainstage 2 third act needs reconciliation (secondary sources disagree).
+// Preliminary data. Thursday times: https://clashfinder.com/s/hf27/?rev=1 (not official). Metadata: HellPredict, partial.
 window.LINEUP = [
   {
     "id": "17-1-1",
     "name": "Blink-182",
     "day": "2027-06-17",
     "stage": "Mainstage 1",
-    "start": null,
-    "end": null,
+    "start": "23:35",
+    "end": "01:05",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-1-2",
     "name": "Turnstile",
     "day": "2027-06-17",
     "stage": "Mainstage 1",
-    "start": null,
-    "end": null,
+    "start": "21:05",
+    "end": "22:15",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-1-3",
     "name": "Simple Plan",
     "day": "2027-06-17",
     "stage": "Mainstage 1",
-    "start": null,
-    "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "start": "19:05",
+    "end": "19:55",
+    "genre": "Pop punk",
+    "country": "Canadá",
+    "status": "listed",
+    "metadataSource": "HellPredict",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-1-4",
     "name": "Billy Talent",
     "day": "2027-06-17",
     "stage": "Mainstage 1",
-    "start": null,
-    "end": null,
+    "start": "17:30",
+    "end": "18:10",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-1-5",
     "name": "The Interrupters",
     "day": "2027-06-17",
     "stage": "Mainstage 1",
-    "start": null,
-    "end": null,
+    "start": "16:00",
+    "end": "16:40",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-2-1",
     "name": "Mötley Crüe",
     "day": "2027-06-17",
     "stage": "Mainstage 2",
-    "start": null,
-    "end": null,
+    "start": "22:20",
+    "end": "23:30",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-2-2",
     "name": "Europe",
     "day": "2027-06-17",
     "stage": "Mainstage 2",
-    "start": null,
-    "end": null,
+    "start": "20:00",
+    "end": "21:00",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-2-3",
     "name": "Carpenter Brut",
     "day": "2027-06-17",
     "stage": "Mainstage 2",
-    "start": null,
-    "end": null,
+    "start": "01:10",
+    "end": "02:10",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-2-4",
     "name": "British Lion",
     "day": "2027-06-17",
     "stage": "Mainstage 2",
-    "start": null,
-    "end": null,
+    "start": "18:15",
+    "end": "19:00",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-2-5",
     "name": "Gyasi",
     "day": "2027-06-17",
     "stage": "Mainstage 2",
-    "start": null,
-    "end": null,
+    "start": "16:45",
+    "end": "17:25",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-3-1",
     "name": "Body Count feat. Ice-T",
     "day": "2027-06-17",
     "stage": "Warzone",
-    "start": null,
-    "end": null,
+    "start": "23:15",
+    "end": "00:30",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-3-2",
     "name": "Speed",
     "day": "2027-06-17",
     "stage": "Warzone",
-    "start": null,
-    "end": null,
+    "start": "21:05",
+    "end": "22:05",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-3-3",
     "name": "Showing Teeth",
     "day": "2027-06-17",
     "stage": "Warzone",
-    "start": null,
-    "end": null,
+    "start": "17:30",
+    "end": "18:10",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-3-4",
     "name": "Ho99o9",
     "day": "2027-06-17",
     "stage": "Warzone",
-    "start": null,
-    "end": null,
+    "start": "19:05",
+    "end": "19:55",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-3-5",
     "name": "Frenzee",
     "day": "2027-06-17",
     "stage": "Warzone",
-    "start": null,
-    "end": null,
+    "start": "16:00",
+    "end": "16:40",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-4-1",
     "name": "The Exploited",
     "day": "2027-06-17",
     "stage": "Riot",
-    "start": null,
-    "end": null,
+    "start": "00:35",
+    "end": "01:50",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-4-2",
     "name": "The Toy Dolls",
     "day": "2027-06-17",
     "stage": "Riot",
-    "start": null,
-    "end": null,
+    "start": "22:10",
+    "end": "23:10",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-4-3",
     "name": "GBH",
     "day": "2027-06-17",
     "stage": "Riot",
-    "start": null,
-    "end": null,
+    "start": "20:00",
+    "end": "21:00",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-4-4",
     "name": "Discharge",
     "day": "2027-06-17",
     "stage": "Riot",
-    "start": null,
-    "end": null,
+    "start": "18:15",
+    "end": "19:00",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-4-5",
     "name": "Skinhead",
     "day": "2027-06-17",
     "stage": "Riot",
-    "start": null,
-    "end": null,
+    "start": "16:45",
+    "end": "17:25",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-5-1",
     "name": "King Gizzard & the Lizard Wizard",
     "day": "2027-06-17",
     "stage": "Valley",
-    "start": null,
-    "end": null,
+    "start": "23:15",
+    "end": "00:30",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-5-2",
     "name": "16 Horsepower",
     "day": "2027-06-17",
     "stage": "Valley",
-    "start": null,
-    "end": null,
+    "start": "21:05",
+    "end": "22:05",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-5-3",
     "name": "Dinosaur Jr.",
     "day": "2027-06-17",
     "stage": "Valley",
-    "start": null,
-    "end": null,
+    "start": "19:05",
+    "end": "19:55",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-5-4",
     "name": "Frankie and the Witch Fingers",
     "day": "2027-06-17",
     "stage": "Valley",
-    "start": null,
-    "end": null,
+    "start": "17:30",
+    "end": "18:10",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-5-5",
     "name": "Fomies",
     "day": "2027-06-17",
     "stage": "Valley",
-    "start": null,
-    "end": null,
+    "start": "16:00",
+    "end": "16:40",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-6-1",
     "name": "The Mars Volta",
     "day": "2027-06-17",
     "stage": "Abyss",
-    "start": null,
-    "end": null,
+    "start": "00:35",
+    "end": "01:50",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-6-2",
     "name": "Mono",
     "day": "2027-06-17",
     "stage": "Abyss",
-    "start": null,
-    "end": null,
+    "start": "22:10",
+    "end": "23:10",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-6-3",
     "name": "Caspian",
     "day": "2027-06-17",
     "stage": "Abyss",
-    "start": null,
-    "end": null,
+    "start": "20:00",
+    "end": "21:00",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-6-4",
     "name": "We Lost the Sea",
     "day": "2027-06-17",
     "stage": "Abyss",
-    "start": null,
-    "end": null,
+    "start": "18:15",
+    "end": "19:00",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-6-5",
     "name": "Lost in Kyiv",
     "day": "2027-06-17",
     "stage": "Abyss",
-    "start": null,
-    "end": null,
+    "start": "16:45",
+    "end": "17:25",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-7-1",
     "name": "Death to All",
     "day": "2027-06-17",
     "stage": "Altar",
-    "start": null,
-    "end": null,
+    "start": "23:15",
+    "end": "00:30",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-7-2",
     "name": "Benediction",
     "day": "2027-06-17",
     "stage": "Altar",
-    "start": null,
-    "end": null,
+    "start": "21:05",
+    "end": "22:05",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-7-3",
     "name": "Sinister 90",
     "day": "2027-06-17",
     "stage": "Altar",
-    "start": null,
-    "end": null,
+    "start": "19:05",
+    "end": "19:55",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-7-4",
     "name": "Nunslaughter",
     "day": "2027-06-17",
     "stage": "Altar",
-    "start": null,
-    "end": null,
+    "start": "17:30",
+    "end": "18:10",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-7-5",
     "name": "Jungle Rot",
     "day": "2027-06-17",
     "stage": "Altar",
-    "start": null,
-    "end": null,
+    "start": "16:00",
+    "end": "16:40",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-8-1",
     "name": "Therion",
     "day": "2027-06-17",
     "stage": "Forge",
-    "start": null,
-    "end": null,
+    "start": "00:35",
+    "end": "01:50",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-8-2",
     "name": "Symphony X",
     "day": "2027-06-17",
     "stage": "Forge",
-    "start": null,
-    "end": null,
+    "start": "22:10",
+    "end": "23:10",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-8-3",
     "name": "Metal Church",
     "day": "2027-06-17",
     "stage": "Forge",
-    "start": null,
-    "end": null,
+    "start": "20:00",
+    "end": "21:00",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-8-4",
     "name": "Armored Saint",
     "day": "2027-06-17",
     "stage": "Forge",
-    "start": null,
-    "end": null,
+    "start": "18:15",
+    "end": "19:00",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-8-5",
     "name": "Vindicta",
     "day": "2027-06-17",
     "stage": "Forge",
-    "start": null,
-    "end": null,
+    "start": "16:45",
+    "end": "17:25",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-9-1",
     "name": "Dimmu Borgir",
     "day": "2027-06-17",
     "stage": "Temple",
-    "start": null,
-    "end": null,
+    "start": "23:15",
+    "end": "00:30",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-9-2",
     "name": "Cradle of Filth",
     "day": "2027-06-17",
     "stage": "Temple",
-    "start": null,
-    "end": null,
+    "start": "21:05",
+    "end": "22:05",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-9-3",
     "name": "Ved Buens Ende",
     "day": "2027-06-17",
     "stage": "Temple",
-    "start": null,
-    "end": null,
+    "start": "19:05",
+    "end": "19:55",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-9-4",
     "name": "Sigh",
     "day": "2027-06-17",
     "stage": "Temple",
-    "start": null,
-    "end": null,
+    "start": "17:30",
+    "end": "18:10",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-9-5",
     "name": "Ruïm",
     "day": "2027-06-17",
     "stage": "Temple",
-    "start": null,
-    "end": null,
+    "start": "16:00",
+    "end": "16:40",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-10-1",
     "name": "Triptykon",
     "day": "2027-06-17",
     "stage": "Crypt",
-    "start": null,
-    "end": null,
+    "start": "00:35",
+    "end": "01:50",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-10-2",
     "name": "Paradise Lost",
     "day": "2027-06-17",
     "stage": "Crypt",
-    "start": null,
-    "end": null,
+    "start": "22:10",
+    "end": "23:10",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-10-3",
     "name": "Moonspell",
     "day": "2027-06-17",
     "stage": "Crypt",
-    "start": null,
-    "end": null,
+    "start": "20:00",
+    "end": "21:00",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-10-4",
     "name": "Corpus Delicti",
     "day": "2027-06-17",
     "stage": "Crypt",
-    "start": null,
-    "end": null,
+    "start": "18:15",
+    "end": "19:00",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "17-10-5",
     "name": "Zetra",
     "day": "2027-06-17",
     "stage": "Crypt",
-    "start": null,
-    "end": null,
+    "start": "16:45",
+    "end": "17:25",
     "genre": null,
     "country": null,
-    "status": "listed"
+    "status": "listed",
+    "timeSource": "Clashfinder hf27 rev 1"
   },
   {
     "id": "18-1-1",
@@ -559,9 +608,10 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore melódico",
+    "country": "Australia",
+    "status": "listed",
+    "metadataSource": "HellPredict"
   },
   {
     "id": "18-1-2",
@@ -663,15 +713,16 @@ window.LINEUP = [
     "status": "listed"
   },
   {
-    "id": "18-2-3",
-    "name": "All That Remains",
+    "id": "18-2-killswitch-engage",
+    "name": "Killswitch Engage",
     "day": "2027-06-18",
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore melódico",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataSource": "HellPredict"
   },
   {
     "id": "18-2-4",
@@ -2605,9 +2656,10 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore melódico",
+    "country": "Reino Unido",
+    "status": "listed",
+    "metadataSource": "HellPredict"
   },
   {
     "id": "20-2-3",
