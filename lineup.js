@@ -1,4 +1,4 @@
-// Unofficial schedule transcribed from user-supplied Clashfinder screenshots, 2026-12-06.
+// Unofficial schedule transcribed from user-provided Clashfinder screenshots, 2026-12-06. See metadataSource and imageSource for provenance.
 window.LINEUP = [
   {
     "id": "17-1-1",
@@ -15,7 +15,8 @@ window.LINEUP = [
     "metadataStatus": "verified",
     "runningOrder": 5,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Blink-182"
+    "spotifyUrl": "https://open.spotify.com/search/Blink-182",
+    "spotifyArtistUrl": "https://open.spotify.com/artist/6FBDaR13swtiWwGhX1WQsP"
   },
   {
     "id": "17-1-2",
@@ -865,7 +866,13 @@ window.LINEUP = [
     "runningOrder": 8,
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Parkway%20Drive"
+    "spotifyUrl": "https://open.spotify.com/search/Parkway%20Drive",
+    "spotifyArtistUrl": "https://open.spotify.com/artist/159qqlGwzE04xyqpfAwRLo",
+    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Parkway_Drive_-_Wacken_Open_Air_-_160807LEOKR004441750000.jpg?width=320",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Parkway_Drive_-_Wacken_Open_Air_-_160807LEOKR004441750000.jpg",
+    "imageCredit": "leokreissig.de",
+    "imageLicense": "CC BY-SA 4.0",
+    "imageLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
   {
     "id": "18-1-2",
@@ -1367,13 +1374,15 @@ window.LINEUP = [
     "stage": "Riot",
     "start": "14:20",
     "end": "15:05",
-    "genre": null,
-    "country": null,
+    "genre": "Pop punk",
+    "country": "Estados Unidos",
     "status": "listed",
     "runningOrder": 4,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/The%20Paradox"
+    "spotifyUrl": "https://open.spotify.com/search/The%20Paradox",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/the-paradox"
   },
   {
     "id": "18-4-7",
@@ -1399,13 +1408,15 @@ window.LINEUP = [
     "stage": "Riot",
     "start": "11:40",
     "end": "12:10",
-    "genre": null,
-    "country": null,
+    "genre": "Hardcore punk",
+    "country": "Francia",
     "status": "listed",
     "runningOrder": 2,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Condko%C3%AF"
+    "spotifyUrl": "https://open.spotify.com/search/Condko%C3%AF",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/condkoi"
   },
   {
     "id": "18-4-9",
@@ -1414,13 +1425,15 @@ window.LINEUP = [
     "stage": "Riot",
     "start": "10:30",
     "end": "11:00",
-    "genre": null,
-    "country": null,
+    "genre": "Post-hardcore",
+    "country": "Francia",
     "status": "listed",
     "runningOrder": 1,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Merville"
+    "spotifyUrl": "https://open.spotify.com/search/Merville",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/merville"
   },
   {
     "id": "18-5-1",
@@ -1480,13 +1493,15 @@ window.LINEUP = [
     "stage": "Valley",
     "start": "18:40",
     "end": "19:30",
-    "genre": null,
-    "country": null,
+    "genre": "Heavy psych / rock psicodélico",
+    "country": "Suiza / Francia",
     "status": "listed",
     "runningOrder": 6,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Monkeys%20on%20Mars"
+    "spotifyUrl": "https://open.spotify.com/search/Monkeys%20on%20Mars",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/monkeys-on-mars"
   },
   {
     "id": "18-5-5",
@@ -1563,13 +1578,15 @@ window.LINEUP = [
     "stage": "Valley",
     "start": "11:05",
     "end": "11:35",
-    "genre": null,
-    "country": null,
+    "genre": "Blues rock / rock psicodélico",
+    "country": "Francia",
     "status": "listed",
     "runningOrder": 1,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Damantra"
+    "spotifyUrl": "https://open.spotify.com/search/Damantra",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/damantra"
   },
   {
     "id": "18-6-1",
@@ -1697,13 +1714,15 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": "11:40",
     "end": "12:10",
-    "genre": null,
-    "country": null,
+    "genre": "Rock psicodélico / dance-punk",
+    "country": "Canadá",
     "status": "listed",
     "runningOrder": 2,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Alias"
+    "spotifyUrl": "https://open.spotify.com/search/Alias",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/alias"
   },
   {
     "id": "18-6-9",
@@ -2001,13 +2020,15 @@ window.LINEUP = [
     "stage": "Forge",
     "start": "11:40",
     "end": "12:10",
-    "genre": null,
-    "country": null,
+    "genre": "Thrash metal",
+    "country": "Estados Unidos",
     "status": "listed",
     "runningOrder": 2,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Void"
+    "spotifyUrl": "https://open.spotify.com/search/Void",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/void"
   },
   {
     "id": "18-8-9",
@@ -2169,13 +2190,15 @@ window.LINEUP = [
     "stage": "Temple",
     "start": "11:05",
     "end": "11:35",
-    "genre": null,
-    "country": null,
+    "genre": "Dark folk",
+    "country": "Francia",
     "status": "listed",
     "runningOrder": 1,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Ravn"
+    "spotifyUrl": "https://open.spotify.com/search/Ravn",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/ravn"
   },
   {
     "id": "18-10-1",
@@ -2498,7 +2521,8 @@ window.LINEUP = [
     "runningOrder": 8,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Judas%20Priest"
+    "spotifyUrl": "https://open.spotify.com/search/Judas%20Priest",
+    "spotifyArtistUrl": "https://open.spotify.com/artist/2tRsMl4eGxwoNabM08Dm4I"
   },
   {
     "id": "19-2-2",
@@ -2742,13 +2766,15 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": "12:15",
     "end": "12:45",
-    "genre": null,
-    "country": null,
+    "genre": "Heavy metal / hardcore punk",
+    "country": "Francia",
     "status": "listed",
     "runningOrder": 2,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Cobra"
+    "spotifyUrl": "https://open.spotify.com/search/Cobra",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/cobra"
   },
   {
     "id": "19-3-9",
@@ -2910,13 +2936,15 @@ window.LINEUP = [
     "stage": "Riot",
     "start": "10:30",
     "end": "11:00",
-    "genre": null,
-    "country": null,
+    "genre": "Post-punk / rock",
+    "country": "Francia",
     "status": "listed",
     "runningOrder": 1,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Supersobre"
+    "spotifyUrl": "https://open.spotify.com/search/Supersobre",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/supersobre"
   },
   {
     "id": "19-5-1",
@@ -3061,13 +3089,15 @@ window.LINEUP = [
     "stage": "Valley",
     "start": "11:05",
     "end": "11:35",
-    "genre": null,
-    "country": null,
+    "genre": "Rock neopsicodélico",
+    "country": "Suiza",
     "status": "listed",
     "runningOrder": 1,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Doom!%20Noo%20Yelbek"
+    "spotifyUrl": "https://open.spotify.com/search/Doom!%20Noo%20Yelbek",
+    "metadataStatus": "verified",
+    "metadataSource": "https://doomnooyelbek.bandcamp.com/album/yelbek"
   },
   {
     "id": "19-6-1",
@@ -3144,13 +3174,15 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": "16:00",
     "end": "16:45",
-    "genre": null,
-    "country": null,
+    "genre": "Rock alternativo / hard rock / punk",
+    "country": "Estados Unidos",
     "status": "listed",
     "runningOrder": 5,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Gatta%20Morta"
+    "spotifyUrl": "https://open.spotify.com/search/Gatta%20Morta",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/gatta-morta"
   },
   {
     "id": "19-6-6",
@@ -3193,13 +3225,15 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": "11:40",
     "end": "12:10",
-    "genre": null,
-    "country": null,
+    "genre": "Doom / post-metal",
+    "country": "Francia",
     "status": "listed",
     "runningOrder": 2,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Queen(ares)"
+    "spotifyUrl": "https://open.spotify.com/search/Queen(ares)",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/queen-ares"
   },
   {
     "id": "19-6-9",
@@ -3446,13 +3480,15 @@ window.LINEUP = [
     "stage": "Forge",
     "start": "16:00",
     "end": "16:45",
-    "genre": null,
-    "country": null,
+    "genre": "Groove metal",
+    "country": "Internacional (país por confirmar)",
     "status": "listed",
     "runningOrder": 5,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Insidias"
+    "spotifyUrl": "https://open.spotify.com/search/Insidias",
+    "metadataStatus": "provisional",
+    "metadataSource": "https://summainferno.com/chris-adler-johny-chow-insidias-nueva-banda/"
   },
   {
     "id": "19-8-6",
@@ -3495,13 +3531,15 @@ window.LINEUP = [
     "stage": "Forge",
     "start": "11:40",
     "end": "12:10",
-    "genre": null,
-    "country": null,
+    "genre": "Metal gótico / stoner",
+    "country": "Estados Unidos",
     "status": "listed",
     "runningOrder": 2,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/The%20Virgos"
+    "spotifyUrl": "https://open.spotify.com/search/The%20Virgos",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/the-virgos"
   },
   {
     "id": "19-8-9",
@@ -3663,13 +3701,15 @@ window.LINEUP = [
     "stage": "Temple",
     "start": "11:05",
     "end": "11:35",
-    "genre": null,
-    "country": null,
+    "genre": "Black metal",
+    "country": "Francia",
     "status": "listed",
     "runningOrder": 1,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Galibot"
+    "spotifyUrl": "https://open.spotify.com/search/Galibot",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/galibot"
   },
   {
     "id": "19-10-1",
@@ -3839,7 +3879,8 @@ window.LINEUP = [
     "runningOrder": 8,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Gojira"
+    "spotifyUrl": "https://open.spotify.com/search/Gojira",
+    "spotifyArtistUrl": "https://open.spotify.com/artist/0GDGKpJFhVpcjIGF8N6Ewt"
   },
   {
     "id": "20-1-2",
@@ -3975,7 +4016,13 @@ window.LINEUP = [
     "runningOrder": 8,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Evanescence"
+    "spotifyUrl": "https://open.spotify.com/search/Evanescence",
+    "spotifyArtistUrl": "https://open.spotify.com/artist/5nGIFgo0shDenQYSE0Sn7c",
+    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Evanescence_concert.jpg?width=320",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Evanescence_concert.jpg",
+    "imageCredit": "The Curse of Brian",
+    "imageLicense": "CC BY-SA 2.0",
+    "imageLicenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
   },
   {
     "id": "20-2-2",
@@ -4222,13 +4269,15 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": "11:05",
     "end": "11:35",
-    "genre": null,
-    "country": null,
+    "genre": "Metalcore / hardcore caótico",
+    "country": "Reino Unido",
     "status": "listed",
     "runningOrder": 1,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Crowquill"
+    "spotifyUrl": "https://open.spotify.com/search/Crowquill",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellfest.fr/en/artist/crowquill"
   },
   {
     "id": "20-4-1",
@@ -4339,13 +4388,15 @@ window.LINEUP = [
     "stage": "Riot",
     "start": "11:40",
     "end": "12:10",
-    "genre": null,
-    "country": null,
+    "genre": "Punk / oi!",
+    "country": "Francia",
     "status": "listed",
     "runningOrder": 2,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Prisonnier%20du%20Temps"
+    "spotifyUrl": "https://open.spotify.com/search/Prisonnier%20du%20Temps",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/prisonnier-du-temps"
   },
   {
     "id": "20-4-8",
@@ -4354,13 +4405,15 @@ window.LINEUP = [
     "stage": "Riot",
     "start": "10:30",
     "end": "11:00",
-    "genre": null,
-    "country": null,
+    "genre": "Crust punk / hardcore",
+    "country": "Francia",
     "status": "listed",
     "runningOrder": 1,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Crovercops"
+    "spotifyUrl": "https://open.spotify.com/search/Crovercops",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/crovercops"
   },
   {
     "id": "20-5-1",
@@ -4760,13 +4813,15 @@ window.LINEUP = [
     "stage": "Altar",
     "start": "11:05",
     "end": "11:35",
-    "genre": null,
-    "country": null,
+    "genre": "Death metal",
+    "country": "Francia",
     "status": "listed",
     "runningOrder": 1,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Tanork"
+    "spotifyUrl": "https://open.spotify.com/search/Tanork",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellfest.fr/artiste/tanork"
   },
   {
     "id": "20-8-1",
@@ -5013,13 +5068,15 @@ window.LINEUP = [
     "stage": "Temple",
     "start": "12:15",
     "end": "12:45",
-    "genre": null,
-    "country": null,
+    "genre": "Black metal sinfónico",
+    "country": "Noruega",
     "status": "listed",
     "runningOrder": 2,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Baphy"
+    "spotifyUrl": "https://open.spotify.com/search/Baphy",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/baphy"
   },
   {
     "id": "20-9-8",
@@ -5028,13 +5085,15 @@ window.LINEUP = [
     "stage": "Temple",
     "start": "11:05",
     "end": "11:35",
-    "genre": null,
-    "country": null,
+    "genre": "Black metal melódico",
+    "country": "Francia",
     "status": "listed",
     "runningOrder": 1,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Les%20B%C3%A2tards%20du%20Roi"
+    "spotifyUrl": "https://open.spotify.com/search/Les%20B%C3%A2tards%20du%20Roi",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/les-batards-du-roi"
   },
   {
     "id": "20-10-1",
@@ -5162,13 +5221,15 @@ window.LINEUP = [
     "stage": "Crypt",
     "start": "10:30",
     "end": "11:00",
-    "genre": null,
-    "country": null,
+    "genre": "Blackgaze",
+    "country": "Francia (Reunión)",
     "status": "listed",
     "runningOrder": 1,
     "timeSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
     "orderSource": "Clashfinder: capturas aportadas por Pol, 2026-12-06 (no oficial)",
-    "spotifyUrl": "https://open.spotify.com/search/Midsummer%20Blaze"
+    "spotifyUrl": "https://open.spotify.com/search/Midsummer%20Blaze",
+    "metadataStatus": "verified",
+    "metadataSource": "https://linktr.ee/midsummerblaze"
   },
   {
     "id": "18-3-tba",
