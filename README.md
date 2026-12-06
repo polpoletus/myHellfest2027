@@ -2,7 +2,7 @@
 
 Unofficial personal planner for Hellfest 2027. Independent project, not affiliated with Hellfest.
 
-## v0.1 — development prototype
+## v0.1.1 — development prototype
 
 - Preliminary lineup: 307 entries, including an unannounced guest placeholder. Days, stages and spelling must be checked against the official lineup before release.
 - Search and filter bands by day, stage and preference.
@@ -12,11 +12,11 @@ Unofficial personal planner for Hellfest 2027. Independent project, not affiliat
 
 ## Run locally
 
-Download or clone this repository. Open `index.html` for a basic test, or serve the folder locally using `python -m http.server 8000` and visit `http://localhost:8000` to test service-worker functionality. Production deployment requires HTTPS. Offline availability requires one successful online load and installation of the service worker. Browser/device testing is pending.
+Download or clone this repository. Open `index.html` for a basic test (lineup embedded, so the file works independently), or serve the folder locally using `python -m http.server 8000` and visit `http://localhost:8000` to test service-worker functionality. Production deployment requires HTTPS. Offline availability requires one successful online load and installation of the service worker. Browser/device testing is pending.
 
 ## Data and updates
 
-`lineup.js` contains the preliminary dataset. Keep each band's ID unchanged across revisions to preserve local preferences. When deploying a new version, update the service worker cache version if needed. Personal data remains in browser localStorage and is not synced or backed up. No public deployment has been configured.
+`lineup.js` contains the preliminary dataset. When changing it, also regenerate the embedded JSON in `index.html` (id `embedded-lineup`) so standalone HTML stays up to date. Keep each band's ID unchanged across revisions to preserve local preferences. When deploying a new version, update the service worker cache version if needed. Personal data remains in browser localStorage and is not synced or backed up. No public deployment has been configured.
 
 ## Roadmap
 
