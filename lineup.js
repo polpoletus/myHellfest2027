@@ -1,4 +1,4 @@
-// Hellfest 2027 preliminary lineup. Exact Thursday sample times: https://clashfinder.com/s/hf27/?rev=1. Metadata status distinguishes HellPredict references and provisional editorial classifications.
+// Hellfest 2027 preliminary lineup. Exact Thursday sample times: https://clashfinder.com/s/hf27/?rev=1. See metadataStatus and metadataSource for verification status.
 window.LINEUP = [
   {
     "id": "17-1-1",
@@ -175,10 +175,12 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": "17:30",
     "end": "18:10",
-    "genre": null,
-    "country": null,
+    "genre": "Metalcore / deathcore / screamo",
+    "country": "Estados Unidos",
     "status": "listed",
-    "timeSource": "Clashfinder hf27 rev 1"
+    "timeSource": "Clashfinder hf27 rev 1",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/showing-teeth"
   },
   {
     "id": "17-3-4",
@@ -705,7 +707,9 @@ window.LINEUP = [
     "country": "Australia",
     "status": "listed",
     "metadataSource": "HellPredict",
-    "metadataStatus": "previous"
+    "metadataStatus": "previous",
+    "runningOrder": 8,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-1-2",
@@ -718,7 +722,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 7,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-1-3",
@@ -731,7 +737,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 6,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-1-4",
@@ -744,7 +752,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 5,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-1-5",
@@ -757,7 +767,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 4,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-1-6",
@@ -770,7 +782,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 3,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-1-7",
@@ -783,7 +797,9 @@ window.LINEUP = [
     "country": "Reino Unido",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 2,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-1-8",
@@ -792,9 +808,13 @@ window.LINEUP = [
     "stage": "Mainstage 1",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metalcore melódico",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/asava",
+    "runningOrder": 1,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-2-1",
@@ -807,7 +827,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "https://hellpredict.fr/genres/alternative-rock",
-    "metadataStatus": "verified"
+    "metadataStatus": "verified",
+    "runningOrder": 8,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-2-2",
@@ -820,7 +842,9 @@ window.LINEUP = [
     "country": "Francia",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 9,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-2-killswitch-engage",
@@ -833,7 +857,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "HellPredict",
-    "metadataStatus": "previous"
+    "metadataStatus": "previous",
+    "runningOrder": 7,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-2-4",
@@ -846,7 +872,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 6,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-2-5",
@@ -859,7 +887,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 5,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-2-6",
@@ -872,7 +902,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 4,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-2-7",
@@ -885,7 +917,9 @@ window.LINEUP = [
     "country": "Reino Unido",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 3,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-2-8",
@@ -894,9 +928,13 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Metal alternativo",
+    "country": "Australia",
+    "status": "listed",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/cenobia",
+    "runningOrder": 2,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-2-9",
@@ -909,7 +947,9 @@ window.LINEUP = [
     "country": "Francia",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 1,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "18-3-1",
@@ -1296,9 +1336,11 @@ window.LINEUP = [
     "stage": "Abyss",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Post-hardcore / punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/the-barbarians-of-california"
   },
   {
     "id": "18-6-6",
@@ -1825,7 +1867,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 8,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "19-1-2",
@@ -1838,7 +1882,9 @@ window.LINEUP = [
     "country": "Reino Unido",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 9,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "19-1-3",
@@ -1851,7 +1897,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "https://hellpredict.fr/genres/alternative-rock",
-    "metadataStatus": "verified"
+    "metadataStatus": "verified",
+    "runningOrder": 7,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "19-1-4",
@@ -1864,7 +1912,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 6,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "19-1-5",
@@ -1877,7 +1927,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 5,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "19-1-6",
@@ -1890,7 +1942,9 @@ window.LINEUP = [
     "country": "Reino Unido",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 4,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "19-1-7",
@@ -1903,7 +1957,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 3,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "19-1-8",
@@ -1916,7 +1972,9 @@ window.LINEUP = [
     "country": "Estados Unidos",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 2,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "19-1-9",
@@ -1929,7 +1987,9 @@ window.LINEUP = [
     "country": "Francia",
     "status": "listed",
     "metadataSource": "Clasificación editorial provisional",
-    "metadataStatus": "provisional"
+    "metadataStatus": "provisional",
+    "runningOrder": 1,
+    "orderSource": "https://clashfinder.com/s/hf27/"
   },
   {
     "id": "19-2-1",
@@ -1990,9 +2050,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Heavy metal",
+    "country": "Canadá / Estados Unidos",
+    "status": "listed",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/blue-medusa"
   },
   {
     "id": "19-2-6",
@@ -2014,9 +2076,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Heavy metal / metal sinfónico",
+    "country": "Internacional",
+    "status": "listed",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/dogma"
   },
   {
     "id": "19-2-8",
@@ -2101,9 +2165,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk / hardcore melódico",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/locked-shut"
   },
   {
     "id": "19-3-7",
@@ -2112,9 +2178,11 @@ window.LINEUP = [
     "stage": "Warzone",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Hardcore punk",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/xcomm"
   },
   {
     "id": "19-3-8",
@@ -3147,9 +3215,11 @@ window.LINEUP = [
     "stage": "Mainstage 2",
     "start": null,
     "end": null,
-    "genre": null,
-    "country": null,
-    "status": "listed"
+    "genre": "Heavy metal / rock industrial",
+    "country": "Estados Unidos",
+    "status": "listed",
+    "metadataStatus": "verified",
+    "metadataSource": "https://hellpredict.fr/groupes/the-dark-fm"
   },
   {
     "id": "20-3-1",
