@@ -2,7 +2,7 @@
 
 Unofficial personal planner for Hellfest 2027. Independent project, not affiliated with Hellfest.
 
-## v0.4 — development prototype
+## v0.5 — development prototype
 
 - Preliminary lineup: 307 entries, including an unannounced guest placeholder. Days, stages and spelling must be checked against the official lineup before release.
 - Search and filter bands by day, stage and preference.
@@ -39,3 +39,11 @@ Download or clone this repository. Open `index.html` for a basic test (lineup em
 - All named entries have genre and an origin label; 240 classifications are provisional, including Insidias whose country remains to confirm. Two unnamed slots have no artist metadata.
 - 306 Spotify search links, five direct artist links. Two Creative Commons photographs (Parkway Drive and Evanescence), with attribution and license links in their cards. Remaining cards use initials, not actual artist logos. Photos require Internet and remote image loading has not been browser-tested.
 - Simulated DOM tests: 308 cards, all four grids contain the correct number of slots, positive block sizes and no within-stage overlaps. Real browser testing pending.
+
+## v0.5 (2026-12-06)
+
+- Dedicated band profile within the same standalone HTML, using hash-based navigation. Accessible from the lineup, personal lists and timetable. Browser back and return button; retain filters and scroll when returning. Timetable blocks now open profiles instead of cycling priority directly.
+- Large artwork or initials fallback, Spotify link, performance details, priority, previous attendance, notes and sources.
+- Favorite songs and albums are individually removable chips; add via +, confirm or cancel, prevent case-insensitive duplicates. Existing preferences and legacy newline-separated songs preserved.
+- Verified 17 additional band classifications using HellPredict; 223 provisional records remain marked. Media coverage unchanged (two photos, five direct Spotify links).
+- Simulated DOM tests passed for rendering 308 cards, opening/closing profiles, retaining filters, adding/removing songs while preserving prior albums and priority, and opening a band from Friday's 89 timetable slots. Real browser testing pending.
