@@ -2,7 +2,7 @@
 
 Unofficial personal planner for Hellfest 2027. Independent project, not affiliated with Hellfest.
 
-## v0.3 — development prototype
+## v0.4 — development prototype
 
 - Preliminary lineup: 307 entries, including an unannounced guest placeholder. Days, stages and spelling must be checked against the official lineup before release.
 - Search and filter bands by day, stage and preference.
@@ -32,3 +32,10 @@ Download or clone this repository. Open `index.html` for a basic test (lineup em
 - 50 Thursday times remain from Clashfinder rev. 1. Partial running order for 26 Friday/Saturday entries from the current Clashfinder. Revisions 2–4 exist but exact times could not be retrieved through available public search; API requires authentication. Do not invent times.
 - 280 of 307 entries now have country and genre: 37 newly sourced to HellPredict, 4 carried forward from v0.2, 239 provisional editorial classifications, 27 pending (including the unnamed guest). Provisional metadata must be verified before release. A separate TBA slot appears in Clashfinder but is not yet reconciled with the official lineup.
 - Existing IDs and preferences preserved. Simulated DOM tests confirmed 50 proportional slots, correct overnight placement and changing priorities without losing saved music. Real browser testing pending.
+
+## v0.4 (2026-12-06)
+
+- All 308 provisional slots (306 named artists and two unannounced slots) transcribed from the user's ten Clashfinder screenshots: 50 Thursday, 89 Friday, 89 Saturday, 80 Sunday. Not official festival times. Previous day-specific limitations above describe older releases only.
+- All named entries have genre and an origin label; 240 classifications are provisional, including Insidias whose country remains to confirm. Two unnamed slots have no artist metadata.
+- 306 Spotify search links, five direct artist links. Two Creative Commons photographs (Parkway Drive and Evanescence), with attribution and license links in their cards. Remaining cards use initials, not actual artist logos. Photos require Internet and remote image loading has not been browser-tested.
+- Simulated DOM tests: 308 cards, all four grids contain the correct number of slots, positive block sizes and no within-stage overlaps. Real browser testing pending.
