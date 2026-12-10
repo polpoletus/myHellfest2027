@@ -54,3 +54,9 @@ Download or clone this repository. Open `index.html` for a basic test (lineup em
 - 'Ya vistas' lists artists marked as seen live, respecting existing filters.
 - 'Descubrir' offers a daily random artist, reroll, three pool modes (undecided and unseen, unseen, all named artists), Spotify and profile links, and a separate listened flag. Listened artists and unannounced slots are excluded. The daily pick and reroll history are saved locally; a new local calendar day resets the draw history. No push notification or automatic audio playback.
 - Simulated DOM tests passed for initials-only cards, profile photo, seen filter, stable daily draw, reroll, listened persistence, navigation, and preserving previous preferences. Browser/device validation pending.
+
+## v0.8 (2026-12-10)
+
+- Individual band profiles list all overlapping sets, including partial overlaps, stage, full set times, exact overlapping interval and minutes, and current personal priority colors. Filter to must-see / want-to-see artists. Click a conflict to open its profile; original list filters and scroll remain available on return.
+- Time arithmetic accounts for overnight sets; touching endpoints are not conflicts. Unannounced slots with known times are included. Uses existing provisional Clashfinder times, not walking times or official set times.
+- Simulated tests passed: symmetric overlaps for all 308 entries, eight conflicts for Parkway Drive, preference filter and profile navigation, preserved saved songs. Offline cache bumped to v0.8. Real browser and live deployment not yet verified.
