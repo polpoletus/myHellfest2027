@@ -1,0 +1,19 @@
+{
+  "name": "myFestival",
+  "short_name": "myFestival",
+  "description": "Planifica, descubre y recuerda tus festivales de música.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171719",
+  "theme_color": "#171719",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
