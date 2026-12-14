@@ -18,7 +18,7 @@ function safeUrl(v){try{const u=new URL(v);return u.protocol==="https:"?u.href:"
 function artistKey(b,festivalId){return b.status==="unannounced"?"slot:"+festivalId+":"+b.id:(b.artistId?"id:"+b.artistId:"name:"+b.name.normalize("NFKC").trim().toLowerCase().replace(/\s+/g," "))}
 let custom=readLocal(catalogKey,{});if(Array.isArray(custom))custom={};
 let catalog=Object.values({...Object.fromEntries(defaults.map(f=>[f.id,f])),...custom});
-const requested=new URLSearchParams(location.search||"").get("festival");
+const requested=new URLSearchParams(location.search||"").get("festival")||readLocal("myFestival.active.v1",{}).id;
 let festival=catalog.find(f=>f.id===requested)||catalog[0];
 const lineup=festival.lineup,byId=new Map(lineup.map(b=>[b.id,b])),statuses=[["none","Sin decidir"],["must","Imprescindible"],["yes","Quiero verla"],["maybe","Quizás"],["no","Descartada"]];
 let state=readLocal(key,{artists:{},events:{},migrated:false}),view="all";state.artists??={};state.events??={};
@@ -26,14 +26,14 @@ function migrateHellfest(){if(state.migrated)return;const old=readLocal("myHellf
 migrateHellfest();
 function prefs(id){const b=byId.get(id);return {priority:"none",seen:false,songs:[],albums:[],notes:"",listened:false,...(b?state.artists[artistKey(b,festival.id)]:{}),...(state.events[festival.id]?.[id]||{})}}
 function save(id,patch){const b=byId.get(id);if(!b)return;const a=artistKey(b,festival.id),artist=state.artists[a]??={},events=state.events[festival.id]??={},event=events[id]??={};for(const [k,v] of Object.entries(patch)){if(["seen","listened","songs","albums"].includes(k))artist[k]=v;else event[k]=v}writeLocal(key,state);stats()}
-function chooseFestival(id){const u=new URL(location.href);u.searchParams.set("festival",id);u.hash="";location.assign(u.href)}
+function chooseFestival(id){writeLocal("myFestival.active.v1",{id});const u=new URL(location.href);u.searchParams.set("festival",id);u.hash="";location.assign(u.href)}
 function validateFestival(raw){
 if(!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("El archivo debe ser un objeto JSON.");
-const id=String(raw.id||"").trim();if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id))throw Error("El id debe usar letras minúsculas, números o guiones.");
+const id=String(raw.id||"").trim();if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(id)||["constructor","prototype"].includes(id))throw Error("El id debe usar letras minúsculas, números o guiones.");
 const name=String(raw.name||"").trim();if(!name||name.length>150||!Array.isArray(raw.lineup)||raw.lineup.length>3000)throw Error("Nombre o listado de actuaciones inválido.");
 const ids=new Set(),lineup=raw.lineup.map((x,i)=>{
 if(!x||typeof x!=="object")throw Error("Actuación inválida: "+(i+1));
-const id=String(x.id||"").trim(),name=String(x.name||"").trim();if(!id||id.length>120||ids.has(id)||!name||name.length>150)throw Error("ID duplicado o nombre inválido en actuación "+(i+1));ids.add(id);
+const id=String(x.id||"").trim(),name=String(x.name||"").trim();if(!id||["__proto__","constructor","prototype"].includes(id)||id.length>120||ids.has(id)||!name||name.length>150)throw Error("ID duplicado o nombre inválido en actuación "+(i+1));ids.add(id);
 const day=x.day||null;if(day&&(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day+"T00:00:00Z"))||new Date(day+"T00:00:00Z").toISOString().slice(0,10)!==day))throw Error("Fecha inválida: "+name);
 const time=v=>{if(v==null||v==="")return null;if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v))throw Error("Hora inválida: "+name);return v};
 const start=time(x.start),end=time(x.end);if((start||end)&&(!day||!start||!end||start===end||!x.stage))throw Error("Para un horario debes indicar fecha, escenario, inicio y fin: "+name);
