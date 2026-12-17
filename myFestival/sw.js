@@ -1,4 +1,4 @@
-const CACHE="myfestival-shell-v5";
+const CACHE="myfestival-shell-v6";
 const ROOT=new URL("./",self.location.href);
 const INDEX=new URL("index.html",ROOT).href;
 self.addEventListener("install",event=>{
