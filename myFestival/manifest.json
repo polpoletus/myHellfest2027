@@ -1,6 +1,6 @@
 {
-  "name": "myFestival",
-  "short_name": "myFestival",
+  "name": "FestiBolt",
+  "short_name": "FestiBolt",
   "description": "Planifica, descubre y recuerda tus festivales de música.",
   "lang": "es",
   "start_url": "./index.html",
@@ -10,19 +10,19 @@
   "theme_color": "#0d1b32",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "festibolt.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "icon-m-192.png",
+      "src": "festibolt-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-m-512.png",
+      "src": "festibolt-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

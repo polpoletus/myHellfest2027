@@ -1,4 +1,4 @@
-# myFestival — beta v0.1
+# FestiBolt — beta v0.1
 
 Prototipo independiente creado a partir de myHellfest2027 v0.8. No cambia la versión publicada de myHellfest2027: vive en la rama `myfestival-dev`.
 
