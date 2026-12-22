@@ -1,5 +1,5 @@
 /* FestiBolt offline shell. Only same-origin app assets are cached, never maps or tickets. */
-const BUILD="season-20261222-16", CACHE="festibolt-"+BUILD, ROOT=new URL("./",self.location.href);
+const BUILD="season-20261222-17", CACHE="festibolt-"+BUILD, ROOT=new URL("./",self.location.href);
 const INDEX=new URL("index.html",ROOT).href, META=new URL("offline-meta.json",ROOT).href;
 const FILES=["index.html","manifest.json","festibolt.svg","festibolt-180.png","festibolt-192.png","festibolt-512.png"].map(p=>new URL(p,ROOT).href);
 const MARKER='name="festibolt-build" content="'+BUILD+'"';
