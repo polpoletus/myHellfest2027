@@ -1,5 +1,5 @@
 /* FestiBolt offline shell. Only same-origin app assets are cached, never maps or tickets. */
-const BUILD="season-20261222-23", CACHE="festibolt-"+BUILD, ROOT=new URL("./",self.location.href);
+const BUILD="season-20261223-2", CACHE="festibolt-"+BUILD, ROOT=new URL("./",self.location.href);
 const INDEX=new URL("index.html",ROOT).href, META=new URL("offline-meta.json",ROOT).href;
 const FILES=["index.html","manifest.json","festibolt.svg","festibolt-180.png","festibolt-192.png","festibolt-512.png"].map(p=>new URL(p,ROOT).href);
 const MARKER='name="festibolt-build" content="'+BUILD+'"';
@@ -10,9 +10,13 @@ self.addEventListener("install",event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);if(!await cache.match(META))return;
- // Retain one prior cache until activation is complete; remove only known app caches.
- await Promise.all((await caches.keys()).filter(k=>k!==CACHE&&(k.startsWith("myfestival-shell-")||k.startsWith("festibolt-season-"))).map(k=>caches.delete(k)));await self.clients.claim()
+ // Take control before cleanup. Retain the newest previous complete cache for tabs
+ // that have not yet reloaded, or an interrupted upgrade.
+ await self.clients.claim();
+ const prior=(await caches.keys()).filter(k=>k!==CACHE&&k.startsWith("festibolt-season-")).sort().reverse();
+ const keep=prior[0];await Promise.all((await caches.keys()).filter(k=>k!==CACHE&&k!==keep&&(k.startsWith("myfestival-shell-")||k.startsWith("festibolt-season-"))).map(k=>caches.delete(k)));
 })()));
+self.addEventListener("message",event=>{if(event.data==="FESTIBOLT_BUILD")event.ports[0]?.postMessage(BUILD)});
 self.addEventListener("fetch",event=>{
  const url=new URL(event.request.url);if(event.request.method!=="GET"||url.origin!==ROOT.origin||!url.pathname.startsWith(ROOT.pathname))return;
  if(event.request.mode==="navigate"&&(url.pathname===ROOT.pathname||url.pathname===new URL(INDEX).pathname)){
