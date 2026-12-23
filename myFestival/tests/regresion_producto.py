@@ -152,7 +152,31 @@ def check_onboarding_languages(e):
         text=p.locator("#festival-hub").inner_text()
         assert expected in text and all(x not in text for x in ["MI EXPERIENCIA","Tu ciudad","/5 completadas"]),text
 
-TESTS=[check_privacy,check_import,check_ticket,check_schedule,check_map,check_queue,check_notes,check_catalog,check_recommendations,check_porra_speed,check_onboarding_languages]
+def check_catalan_canet(e):
+    p=e.pagina("festivalList")
+    before=p.evaluate("()=>{fbCommit({},[{p:['artists','name:metallica','favorite'],v:true}]);return fbBackupData().preferences.artists['name:metallica']}")
+    p.locator('#fb-language').select_option('ca')
+    p.wait_for_function("()=>fbLanguage==='ca'")
+    assert p.locator('html').get_attribute('lang')=='ca'
+    assert p.locator('#main-nav').get_by_text('Festivals',exact=True).is_visible()
+    assert p.get_by_role('button',name='Tots els festivals',exact=False).is_visible()
+    assert p.get_by_text('Veure mapa',exact=True).is_visible()
+    assert p.evaluate("()=>fbBackupData().preferences.artists['name:metallica']")==before
+    info=p.evaluate("""()=>{const f=catalog.find(f=>f.id==='canet-rock-2027');return [f.name,f.startDate,f.lineupStatus,f.lineup.map(x=>[x.name,x.start,x.end,x.day]),libraryArtists().filter(x=>['Mushka','31 FAM','Figa Flawas','La Ludwig Band','Miki Núñez'].includes(x.name)).map(x=>x.name),fbFestivalGenreMatches(f,'family:rap','primary')]}""")
+    assert info[:3]==['Canet Rock 2027','2027-07-03','partial'],info
+    assert len(info[3])==5 and all(x[1:]==[None,None,None] for x in info[3]),info
+    assert set(info[4])=={'Mushka','31 FAM','Figa Flawas','La Ludwig Band','Miki Núñez'} and info[5],info
+    p=e.pagina("festivalHub&festival=canet-rock-2027")
+    assert p.get_by_text('Organització',exact=True).is_visible()
+    assert p.get_by_text('Informació destacada',exact=True).is_visible()
+    p=e.pagina("library")
+    assert p.locator('#fb-language').input_value()=='ca'
+    assert p.get_by_text('Biblioteca',exact=True).count()>0
+    p.locator('#fb-language').select_option('es')
+    p.wait_for_function("()=>fbLanguage==='es'")
+    assert p.evaluate("()=>fbBackupData().preferences.artists['name:metallica']")==before
+
+TESTS=[check_privacy,check_import,check_ticket,check_schedule,check_map,check_queue,check_notes,check_catalog,check_recommendations,check_porra_speed,check_onboarding_languages,check_catalan_canet]
 errors=0
 with sync_playwright() as pw:
     exe=args.webkit or args.chromium
