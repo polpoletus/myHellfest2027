@@ -27,6 +27,8 @@ Salida 0 si se cumple todo, 1 si falla una condición, 2 si hay errores de ejecu
 from __future__ import annotations
 
 import argparse
+import http.server
+import threading
 import json
 import sys
 from pathlib import Path
@@ -56,7 +58,23 @@ class Escenario:
         )
         self.contexto.set_default_timeout(12000)
         self.contexto.set_default_navigation_timeout(30000)
-        self.contexto.set_offline(True)
+        self.servidor = None
+        self.base = BASE
+        if browser.browser_type.name == "webkit":
+            class Handler(http.server.BaseHTTPRequestHandler):
+                def log_message(self, *_): pass
+                def do_GET(self):
+                    if urlsplit(self.path).path == "/myFestival/":
+                        self.send_response(200)
+                        self.send_header("Content-Type","text/html; charset=utf-8")
+                        self.send_header("Content-Length",str(len(html)))
+                        self.end_headers(); self.wfile.write(html)
+                    else: self.send_error(404)
+            self.servidor = http.server.ThreadingHTTPServer(("127.0.0.1",0),Handler)
+            threading.Thread(target=self.servidor.serve_forever,daemon=True).start()
+            self.base = f"http://127.0.0.1:{self.servidor.server_port}/myFestival/"
+        else:
+            self.contexto.set_offline(True)
         self.contexto.route_web_socket("**/*", lambda ws: ws.close())
         self.errores = []
         self.dialogos = []
@@ -64,7 +82,9 @@ class Escenario:
         def servir(route):
             pedido = route.request
             url = urlsplit(pedido.url)
-            if (pedido.resource_type == "document" and url.scheme == "https"
+            if self.servidor and pedido.url.startswith(self.base):
+                route.continue_()
+            elif (pedido.resource_type == "document" and url.scheme == "https"
                     and url.netloc == "festibolt.invalid" and url.path == "/myFestival/"):
                 route.fulfill(body=html, content_type="text/html; charset=utf-8")
             else:
@@ -89,7 +109,7 @@ class Escenario:
                 dialogo.dismiss()
 
         p.on("dialog", responder)
-        p.goto(BASE + "?view=" + vista)
+        p.goto(self.base + "?view=" + vista)
         p.wait_for_function("() => typeof fbBackupData === 'function'")
         return p
 
@@ -350,6 +370,7 @@ def main():
     parser = argparse.ArgumentParser(description="Regresión local y aislada de FestiBolt")
     parser.add_argument("html", type=Path, help="Copia local de myFestival/index.html")
     parser.add_argument("--chromium", type=Path, help="Ejecutable Chromium local, si procede")
+    parser.add_argument("--webkit", type=Path, help="Ejecutable WebKit local, si procede")
     parser.add_argument("--solo", nargs="+", choices=list(PRUEBAS), help="Pruebas que se ejecutarán")
     args = parser.parse_args()
     if not args.html.is_file():
@@ -360,9 +381,10 @@ def main():
     ids = list(dict.fromkeys(args.solo or PRUEBAS))
     fallos = errores = 0
     with sync_playwright() as pw:
-        opciones = {"executable_path": str(args.chromium.resolve())} if args.chromium else {}
-        browser = pw.chromium.launch(headless=True, **opciones)
-        print(f"Chromium {browser.version} · {len(ids)} pruebas · red y caché de servicio desactivadas")
+        exe = args.webkit or args.chromium
+        opciones = {"executable_path": str(exe.resolve())} if exe else {}
+        browser = (pw.webkit if args.webkit else pw.chromium).launch(headless=True, **opciones)
+        print(f"{browser.browser_type.name} {browser.version} · {len(ids)} pruebas · red y caché de servicio desactivadas")
         for codigo in ids:
             gravedad, titulo, prueba = PRUEBAS[codigo]
             escenario = Escenario(browser, html)
@@ -381,6 +403,7 @@ def main():
                 print(f"ERROR {etiqueta}\n      {type(error).__name__}: {str(error)[:450]}", flush=True)
             finally:
                 escenario.contexto.close()
+                if escenario.servidor: escenario.servidor.shutdown(); escenario.servidor.server_close()
         browser.close()
     print(f"Resultado · {len(ids) - fallos - errores} correctas · {fallos} fallos · {errores} errores")
     return 2 if errores else int(fallos > 0)
