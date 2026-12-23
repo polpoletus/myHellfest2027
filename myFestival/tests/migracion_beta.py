@@ -47,7 +47,13 @@ with sync_playwright() as pw:
     p.reload()
     if not args.old_online_only:p.wait_for_function('()=>!!navigator.serviceWorker.controller')
     p.evaluate('()=>fbCommit({},[{p:["events","hellfest-2027","17-1-1","notes"],v:"Nota anterior actualizada"}])')
-    snap=lambda: p.evaluate('()=>{const b=fbBackupData();delete b.createdAt;const news=b.preferences.fbNewsRead||{};if(news["canet-rock-2027"])delete news["canet-rock-2027"];return b}')
+    prior_news=set(p.evaluate('()=>Object.keys(fbBackupData().preferences.fbNewsRead||{})'))
+    def snap():
+        data=p.evaluate('()=>{const b=fbBackupData();delete b.createdAt;return b}')
+        # A new festival may initialise its own news marker; all pre-existing markers must survive.
+        news=data['preferences'].get('fbNewsRead',{})
+        data['preferences']['fbNewsRead']={k:v for k,v in news.items() if k in prior_news}
+        return data
     before=snap();assert before['preferences']['artists']['name:metallica']['favorite'] and before['concerts'][0]['title']=='Migración',before
     if not args.old_online_only:
         (network_down.__setitem__(0,True) if args.webkit else ctx.set_offline(True));p.reload();assert snap()==before
@@ -75,6 +81,11 @@ with sync_playwright() as pw:
     p.wait_for_function("""async()=>{const r=await navigator.serviceWorker.getRegistration();return r&&r.active===navigator.serviceWorker.controller&&!r.installing&&!r.waiting}""",timeout=30000)
     assert snap()==before,'Cambió algún dato personal de la copia'
     assert p.evaluate('()=>!!fbPrepareBackup(fbBackupData())')
+    # New local modules can be written and are included in backups before going offline.
+    if p.evaluate('()=>typeof fbFriendPlan==="function"'):
+        p.evaluate('''()=>{const f=catalog.find(x=>x.id==="hellfest-2027"),plan=fbFriendPlan(f,"Amigo de prueba");fbCommit({},[{p:["fbRadarWatch","name:mushka"],v:true},{p:["fbFriends",f.id,fbFriendKey(plan)],v:plan}])}''')
+        assert p.evaluate('()=>!!fbPrepareBackup(fbBackupData())')
+        before=snap()
     (network_down.__setitem__(0,True) if args.webkit else ctx.set_offline(True));p.reload()
     assert p.locator('meta[name=festibolt-build]').get_attribute('content')==build,(build,p.locator('meta[name=festibolt-build]').get_attribute('content'))
     assert snap()==before

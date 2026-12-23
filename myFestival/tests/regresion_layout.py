@@ -21,6 +21,8 @@ with sync_playwright() as pw:
    if width>700:assert s[1]==a[0][1] and s[0]+s[2]<a[0][0],result
    else:assert s[1]+s[3]<a[0][1],result
    assert not result['overflow'] and not result['bodyOverflow'] and all(x[3]>=44 for x in a),result
+   clipped=p.evaluate("""()=>[...document.querySelectorAll('.festival-card-art')].filter(e=>{const b=e.getBoundingClientRect(),t=e.querySelector('.festival-wordmark').getBoundingClientRect();return t.bottom>b.bottom-15||t.right>b.right}).map(e=>e.innerText)""")
+   assert not clipped,(width,clipped)
    p.locator('.fb-festival-quick button').nth(1).click();assert p.locator('.fb-festival-quick button').nth(1).get_attribute('aria-pressed')=='true'
    p.locator('.fb-festival-quick button').nth(0).click()
    p.locator('.fb-festival-filter-panel summary').first.click();assert p.locator('.fb-festival-filter-panel').get_attribute('open') is not None
