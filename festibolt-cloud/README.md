@@ -1,4 +1,4 @@
-# FestiBolt Cloud — fases 1–4 (LAB)
+# FestiBolt Cloud — fases 1–5 (LAB)
 
 28/12/2026. Acuerdo de seguir Kilaro como referencia técnica según confirmación del responsable de FestiBolt. Este directorio es un laboratorio separado: **no se importa desde la PWA de producción, no configura un proyecto remoto y no sincroniza datos personales**.
 
@@ -34,15 +34,21 @@ Véase [contrato de importación y cola](docs/import-and-queue.md).
 - Demo autónoma con cuatro cuentas ficticias, navegación entre notificaciones, preferencias, foro y moderación. No usa Supabase ni la PWA existente.
 - [Diseño, permisos, push futuro y validación](docs/community-notifications.md).
 
+## Fase 5: catálogo, sincronización, privacidad y onboarding (LAB)
+
+- Cuarta migración: 6 tablas privadas nuevas (31 en total), 11 RPC LAB. Catálogo por lotes con revisor independiente, proyección generacional y referencias canónicas; onboarding propio; solicitudes de privacidad con revisión humana, sin borrado ni exportación real.
+- Motor de edición offline con revisión, cola transaccional, reintento exacto, conciliación explícita de conflictos y protección de tombstones. Browser IndexedDB preparado; demo/Node usan memoria.
+- Demo autónoma de operaciones y dos dispositivos ficticios. [Diseño y plan de salida](docs/catalog-sync-operations.md).
+
 ## Validación reproducible
 
 1. En un checkout aislado, ejecutar `node --test tests/*.test.mjs` (Node 20+).
 2. Crear un entorno Supabase **local desechable** y una configuración `supabase init` allí, conservando las migraciones. Verificar que la URL es local y no se ha enlazado ningún proyecto remoto.
-3. Iniciar el entorno, aplicar las tres migraciones a la base vacía, ejecutar `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/pilot_contract.sql` y `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/profiles_catalog_social_contract.sql` y `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/community_notifications_contract.sql`. Los tres usan identidades sintéticas y rollback.
+3. Iniciar el entorno, aplicar las cuatro migraciones a la base vacía, ejecutar `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/pilot_contract.sql` y `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/profiles_catalog_social_contract.sql` y `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/community_notifications_contract.sql` y `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/operations_contract.sql`. Los cuatro usan identidades sintéticas y rollback.
 4. Si pasa, repetir con dos sesiones Auth reales en un proyecto de pruebas nuevo, no Kilaro. Confirmar correo, admitir las dos cuentas desde administración, mantener alta pública e invitaciones automáticas cerradas.
 5. Verificar mediante HTTPS/RPC la matriz SQL, dos peticiones concurrentes, aislamiento de medios, cierre de sesión y credenciales revocadas. Validar restauración antes de usar cuentas reales.
 
-Resultado local: 74/74 pruebas Node. El almacén de pruebas de la cola es un sustituto transaccional en memoria; la prueba de IndexedDB real (`tests/browser-storage-contract.html`, servida por localhost) está preparada, no ejecutada. Las tres pruebas SQL y la validación visual de las demos tampoco se declaran ejecutadas. Las pruebas simuladas no demuestran RLS, concurrencia real, persistencia física ni JWT.
+Resultado local: 101/101 pruebas Node. El almacén de pruebas de la cola es un sustituto transaccional en memoria; la prueba de IndexedDB real (`tests/browser-storage-contract.html`, servida por localhost) está preparada, no ejecutada. Las cuatro pruebas SQL, el contrato de navegador de sincronización y la validación visual de las demos tampoco se declaran ejecutadas. Las pruebas simuladas no demuestran RLS, concurrencia real, persistencia física ni JWT.
 
 ## Antes de conectar la beta
 
