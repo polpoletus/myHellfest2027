@@ -62,8 +62,11 @@ function upsert(s,row){
 }
 export function createSyncEngine({store,transport,projectRef,accountId,getActiveScope,makeId=()=>crypto.randomUUID()}={}){
   assert(typeof store?.transact==="function"&&typeof transport?.pull==="function"&&typeof transport?.write==="function"&&isId(accountId)&&typeof projectRef==="string"&&/^[a-z0-9-]{1,80}$/.test(projectRef)&&transport.accountId===accountId&&transport.projectRef===projectRef&&typeof getActiveScope==="function","SYNC_SCOPE_INVALID");
-  const scope=JSON.stringify(["festibolt-sync-v1",projectRef,accountId]);
+  const epoch=transport.recoveryEpoch??null;
+  assert(epoch===null||isId(epoch),"SYNC_EPOCH_INVALID");
+  const scope=JSON.stringify(epoch===null?["festibolt-sync-v1",projectRef,accountId]:["festibolt-sync-v2",projectRef,accountId,epoch]);
   async function check(){const a=await getActiveScope();assert(a?.accountId===accountId&&a?.projectRef===projectRef,"SYNC_SCOPE_CHANGED")}
+  async function checkEpoch(){if(epoch!==null){assert(typeof transport.currentEpoch==="function","SYNC_EPOCH_INVALID");assert(await transport.currentEpoch()===epoch,"FESTIBOLT_RECOVERY_EPOCH_CHANGED")}}
   const id=()=>{const v=makeId();assert(isId(v),"SYNC_UUID_INVALID");return v};
   function tx(mutate){return store.transact(scope,value=>{const next=stateOf(value,scope),result=mutate(next);stateOf(next,scope);return {next,result}})}
   const busy=s=>s.queue.some(op=>["in_flight","uncertain"].includes(op.status));
@@ -72,7 +75,7 @@ export function createSyncEngine({store,transport,projectRef,accountId,getActive
     return {kind,recordKey:key,operationId,expectedRevision:base.revision,base:clone(base.payload),payload:clone(payload),status:"queued",attemptId:null,attempts:0,receipt:null};
   }
   async function pullPage(limit=100){
-    await check();assert(Number.isInteger(limit)&&limit>=1&&limit<=200,"INVALID_SYNC_PAGE");
+    await check();await checkEpoch();assert(Number.isInteger(limit)&&limit>=1&&limit<=200,"INVALID_SYNC_PAGE");
     const start=await tx(s=>({cursor:s.cursor,blocked:busy(s)}));if(start.blocked)return {status:"blocked"};
     const p=await transport.pull(start.cursor,limit);await check();
     assert(object(p)&&Array.isArray(p.items)&&p.items.length<=limit&&decimal(p.next_cursor)&&BigInt(p.next_cursor)>=BigInt(start.cursor)&&typeof p.has_more==="boolean"&&(!p.has_more||(p.items.length===limit&&p.next_cursor!==start.cursor)),"INVALID_SYNC_PAGE");
@@ -97,7 +100,7 @@ export function createSyncEngine({store,transport,projectRef,accountId,getActive
     });
   }
   async function send(operationId=null){
-    await check();
+    await check();await checkEpoch();
     const claim=await tx(s=>{
       if(s.queue.some(r=>r.status==="in_flight"))return {status:"busy"};
       let r;if(operationId===null){if(s.queue.some(r=>r.status==="uncertain"))return {status:"uncertain_pending"};r=s.queue.find(r=>r.status==="queued")}

@@ -84,7 +84,9 @@ export async function openIndexedDBOutbox({indexedDB=globalThis.indexedDB,name="
 export function createImportOutbox({store,transport,projectRef,accountId,getActiveScope,makeId=()=>crypto.randomUUID()}){
   if(typeof store?.transact!=="function"||typeof transport?.write!=="function"||!project(projectRef)||!uuid(accountId)||
      transport.accountId!==accountId||transport.projectRef!==projectRef||typeof getActiveScope!=="function")throw Error("OUTBOX_SCOPE_INVALID");
-  const scope=scopeKey(projectRef,accountId);
+  const epoch=transport.recoveryEpoch??null;
+  if(epoch!==null&&!uuid(epoch))throw Error("OUTBOX_EPOCH_INVALID");
+  const scope=epoch===null?scopeKey(projectRef,accountId):JSON.stringify(["festibolt-import-v2",projectRef,accountId,epoch]);
   async function checkActive(){
     const a=await getActiveScope();
     if(a?.accountId!==accountId||a?.projectRef!==projectRef)throw Error("OUTBOX_SCOPE_CHANGED");
@@ -111,6 +113,7 @@ export function createImportOutbox({store,transport,projectRef,accountId,getActi
   }
   async function send(operationId,retry){
     await checkActive();
+    if(epoch!==null&&(typeof transport.currentEpoch!=="function"||await transport.currentEpoch()!==epoch))throw Error("FESTIBOLT_RECOVERY_EPOCH_CHANGED");
     const claimed=await tx(s=>{
       if(s.rows.some(r=>r.status==="in_flight"))return {status:"busy"};
       let r;

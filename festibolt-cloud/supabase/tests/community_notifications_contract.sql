@@ -22,7 +22,7 @@ insert into festibolt_private.group_posts(id,thread_id,author_id,body) values
 do $$
 declare t record; r text; f record;
 begin
- if (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='festibolt_private' and c.relkind='r' and c.relrowsecurity and c.relname not in ('operator_roles','catalog_control','catalog_entries','catalog_proposals','onboarding_preferences','privacy_requests'))<>25 then raise exception 'missing RLS'; end if;
+ if (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='festibolt_private' and c.relkind='r' and c.relrowsecurity and c.relname not in ('operator_roles','catalog_control','catalog_entries','catalog_proposals','onboarding_preferences','privacy_requests','recovery_control'))<>25 then raise exception 'missing RLS'; end if;
  for t in select c.oid,c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='festibolt_private' and c.relkind='r' loop
   foreach r in array array['anon','authenticated','service_role'] loop
    if has_table_privilege(r,t.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') then raise exception 'direct grant %, %',r,t.relname; end if;

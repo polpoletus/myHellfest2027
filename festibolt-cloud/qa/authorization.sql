@@ -13,7 +13,7 @@ values ('f1000000-0000-4000-8000-000000000001',true),
 do $$
 declare r text; f record; t record;
 begin
- if (select count(*) from pg_class where relnamespace='festibolt_private'::regnamespace and relkind in ('r','p')) <> 31 then
+ if (select count(*) from pg_class where relnamespace='festibolt_private'::regnamespace and relkind in ('r','p')) <> 32 then
   raise exception 'unexpected table count'; end if;
  foreach r in array array['anon','authenticated','service_role'] loop
   if has_schema_privilege(r,'festibolt_private','USAGE,CREATE') then raise exception 'schema grant %',r; end if;
@@ -48,9 +48,9 @@ declare
  f record; scenario record; n int:=0; suffix text;
  names text[]:=array['catalog_decide','catalog_page','catalog_proposals','catalog_submit','forum_groups','forum_page','forum_reports','forum_write',
  'notification_preference_set','notification_preferences','notification_read','notifications_list','onboarding_get','onboarding_save',
- 'pilot_pull','pilot_write','privacy_ack','privacy_cancel','privacy_list','privacy_queue','privacy_request','profile_get','profile_save'];
+ 'pilot_pull','pilot_write','pilot_pull_v2','pilot_write_v2','recovery_epoch','privacy_ack','privacy_cancel','privacy_list','privacy_queue','privacy_request','profile_get','profile_save'];
 begin
- if (select count(*) from pg_proc where pronamespace='public'::regnamespace and starts_with(proname,'festibolt_')) <> 23 then raise exception 'inventory changed'; end if;
+ if (select count(*) from pg_proc where pronamespace='public'::regnamespace and starts_with(proname,'festibolt_')) <> 26 then raise exception 'inventory changed'; end if;
  for scenario in select * from (values (a,a,'revoked'),(b,a,'other account'),(c,c,'unconfirmed'),(d,d,'unlisted'),(null::uuid,b,'missing identity')) as s(actor,target,label) loop
   perform set_config('request.jwt.claim.sub',coalesce(scenario.actor::text,''),true);
   perform set_config('request.jwt.claims',jsonb_build_object('sub',scenario.actor,'role','authenticated')::text,true);
@@ -67,8 +67,8 @@ begin
    end;
   end loop;
  end loop;
- if n<>115 then raise exception 'incomplete admission matrix %',n; end if;
+ if n<>130 then raise exception 'incomplete admission matrix %',n; end if;
 end $$;
 reset role;
-select 'PASS 23 RPC x 5 admission checks = 115 denials. 31 tables and function grants checked.' as result;
+select 'PASS 26 RPC x 5 admission checks = 130 denials. 32 tables and function grants checked.' as result;
 rollback;

@@ -15,7 +15,7 @@ insert into festibolt_private.operator_roles(account_id,role) values
 do $$
 declare t record; r text; f record;
 begin
- if (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='festibolt_private' and c.relkind='r' and c.relrowsecurity)<>31 then raise exception 'missing RLS';end if;
+ if (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='festibolt_private' and c.relkind='r' and c.relrowsecurity)<>32 then raise exception 'missing RLS';end if;
  for t in select c.oid,c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='festibolt_private' and c.relkind='r' loop
   foreach r in array array['anon','authenticated','service_role'] loop
    if has_table_privilege(r,t.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') then raise exception 'direct grant %, %',r,t.relname;end if;

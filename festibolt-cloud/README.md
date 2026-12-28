@@ -4,7 +4,7 @@
 
 ## Resultado de las pruebas del 28/12/2026
 
-**Piloto con usuarios reales bloqueado por la recuperación de copias.** Se reprodujeron la reactivación de un permiso revocado y una sobrescritura silenciosa tras recuperar un estado anterior en una copia local. [Evidencias, pruebas reproducibles y límites](docs/qa-recovery.md). El proyecto dedicado de Supabase ya tiene las cuatro migraciones. La PWA sigue separada.
+**Controles de recuperación implementados y validados en LAB.** Los dos fallos históricos se reproducen sin la quinta migración; con la cuarentena y el cambio de época se superan los ensayos de restauración aislada. El piloto con datos reales sigue cerrado hasta implantar el inventario externo, integrar el cliente v2 y ensayar una restauración alojada con Auth real. [Protocolo obligatorio y límites](docs/recovery-protocol.md). La PWA sigue separada.
 
 ## Qué se prepara
 

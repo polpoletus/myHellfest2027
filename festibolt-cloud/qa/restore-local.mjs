@@ -79,7 +79,7 @@ try {
   await db.waitReady;
   console.log("ENGINE",(await db.query("show server_version")).rows[0].server_version);
   await db.exec(bootstrap);
-  for(const file of (await readdir(migrations)).filter(f=>f.endsWith(".sql")).sort())
+  for(const file of (await readdir(migrations)).filter(f=>f.endsWith(".sql")&&!f.includes("recovery_guard")).sort())
     await db.exec(await readFile(join(migrations,file),"utf8"));
   for (const [i,user] of [A,B,C].entries()) {
     await db.query("insert into auth.users values($1,'authenticated','authenticated',$2,now())",

@@ -1,5 +1,7 @@
 # Validación ampliada de FestiBolt-LAB
 
+**Registro histórico previo a la quinta migración.** Las incidencias descritas aquí motivaron la [corrección y protocolo de recuperación controlada](recovery-protocol.md). Los resultados de la corrección se documentan allí.
+
 28 de diciembre de 2026. Código del LAB en la PR 4, revisado sobre el commit 330868d. Las pruebas nuevas afectan al laboratorio aislado. La beta pública sigue sin conectarse a Supabase.
 
 **Decisión recomendada. Mantener el piloto cerrado a datos personales.** Al restaurar una copia anterior se recuperan permisos retirados después de la copia. Además, una edición pendiente puede sobrescribir un dato distinto sin que se detecte el conflicto. Ambos efectos se reprodujeron en dos motores locales. El ensayo no restauró el proyecto alojado.

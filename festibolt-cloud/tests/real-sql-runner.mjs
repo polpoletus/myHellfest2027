@@ -34,5 +34,5 @@ try{
  const base=(await db.query("select (select count(*) from auth.users)::int users,(select count(*) from festibolt_private.catalog_entries)::int entries,(select generation::int from festibolt_private.catalog_control) gen")).rows[0];
  if(base.users!==0||base.entries!==0||base.gen!==0)throw new Error("SQL fixtures did not roll back");
  console.log("TABLES",JSON.stringify(rows));
- if(rows[0].tables!==31||rows[0].rls!==31)process.exitCode=1;
+ if(rows[0].tables!==32||rows[0].rls!==32)process.exitCode=1;
 }finally{await db.close()}
