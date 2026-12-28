@@ -5,6 +5,8 @@ set local lock_timeout='2s';
 insert into auth.users(id,aud,role,email,email_confirmed_at)
 select ('f3000000-0000-4000-8000-00000000000'||i)::uuid,'authenticated','authenticated','qa-forum-'||i||'@example.invalid',now()
 from generate_series(1,2) i;
+-- Synthetic SQL-session fixtures; rolled back with the test.
+insert into auth.sessions(id,user_id,created_at) select id,id,clock_timestamp() from auth.users where id in ('f3000000-0000-4000-8000-000000000001','f3000000-0000-4000-8000-000000000002');
 insert into festibolt_private.pilot_allowlist(account_id,active)
 values ('f3000000-0000-4000-8000-000000000001',true),('f3000000-0000-4000-8000-000000000002',true);
 insert into festibolt_private.social_groups(id,owner_id,name)
@@ -21,13 +23,13 @@ declare
  post_ids uuid[]:='{}'; full_set jsonb; x jsonb; y jsonb;
 begin
  perform set_config('request.jwt.claim.sub',b::text,true);
- perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'role','authenticated')::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'session_id',b,'role','authenticated')::text,true);
  item:=public.festibolt_forum_write(b,gen_random_uuid(),g,'thread','{"title":"QA","body":"Synthetic"}');
  t:=(item->>'threadId')::uuid;
  perform public.festibolt_forum_write(b,gen_random_uuid(),g,'reply',jsonb_build_object('threadId',t,'body','Self reply'));
  if public.festibolt_notifications_list(b,null,null,1,false)->>'unread' is distinct from '0' then raise exception 'self notice';end if;
  perform set_config('request.jwt.claim.sub',a::text,true);
- perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'session_id',a,'role','authenticated')::text,true);
  foreach x in array array['" "'::jsonb,to_jsonb(repeat('x',4001)),to_jsonb(123)] loop
   begin
    perform public.festibolt_forum_write(a,gen_random_uuid(),g,'reply',jsonb_build_object('threadId',t,'body',x));
@@ -46,7 +48,7 @@ begin
  latest:=public.festibolt_forum_write(a,first_id,g,'reply',jsonb_build_object('threadId',t,'body','Reply 1'));
  if latest->>'postId' is distinct from post_ids[1]::text then raise exception 'replay at limit';end if;
  perform set_config('request.jwt.claim.sub',b::text,true);
- perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'role','authenticated')::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'session_id',b,'role','authenticated')::text,true);
  full_set:=public.festibolt_forum_page(b,g,t,null,null,50);
  x:=public.festibolt_forum_page(b,g,t,null,null,7);
  y:=public.festibolt_forum_page(b,g,t,(x#>>'{items,6,createdAt}')::timestamptz,(x#>>'{items,6,id}')::uuid,7);

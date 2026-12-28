@@ -25,6 +25,8 @@ const bootstrap=`
   create role service_role nologin;
   create schema auth;
   create table auth.users(id uuid primary key, aud text, role text, email text unique, email_confirmed_at timestamptz);
+  create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id) on delete cascade,created_at timestamptz,not_after timestamptz);
+  create function auth.jwt() returns jsonb language sql stable set search_path='' as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,jsonb_build_object('session_id',nullif(current_setting('request.jwt.claim.sub',true),''))) $$;
   create function auth.uid() returns uuid language sql stable set search_path=''
     as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
   grant usage on schema auth to anon,authenticated,service_role;
@@ -50,7 +52,7 @@ try{
  db=new PGlite();await db.waitReady;console.log("ENGINE",(await db.query("show server_version")).rows[0].server_version);
  await db.exec(bootstrap);
  for(const file of (await readdir(migrations)).filter(f=>f.endsWith(".sql")).sort())await db.exec(await readFile(join(migrations,file),"utf8"));
- for(const user of [A,B,C]){await db.query("insert into auth.users(id,email_confirmed_at) values($1,now())",[user]);await db.query("insert into festibolt_private.pilot_allowlist values($1,$2)",[user,user!==C]);}
+ for(const user of [A,B,C]){await db.query("insert into auth.users(id,email_confirmed_at) values($1,now())",[user]);await db.query("insert into auth.sessions(id,user_id,created_at) values($1,$1,clock_timestamp())",[user]);await db.query("insert into festibolt_private.pilot_allowlist values($1,$2)",[user,user!==C]);}
  await db.query("insert into festibolt_private.operator_roles values($1,'privacy_operator')",[B]);
  const e1=await epoch();
  await write(e1,A,10,0,4);await write(e1,B,20,0,2);
@@ -70,6 +72,8 @@ try{
  await assert.rejects(epoch(),/FESTIBOLT_AUTH_REQUIRED/);
  await db.query("select festibolt_private.recovery_finish($1,$2::uuid[])",[e2,"{"+manifest.join(",")+"}"]);
  await assert.rejects(discoverRecoveryEpoch(api(B),B,projectRef),/FESTIBOLT_AUTH_REQUIRED/);
+ await assert.rejects(epoch(),/FESTIBOLT_AUTH_REQUIRED/);
+ await db.query("update auth.sessions set created_at=clock_timestamp() where user_id=$1",[A]);
  assert.equal((await db.query("select count(*)::int n from festibolt_private.operator_roles")).rows[0].n,0);
  console.log("PASS restored denied account stays denied, old operator role removed");
  // Deliberately reproduce equal cursor/revision on a different history.

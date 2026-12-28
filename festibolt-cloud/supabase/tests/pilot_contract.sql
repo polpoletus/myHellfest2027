@@ -7,6 +7,8 @@ values ('c0000000-0000-4000-8000-000000000001','authenticated','authenticated','
        ('c0000000-0000-4000-8000-000000000002','authenticated','authenticated','fixture-b@example.invalid',now()),
        ('c0000000-0000-4000-8000-000000000003','authenticated','authenticated','fixture-c@example.invalid',null),
        ('c0000000-0000-4000-8000-000000000004','authenticated','authenticated','fixture-d@example.invalid',now());
+-- Synthetic SQL-session fixtures; rolled back with the test.
+insert into auth.sessions(id,user_id,created_at) select id,id,clock_timestamp() from auth.users where id in ('c0000000-0000-4000-8000-000000000001','c0000000-0000-4000-8000-000000000002','c0000000-0000-4000-8000-000000000003','c0000000-0000-4000-8000-000000000004');
 insert into festibolt_private.pilot_allowlist(account_id,active) values
  ('c0000000-0000-4000-8000-000000000001',true),
  ('c0000000-0000-4000-8000-000000000002',true),
@@ -24,7 +26,7 @@ end $$;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','c0000000-0000-4000-8000-000000000001',true);
-select set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000001","session_id":"c0000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 do $$
 declare
  a constant uuid := 'c0000000-0000-4000-8000-000000000001';
@@ -70,7 +72,7 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','c0000000-0000-4000-8000-000000000002',true);
-select set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000002","session_id":"c0000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 do $$
 declare b constant uuid := 'c0000000-0000-4000-8000-000000000002'; out1 jsonb;
 begin
@@ -80,7 +82,7 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','c0000000-0000-4000-8000-000000000003',true);
-select set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000003","session_id":"c0000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 do $$ begin
   begin
     perform public.festibolt_pilot_pull('c0000000-0000-4000-8000-000000000003',0,10);
@@ -88,7 +90,7 @@ do $$ begin
   exception when insufficient_privilege then null; end;
 end $$;
 select set_config('request.jwt.claim.sub','c0000000-0000-4000-8000-000000000004',true);
-select set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000004","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000004","session_id":"c0000000-0000-4000-8000-000000000004","role":"authenticated"}',true);
 do $$ begin
   begin
     perform public.festibolt_pilot_pull('c0000000-0000-4000-8000-000000000004',0,10);
@@ -100,7 +102,7 @@ reset role;
 update festibolt_private.pilot_allowlist set active=false where account_id='c0000000-0000-4000-8000-000000000001';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','c0000000-0000-4000-8000-000000000001',true);
-select set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000001","session_id":"c0000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 do $$ begin
   begin
     perform public.festibolt_pilot_pull('c0000000-0000-4000-8000-000000000001',0,10);

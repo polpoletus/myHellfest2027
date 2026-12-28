@@ -1,5 +1,7 @@
 # Recuperación controlada del LAB — 28/12/2026
 
+**Actualización:** las migraciones sexta y séptima, el inventario independiente y la validación real de Auth/HTTPS se detallan en [preintegración y procedimiento operativo](preintegration-real-qa.md). Los pasos históricos de este documento se complementan con ese protocolo.
+
 La quinta migración añade una barrera de recuperación (`epoch` UUID) y una cuarentena de accesos. Corrige los dos fallos reproducidos en [el ensayo histórico](qa-recovery.md) **cuando se sigue este procedimiento**. Una restauración integral también restaura la propia barrera: no hay detección automática de una restauración que se abra sin pasar por el protocolo.
 
 ## Procedimiento obligatorio de operación

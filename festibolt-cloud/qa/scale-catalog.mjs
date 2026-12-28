@@ -25,6 +25,8 @@ async function setup() {
     create role service_role nologin;
     create schema auth;
     create table auth.users(id uuid primary key, aud text, role text, email text unique, email_confirmed_at timestamptz);
+  create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id) on delete cascade,created_at timestamptz,not_after timestamptz);
+  create function auth.jwt() returns jsonb language sql stable set search_path='' as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,jsonb_build_object('session_id',nullif(current_setting('request.jwt.claim.sub',true),''))) $$;
     create function auth.uid() returns uuid language sql stable set search_path=''
     as $$ select (current_setting('request.jwt.claims',true)::jsonb->>'sub')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
@@ -35,6 +37,7 @@ async function setup() {
   }
   for (const id of [editor, reviewer, reader]) {
     await db.query("insert into auth.users values ($1,'authenticated','authenticated',$2,now())", [id, id+"@example.invalid"]);
+    await db.query("insert into auth.sessions(id,user_id,created_at) values($1,$1,clock_timestamp())",[id]);
     await db.query("insert into festibolt_private.pilot_allowlist(account_id,active) values($1,true)", [id]);
   }
   await db.query("insert into festibolt_private.operator_roles values($1,'catalog_editor'),($2,'catalog_reviewer')", [editor, reviewer]);
@@ -45,7 +48,7 @@ function operations(accountId) {
   const rpc = (name, args) => db.transaction(async tx => {
     assert.equal(args.p_account_id, accountId);
     await tx.exec("set local role authenticated");
-    await tx.query("select set_config('request.jwt.claims',$1,true)", [JSON.stringify({sub:accountId, role:"authenticated"})]);
+    await tx.query("select set_config('request.jwt.claims',$1,true)", [JSON.stringify({sub:accountId,session_id:accountId, role:"authenticated"})]);
     const [sql, params] = {
       festibolt_catalog_submit: ["select public.festibolt_catalog_submit($1,$2,$3,$4) as data",
         [accountId, args.p_proposal_id, args.p_base_generation, JSON.stringify(args.p_changes)]],

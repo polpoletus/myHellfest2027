@@ -4,6 +4,8 @@ set local statement_timeout='18s';
 set local lock_timeout='2s';
 insert into auth.users(id,aud,role,email,email_confirmed_at)
 values ('f2000000-0000-4000-8000-000000000001','authenticated','authenticated','qa-paged@example.invalid',now());
+-- Synthetic SQL-session fixtures; rolled back with the test.
+insert into auth.sessions(id,user_id,created_at) select id,id,clock_timestamp() from auth.users where id in ('f2000000-0000-4000-8000-000000000001');
 insert into festibolt_private.pilot_allowlist(account_id,active) values ('f2000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
 do $$
@@ -13,7 +15,7 @@ declare
  snap jsonb; seen text[]:='{}'; largeval jsonb;
 begin
  perform set_config('request.jwt.claim.sub',u::text,true);
- perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'session_id',u,'role','authenticated')::text,true);
  for i in 1..425 loop
   k:=(array['artist_preference','event_preference','concert'])[1+((i-1)%3)];
   v:=public.festibolt_pilot_write(u,case when i=1 then first_op else gen_random_uuid() end,k,'QA-'||i,0,false,jsonb_build_object('qa',i));

@@ -16,6 +16,8 @@ insert into auth.users(id,aud,role,email,email_confirmed_at)
 select ('fba60000-0000-4000-8000-00000000000'||i)::uuid, 'authenticated','authenticated',
        'fb-privacy-qa-'||i||'@example.invalid', case when i<>5 then now() end
 from generate_series(1,6) i;
+-- Synthetic SQL-session fixtures; rolled back with the test.
+insert into auth.sessions(id,user_id,created_at) select id,id,clock_timestamp() from auth.users where id in ('fba60000-0000-4000-8000-000000000001','fba60000-0000-4000-8000-000000000002','fba60000-0000-4000-8000-000000000003','fba60000-0000-4000-8000-000000000004','fba60000-0000-4000-8000-000000000005','fba60000-0000-4000-8000-000000000006');
 insert into festibolt_private.pilot_allowlist(account_id,active)
 select ('fba60000-0000-4000-8000-00000000000'||i)::uuid, i<>6
 from generate_series(1,6) i;
@@ -41,7 +43,7 @@ begin
   foreach u in array array['fba60000-0000-4000-8000-000000000005'::uuid,
                            'fba60000-0000-4000-8000-000000000006'::uuid] loop
     perform set_config('request.jwt.claim.sub',u::text,true);
-    perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);
+    perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'session_id',u,'role','authenticated')::text,true);
     begin perform public.festibolt_privacy_request(u,spare,'delete'); raise exception 'inadmissible request';
     exception when insufficient_privilege then null; end;
     begin perform public.festibolt_privacy_list(u); raise exception 'inadmissible history';
@@ -49,7 +51,7 @@ begin
   end loop;
 
   perform set_config('request.jwt.claim.sub',a::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'session_id',a,'role','authenticated')::text,true);
   if public.festibolt_privacy_list(a) is distinct from '[]'::jsonb then raise exception 'unexpected history'; end if;
   if public.festibolt_onboarding_get(a) is not null then raise exception 'unexpected onboarding'; end if;
   if public.festibolt_onboarding_save(a,0,prefs) is distinct from
@@ -86,7 +88,7 @@ begin
   exception when insufficient_privilege then null; end;
 
   perform set_config('request.jwt.claim.sub',b::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'role','authenticated')::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'session_id',b,'role','authenticated')::text,true);
   if public.festibolt_privacy_list(b) is distinct from '[]'::jsonb then raise exception 'history leak'; end if;
   begin perform public.festibolt_privacy_request(b,ex,'export'); raise exception 'UUID shared by two accounts';
   exception when insufficient_privilege then null; end;
@@ -104,7 +106,7 @@ begin
   exception when insufficient_privilege then null; end;
 
   perform set_config('request.jwt.claim.sub',op::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('sub',op,'role','authenticated')::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',op,'session_id',op,'role','authenticated')::text,true);
   if public.festibolt_privacy_queue(op) is distinct from jsonb_build_array(e,d)
     then raise exception 'operator queue order, fields or duplicate'; end if;
   begin perform public.festibolt_privacy_list(a); raise exception 'operator saw private history';
@@ -122,14 +124,14 @@ begin
   if public.festibolt_privacy_ack(op,ex) is distinct from e then raise exception 'review retry'; end if;
 
   perform set_config('request.jwt.claim.sub',op2::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('sub',op2,'role','authenticated')::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',op2,'session_id',op2,'role','authenticated')::text,true);
   begin perform public.festibolt_privacy_ack(op2,ex); raise exception 'review reassigned';
   exception when insufficient_privilege then null; end;
   if public.festibolt_privacy_queue(op2) is distinct from jsonb_build_array(e,d)
     then raise exception 'unexpected reviewer queue'; end if;
 
   perform set_config('request.jwt.claim.sub',a::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'session_id',a,'role','authenticated')::text,true);
   if public.festibolt_privacy_request(a,spare,'export') is distinct from e then raise exception 'duplicate review'; end if;
   -- clock_timestamp() may tie, in which case the documented UUID tie-break applies.
   r:=public.festibolt_privacy_list(a);
@@ -157,7 +159,7 @@ begin
   if jsonb_array_length(public.festibolt_privacy_list(a)) is distinct from 5 then raise exception 'wrong count'; end if;
 
   perform set_config('request.jwt.claim.sub',op::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('sub',op,'role','authenticated')::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',op,'session_id',op,'role','authenticated')::text,true);
   if public.festibolt_privacy_queue(op) is distinct from '[]'::jsonb then raise exception 'cancelled in queue'; end if;
   begin perform public.festibolt_privacy_ack(op,ex); raise exception 'review after cancellation';
   exception when insufficient_privilege then null; end;
@@ -179,7 +181,7 @@ declare a constant uuid := 'fba60000-0000-4000-8000-000000000001';
         history jsonb;
 begin
   perform set_config('request.jwt.claim.sub',a::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'session_id',a,'role','authenticated')::text,true);
   if public.festibolt_privacy_request(a,ex,'export') is distinct from
      jsonb_build_object('id',ex,'status','pending','kind','export') then raise exception 'quota did not recover'; end if;
   history:=public.festibolt_privacy_list(a);

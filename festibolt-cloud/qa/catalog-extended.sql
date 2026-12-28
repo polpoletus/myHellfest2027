@@ -20,6 +20,8 @@ insert into auth.users(id,aud,role,email,email_confirmed_at)
 select ('cafa0000-0000-4000-8000-00000000000'||i)::uuid,
  'authenticated','authenticated','catalog-qa-'||i||'@example.invalid',now()
 from generate_series(1,5) i;
+-- Synthetic SQL-session fixtures; rolled back with the test.
+insert into auth.sessions(id,user_id,created_at) select id,id,clock_timestamp() from auth.users where id in ('cafa0000-0000-4000-8000-000000000001','cafa0000-0000-4000-8000-000000000002','cafa0000-0000-4000-8000-000000000003','cafa0000-0000-4000-8000-000000000004','cafa0000-0000-4000-8000-000000000005');
 insert into festibolt_private.pilot_allowlist(account_id,active)
 select ('cafa0000-0000-4000-8000-00000000000'||i)::uuid,true from generate_series(1,4) i;
 insert into festibolt_private.operator_roles(account_id,role) values
@@ -52,14 +54,14 @@ declare
   n integer := 0;
 begin
   perform set_config('request.jwt.claim.sub',excluded::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',excluded)::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',excluded,'session_id',excluded)::text,true);
   begin
     perform public.festibolt_catalog_page(excluded,null,null,null,1);
     raise exception 'Uninvited reader admitted';
   exception when insufficient_privilege then n:=n+1; end;
 
   perform set_config('request.jwt.claim.sub',reader::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reader)::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reader,'session_id',reader)::text,true);
   begin
     perform public.festibolt_catalog_submit(reader,main_id,0,first_batch);
     raise exception 'Reader submitted changes';
@@ -82,7 +84,7 @@ begin
   end loop;
 
   perform set_config('request.jwt.claim.sub',editor::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',editor)::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',editor,'session_id',editor)::text,true);
   select jsonb_agg(jsonb_set(artist,'{id}',to_jsonb('cafd0000-0000-4000-8000-'||lpad(i::text,12,'0'))) order by i)
   into bulk from generate_series(1,100) i;
   for cases in select * from (values
@@ -126,7 +128,7 @@ begin
   exception when insufficient_privilege then n:=n+1; end;
 
   perform set_config('request.jwt.claim.sub',dual_role::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',dual_role)::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',dual_role,'session_id',dual_role)::text,true);
   perform public.festibolt_catalog_submit(dual_role,other_id,0,jsonb_build_array(artist));
   perform public.festibolt_catalog_submit(dual_role,stale_id,0,jsonb_build_array(artist));
   begin
@@ -134,14 +136,14 @@ begin
     raise exception 'Self-review accepted';
   exception when insufficient_privilege then n:=n+1; end;
   perform set_config('request.jwt.claim.sub',editor::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',editor)::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',editor,'session_id',editor)::text,true);
   page:=public.festibolt_catalog_proposals(editor,null,10);
   if jsonb_array_length(page->'items') is distinct from 1 or page#>>'{items,0,id}' is distinct from main_id::text
     then raise exception 'Editor draft scope incorrect'; end if;
   n:=n+1;
 
   perform set_config('request.jwt.claim.sub',reviewer::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reviewer)::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reviewer,'session_id',reviewer)::text,true);
   begin
     perform public.festibolt_catalog_submit(reviewer,bulk_id,0,bulk);
     raise exception 'Reviewer submitted changes';
@@ -167,7 +169,7 @@ begin
   n:=n+1;
 
   perform set_config('request.jwt.claim.sub',reader::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reader)::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reader,'session_id',reader)::text,true);
   prior:=public.festibolt_catalog_page(reader,1,null,null,200);
   page:=public.festibolt_catalog_page(reader,1,null,null,2);
   if page->>'hasMore' is distinct from 'true' or page#>>'{items,0,kind}' is distinct from 'appearance'
@@ -188,10 +190,10 @@ begin
   ) invalid(reason,changes) loop
     invalid_id:=gen_random_uuid();
     perform set_config('request.jwt.claim.sub',editor::text,true);
-    perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',editor)::text,true);
+    perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',editor,'session_id',editor)::text,true);
     perform public.festibolt_catalog_submit(editor,invalid_id,1,cases.changes);
     perform set_config('request.jwt.claim.sub',reviewer::text,true);
-    perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reviewer)::text,true);
+    perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reviewer,'session_id',reviewer)::text,true);
     begin
       perform public.festibolt_catalog_decide(reviewer,invalid_id,'publish');
       raise exception 'Invalid publication accepted, expected %',cases.reason;
@@ -204,7 +206,7 @@ begin
   end loop;
 
   perform set_config('request.jwt.claim.sub',editor::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',editor)::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',editor,'session_id',editor)::text,true);
   begin
     perform public.festibolt_catalog_submit(editor,update_id,0,jsonb_build_array(cancelled));
     raise exception 'Obsolete generation accepted';
@@ -214,7 +216,7 @@ begin
   end;
   perform public.festibolt_catalog_submit(editor,update_id,1,jsonb_build_array(cancelled,changed_artist));
   perform set_config('request.jwt.claim.sub',reviewer::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reviewer)::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reviewer,'session_id',reviewer)::text,true);
   if public.festibolt_catalog_decide(reviewer,update_id,'publish')->>'status' is distinct from 'published'
     then raise exception 'Second publication failed'; end if;
   page:=public.festibolt_catalog_page(reviewer,1,'artist',(artist->>'id')::uuid,2);
@@ -229,15 +231,15 @@ begin
   n:=n+1;
 
   perform set_config('request.jwt.claim.sub',editor::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',editor)::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',editor,'session_id',editor)::text,true);
   perform public.festibolt_catalog_submit(editor,bulk_id,2,bulk);
   perform set_config('request.jwt.claim.sub',reviewer::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reviewer)::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reviewer,'session_id',reviewer)::text,true);
   if public.festibolt_catalog_decide(reviewer,bulk_id,'publish')->>'status' is distinct from 'published'
     then raise exception 'Maximum-size batch failed'; end if;
   n:=n+1;
   perform set_config('request.jwt.claim.sub',reader::text,true);
-  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reader)::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',reader,'session_id',reader)::text,true);
   page:=public.festibolt_catalog_page(reader,3,null,null,100);
   if jsonb_array_length(page->'items') is distinct from 100 or page->>'hasMore' is distinct from 'true'
     then raise exception 'Wrong bulk page count'; end if;

@@ -6,6 +6,8 @@ insert into auth.users(id,aud,role,email,email_confirmed_at) values
  ('b0000000-0000-4000-8000-000000000003','authenticated','authenticated','community-c@example.invalid',now()),
  ('b0000000-0000-4000-8000-000000000004','authenticated','authenticated','community-d@example.invalid',now()),
  ('b0000000-0000-4000-8000-000000000005','authenticated','authenticated','community-e@example.invalid',null);
+-- Synthetic SQL-session fixtures; rolled back with the test.
+insert into auth.sessions(id,user_id,created_at) select id,id,clock_timestamp() from auth.users where id in ('b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000002','b0000000-0000-4000-8000-000000000003','b0000000-0000-4000-8000-000000000004','b0000000-0000-4000-8000-000000000005');
 insert into festibolt_private.pilot_allowlist(account_id,active) select id,true from auth.users
  where id in ('b0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000002','b0000000-0000-4000-8000-000000000003','b0000000-0000-4000-8000-000000000004','b0000000-0000-4000-8000-000000000005');
 insert into festibolt_private.social_groups(id,owner_id,name) values
@@ -38,7 +40,7 @@ end $$;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','b0000000-0000-4000-8000-000000000002',true);
-select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000002","session_id":"b0000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 do $$
 declare a constant uuid:='b0000000-0000-4000-8000-000000000001'; b constant uuid:='b0000000-0000-4000-8000-000000000002';
  g constant uuid:='a0000000-0000-4000-8000-000000000001'; t constant uuid:='a0000000-0000-4000-8000-000000000010';
@@ -67,7 +69,7 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','b0000000-0000-4000-8000-000000000001',true);
-select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000001","session_id":"b0000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 do $$
 declare a constant uuid:='b0000000-0000-4000-8000-000000000001'; v jsonb; w jsonb; n uuid;
 begin
@@ -86,11 +88,11 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','b0000000-0000-4000-8000-000000000002',true);
-select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000002","session_id":"b0000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 select public.festibolt_forum_write('b0000000-0000-4000-8000-000000000002','d0000000-0000-4000-8000-000000000004','a0000000-0000-4000-8000-000000000001','reply','{"threadId":"a0000000-0000-4000-8000-000000000010","body":"Disabled notice"}');
 
 select set_config('request.jwt.claim.sub','b0000000-0000-4000-8000-000000000003',true);
-select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000003","session_id":"b0000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 do $$
 declare c constant uuid:='b0000000-0000-4000-8000-000000000003'; g constant uuid:='a0000000-0000-4000-8000-000000000001'; t constant uuid:='a0000000-0000-4000-8000-000000000010'; v jsonb; report uuid;
 begin
@@ -106,7 +108,7 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','b0000000-0000-4000-8000-000000000004',true);
-select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000004","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000004","session_id":"b0000000-0000-4000-8000-000000000004","role":"authenticated"}',true);
 do $$
 declare d constant uuid:='b0000000-0000-4000-8000-000000000004'; g constant uuid:='a0000000-0000-4000-8000-000000000001';
 begin
@@ -125,14 +127,14 @@ end $$;
 update festibolt_private.group_members set status='revoked' where account_id='b0000000-0000-4000-8000-000000000002';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','b0000000-0000-4000-8000-000000000002',true);
-select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000002","session_id":"b0000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 do $$ begin
  begin
   perform public.festibolt_forum_write('b0000000-0000-4000-8000-000000000002','d0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000001','reply','{"threadId":"a0000000-0000-4000-8000-000000000010","body":"Fixture reply"}'); raise exception 'revoked member replayed receipt';
  exception when insufficient_privilege then null; end;
 end $$;
 select set_config('request.jwt.claim.sub','b0000000-0000-4000-8000-000000000005',true);
-select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000005","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000005","session_id":"b0000000-0000-4000-8000-000000000005","role":"authenticated"}',true);
 do $$ begin
  begin
   perform public.festibolt_notification_preferences('b0000000-0000-4000-8000-000000000005'); raise exception 'unverified account admitted';

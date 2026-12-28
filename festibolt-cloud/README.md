@@ -1,10 +1,10 @@
-# FestiBolt Cloud — fases 1–5 (LAB)
+# FestiBolt Cloud — fases 1–7 (LAB)
 
 28/12/2026. Acuerdo de seguir Kilaro como referencia técnica según confirmación del responsable de FestiBolt. Este directorio es un laboratorio separado: **no se importa desde la PWA de producción, no configura un proyecto remoto y no sincroniza datos personales**.
 
 ## Resultado de las pruebas del 28/12/2026
 
-**Controles de recuperación implementados y validados en LAB.** Los dos fallos históricos se reproducen sin la quinta migración; con la cuarentena y el cambio de época se superan los ensayos de restauración aislada. El piloto con datos reales sigue cerrado hasta implantar el inventario externo, integrar el cliente v2 y ensayar una restauración alojada con Auth real. [Protocolo obligatorio y límites](docs/recovery-protocol.md). La PWA sigue separada.
+**Controles de recuperación implementados y validados en LAB.** Los dos fallos históricos se reproducen sin la quinta migración; con la cuarentena y el cambio de época se superan los ensayos de restauración aislada. El inventario externo ya está instalado y su línea base verificada; se ha preparado cliente v2 y probado Auth/HTTP real. El piloto con datos reales sigue cerrado hasta integrar la PWA, automatizar el protocolo de permisos y ensayar una restauración alojada. [Resultados de preintegración](docs/preintegration-real-qa.md). [Protocolo obligatorio y límites](docs/recovery-protocol.md). La PWA sigue separada.
 
 ## Qué se prepara
 
@@ -48,7 +48,7 @@ Véase [contrato de importación y cola](docs/import-and-queue.md).
 
 1. En un checkout aislado, ejecutar `node --test tests/*.test.mjs` (Node 20+).
 2. Crear un entorno Supabase **local desechable** y una configuración `supabase init` allí, conservando las migraciones. Verificar que la URL es local y no se ha enlazado ningún proyecto remoto.
-3. Iniciar el entorno, aplicar las cuatro migraciones a la base vacía, ejecutar `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/pilot_contract.sql` y `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/profiles_catalog_social_contract.sql` y `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/community_notifications_contract.sql` y `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/operations_contract.sql`. Los cuatro usan identidades sintéticas y rollback.
+3. Iniciar el entorno, aplicar las siete migraciones a la base vacía, ejecutar `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/pilot_contract.sql` y `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/profiles_catalog_social_contract.sql` y `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/community_notifications_contract.sql` y `psql -v ON_ERROR_STOP=1 "$LOCAL_DB_URL" -f supabase/tests/operations_contract.sql`. Los cuatro usan identidades sintéticas y rollback.
 4. Si pasa, repetir con dos sesiones Auth reales en un proyecto de pruebas nuevo, no Kilaro. Confirmar correo, admitir las dos cuentas desde administración, mantener alta pública e invitaciones automáticas cerradas.
 5. Verificar mediante HTTPS/RPC la matriz SQL, dos peticiones concurrentes, aislamiento de medios, cierre de sesión y credenciales revocadas. Validar restauración antes de usar cuentas reales.
 

@@ -5,6 +5,8 @@ insert into auth.users(id,aud,role,email,email_confirmed_at) values
  ('74000000-0000-4000-8000-000000000002','authenticated','authenticated','reviewer@example.invalid',now()),
  ('74000000-0000-4000-8000-000000000003','authenticated','authenticated','user@example.invalid',now()),
  ('74000000-0000-4000-8000-000000000004','authenticated','authenticated','privacy@example.invalid',now());
+-- Synthetic SQL-session fixtures; rolled back with the test.
+insert into auth.sessions(id,user_id,created_at) select id,id,clock_timestamp() from auth.users where id in ('74000000-0000-4000-8000-000000000001','74000000-0000-4000-8000-000000000002','74000000-0000-4000-8000-000000000003','74000000-0000-4000-8000-000000000004');
 insert into festibolt_private.pilot_allowlist(account_id,active) select id,true from auth.users where id in
  ('74000000-0000-4000-8000-000000000001','74000000-0000-4000-8000-000000000002','74000000-0000-4000-8000-000000000003','74000000-0000-4000-8000-000000000004');
 insert into festibolt_private.operator_roles(account_id,role) values
@@ -31,7 +33,7 @@ end $$;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','74000000-0000-4000-8000-000000000001',true);
-select set_config('request.jwt.claims','{"sub":"74000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"74000000-0000-4000-8000-000000000001","session_id":"74000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 do $$
 declare u constant uuid:='74000000-0000-4000-8000-000000000001'; p constant uuid:='74000000-0000-4000-8000-000000000010'; v jsonb; w jsonb;
  c jsonb:='[
@@ -52,7 +54,7 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','74000000-0000-4000-8000-000000000003',true);
-select set_config('request.jwt.claims','{"sub":"74000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"74000000-0000-4000-8000-000000000003","session_id":"74000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 do $$
 declare u constant uuid:='74000000-0000-4000-8000-000000000003';v jsonb;
 begin
@@ -62,7 +64,7 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','74000000-0000-4000-8000-000000000002',true);
-select set_config('request.jwt.claims','{"sub":"74000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"74000000-0000-4000-8000-000000000002","session_id":"74000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 do $$
 declare u constant uuid:='74000000-0000-4000-8000-000000000002'; v jsonb; w jsonb;
 begin
@@ -78,7 +80,7 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','74000000-0000-4000-8000-000000000003',true);
-select set_config('request.jwt.claims','{"sub":"74000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"74000000-0000-4000-8000-000000000003","session_id":"74000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 do $$
 declare u constant uuid:='74000000-0000-4000-8000-000000000003'; p constant uuid:='74000000-0000-4000-8000-000000000030'; v jsonb;w jsonb;
 begin
@@ -93,7 +95,7 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','74000000-0000-4000-8000-000000000004',true);
-select set_config('request.jwt.claims','{"sub":"74000000-0000-4000-8000-000000000004","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"74000000-0000-4000-8000-000000000004","session_id":"74000000-0000-4000-8000-000000000004","role":"authenticated"}',true);
 do $$
 declare u constant uuid:='74000000-0000-4000-8000-000000000004';p constant uuid:='74000000-0000-4000-8000-000000000030';v jsonb;
 begin
@@ -103,7 +105,7 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','74000000-0000-4000-8000-000000000003',true);
-select set_config('request.jwt.claims','{"sub":"74000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"74000000-0000-4000-8000-000000000003","session_id":"74000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 do $$
 declare u constant uuid:='74000000-0000-4000-8000-000000000003';v jsonb;
 begin
