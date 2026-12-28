@@ -19,7 +19,7 @@ begin
   if has_function_privilege('anon','public.festibolt_pilot_pull(uuid,bigint,integer)','EXECUTE') then raise exception 'anon read grant'; end if;
   if has_function_privilege('anon','public.festibolt_pilot_write(uuid,uuid,text,text,bigint,boolean,jsonb)','EXECUTE') then raise exception 'anon write grant'; end if;
   if (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace
-       where n.nspname='festibolt_private' and c.relkind='r' and c.relrowsecurity) <> 4 then raise exception 'missing RLS'; end if;
+       where n.nspname='festibolt_private' and c.relkind='r' and c.relrowsecurity and c.relname in ('pilot_allowlist','pilot_accounts','records','receipts')) <> 4 then raise exception 'missing RLS'; end if;
 end $$;
 
 set local role authenticated;
