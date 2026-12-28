@@ -47,3 +47,31 @@ node --test festibolt-cloud/tests/*.test.mjs
 - Push y correo reales, costes, límites y seguridad operativa; no están activos. Privacidad real (exportación/eliminación), catálogo real e integración PWA pendientes.
 
 El fallo de accesibilidad detectado en Chromium (el nombre accesible de género incluía las opciones) se corrige con aria-label explícito. Repetición íntegra del runner: 8/8 y 0 errores JS. No modificar main, fusionar ni desplegar sin revisión y pruebas de integración.
+
+
+## Validación en Supabase hospedado (28/12/2026)
+
+Proyecto dedicado FestiBolt-LAB, organización Bivern (plan Free), Frankfurt eu-central-1, PostgreSQL 17.12. Estado inicial: vacío en public y festibolt_private, sin migraciones ni usuarios. Se aplicaron los cuatro archivos exactos de GitHub, verificados por contenido, en orden, mediante el conector Supabase. Los cuatro registraron éxito y las cuatro pruebas contractuales SQL devolvieron PASS con fixtures sintéticos en transacciones rollback.
+
+| Archivo de GitHub (prefijo) | Versión registrada por Supabase | Nombre |
+|---|---|---|
+| 20261228000100 | 20261228094927 | festibolt_pilot |
+| 20261228000200 | 20261228094933 | profiles_catalog_social_lab |
+| 20261228000300 | 20261228094939 | community_notifications_lab |
+| 20261228000400 | 20261228094945 | operations_lab |
+
+**No ejecutar db push automáticamente sobre este LAB:** el conector asignó versiones diferentes a las del repositorio. Antes de automatizar, reconciliar explícitamente el historial con revisión técnica; no reaplicar DDL ni borrar el historial.
+
+Verificación posterior: 31/31 tablas con RLS, 23 RPC de FestiBolt (0 ejecutables por anon, 23 por authenticated), 0 concesiones directas de tablas privadas a los roles anon/authenticated/service_role, 0 usuarios Auth, 0 cuentas en la lista de acceso. Todas las tablas vacías salvo catalog_control (1 fila de control inicial). Ningún dato real importado ni cambios en la PWA.
+
+### Avisos de Supabase Advisors
+
+- 27 avisos informativos de RLS sin policy para tablas privadas: denegación por defecto deliberada, acceso por RPC con validación de identidad y lista de admisión. No abrir permisos para eliminar el aviso.
+- 23 advertencias de SECURITY DEFINER para RPC del LAB, intencionalmente ejecutables por authenticated y con permisos explícitos. Las pruebas SQL no sustituyen auditoría de autorización por endpoint, Auth/JWT/REST y concurrencia. Mantener cerrado el piloto hasta validación.
+- Advertencias anon/authenticated sobre public.rls_auto_enable(), función creada por la plataforma para el event trigger ensure_rls: devuelve event_trigger y no es una RPC de FestiBolt. No modificar la función de la plataforma sin revisar su comportamiento y soporte.
+- 23 FK sin índice según Advisor de rendimiento; revisar índices que cubran claves y consultas sin duplicar; 2 índices aún sin uso en base vacía (no eliminar por esa sola evidencia).
+- Sin alertas de nivel ERROR en los resultados de seguridad/rendimiento recibidos; esto no acredita ausencia de vulnerabilidades.
+
+### Pendiente inmediato
+
+Confirmar configuración de Auth (registro público deshabilitado, correo y solo cuentas de prueba administradas), ejecutar pruebas HTTP con JWT auténticos, aislamiento cruzado, sesión revocada, concurrencia real desde dos clientes, pruebas de recuperación y revisión de avisos de seguridad. No conectar la beta, activar push, añadir usuarios reales ni modificar Kilaro/myLife. No se contrató ningún servicio.
