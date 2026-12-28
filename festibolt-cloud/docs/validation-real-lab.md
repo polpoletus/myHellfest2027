@@ -75,3 +75,8 @@ Verificación posterior: 31/31 tablas con RLS, 23 RPC de FestiBolt (0 ejecutable
 ### Pendiente inmediato
 
 Confirmar configuración de Auth (registro público deshabilitado, correo y solo cuentas de prueba administradas), ejecutar pruebas HTTP con JWT auténticos, aislamiento cruzado, sesión revocada, concurrencia real desde dos clientes, pruebas de recuperación y revisión de avisos de seguridad. No conectar la beta, activar push, añadir usuarios reales ni modificar Kilaro/myLife. No se contrató ningún servicio.
+
+
+### Prueba HTTP con usuarios de QA (28/12/2026, 11:20 CET)
+
+Tres cuentas sintéticas confirmadas A/B/C, con A/B admitidas y C excluida de pilot_allowlist. El usuario ejecutó desde Edge una herramienta HTML local, sin compartir contraseñas ni tokens. Los logs de Supabase registraron tres POST de autenticación HTTP 200, siete POST a festibolt_profile_get (dos HTTP 200 de lectura propia, cuatro HTTP 403 de accesos autenticados no autorizados y uno HTTP 401 sin sesión) y tres POST de logout HTTP 204. Los tres last_sign_in_at se actualizaron. Las siete solicitudes coinciden con la secuencia del harness. Los logs no muestran el cuerpo de respuesta ni el resultado de identidad distinta del cliente; captura de la matriz de 14 comprobaciones pendiente. Pruebas auténticas de Auth/JWT/REST de lectura realizadas; no equivale a certificar todos los RPC, escritura concurrente, revocación inmediata de access JWT, verificación de correo real, recuperación o push. No se conectó la PWA.
