@@ -25,7 +25,7 @@ $("account").addEventListener("change",()=>{state.actor=$("account").value;gener
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;state.view=b.dataset.view;state.editing=null;state.preview=null;state.reviewing=null;perform(async()=>{})}));
 function heading(title,body){const h=mk("h1",title);h.id="heading";panel.replaceChildren(h,mk("p",body))}
 function field(parent,label,value="",type="text"){const l=mk("label",label),i=mk("input");i.type=type;i.value=value??"";append(l,i);parent.append(l);return i}
-function select(parent,label,options,value){const l=mk("label",label),s=mk("select");for(const [v,t] of options){const o=mk("option",t);o.value=v;s.append(o)}s.value=value??"";append(l,s);parent.append(l);return s}
+function select(parent,label,options,value){const l=mk("label",label),s=mk("select");s.setAttribute("aria-label",label);for(const [v,t] of options){const o=mk("option",t);o.value=v;s.append(o)}s.value=value??"";append(l,s);parent.append(l);return s}
 function check(parent,label,value){const l=mk("label",undefined,"check"),i=mk("input");i.type="checkbox";i.checked=value;append(l,mk("span",label),i);parent.append(l);return i}
 function prettyRow(r){return r.kind==="artist"?r.data.name:r.kind==="edition"?r.data.name:r.data.stage??"Actuación sin horario"}
 function catalogForm(snapshot){
