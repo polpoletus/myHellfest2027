@@ -33,3 +33,6 @@ La amistad importada desde un archivo local no equivale a una amistad verificada
 - Aplicar ambas migraciones exclusivamente en Supabase local desechable y ejecutar ambos contratos SQL con rollback. Validar dos sesiones Auth reales, roles, revocación, concurrencia, límites y comportamiento de RPC por HTTPS antes de enlazar el cliente. SQL todavía no ejecutado.
 - Al obtener acceso de Guillem: confirmar organización, región, proyecto y responsables; crear laboratorio independiente, mantener registro público cerrado, definir redirect URLs y correo, crear cuentas ficticias, ejecutar contratos y pruebas cruzadas; validar recuperación real y limpieza del almacenamiento local antes de ninguna publicación.
 - No activar servicios de social/foro ni rankings antes de implementar RPC server-side con autorización explícita, control de cambios, límites, auditoría y revisión de privacidad y moderación.
+
+
+**Actualización fase 4:** la migración siguiente añade RPC LAB de foro privado y notificaciones, no cambia las limitaciones de amistades, catálogo y porras. Véase [comunidad y notificaciones](community-notifications.md).
