@@ -32,3 +32,6 @@ La clave de publicación de Supabase nunca reemplaza a la autorización de usuar
 - Dos pestañas y dos dispositivos, offline y reconexión, cursor paginado, estado incierto (nunca confundir error de red con fallo de escritura).
 - Exportación/importación existente y restauración remota, cierre de sesión y cambio de usuario sin filtraciones, bloqueo de credenciales privadas en cliente.
 - Revisión cruzada y aprobación de ambos responsables antes de publicar o incorporar datos reales.
+
+
+**Actualización LAB 5:** se han preparado catálogo con publicación revisada, onboarding, solicitudes de privacidad y motor de sincronización con reconciliación explícita. No se ha conectado la PWA ni Supabase. Véase [plan de operaciones y sincronización](catalog-sync-operations.md).
