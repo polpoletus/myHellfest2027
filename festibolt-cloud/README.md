@@ -2,6 +2,10 @@
 
 28/12/2026. Acuerdo de seguir Kilaro como referencia técnica según confirmación del responsable de FestiBolt. Este directorio es un laboratorio separado: **no se importa desde la PWA de producción, no configura un proyecto remoto y no sincroniza datos personales**.
 
+## Resultado de las pruebas del 28/12/2026
+
+**Piloto con usuarios reales bloqueado por la recuperación de copias.** Se reprodujeron la reactivación de un permiso revocado y una sobrescritura silenciosa tras recuperar un estado anterior en una copia local. [Evidencias, pruebas reproducibles y límites](docs/qa-recovery.md). El proyecto dedicado de Supabase ya tiene las cuatro migraciones. La PWA sigue separada.
+
 ## Qué se prepara
 
 - Supabase Auth (identidades verificadas e invitación explícita). Proyecto de FestiBolt independiente de Kilaro: no copiar credenciales ni datos.
@@ -48,7 +52,7 @@ Véase [contrato de importación y cola](docs/import-and-queue.md).
 4. Si pasa, repetir con dos sesiones Auth reales en un proyecto de pruebas nuevo, no Kilaro. Confirmar correo, admitir las dos cuentas desde administración, mantener alta pública e invitaciones automáticas cerradas.
 5. Verificar mediante HTTPS/RPC la matriz SQL, dos peticiones concurrentes, aislamiento de medios, cierre de sesión y credenciales revocadas. Validar restauración antes de usar cuentas reales.
 
-Resultado ejecutado (28/12/2026): 101/101 pruebas Node; cuatro migraciones y cuatro contratos SQL superados en PostgreSQL 17.5 y 19.0 (PGlite WASM, auth simulado), 31/31 tablas con RLS; 8/8 escenarios en Chromium real, incluidas las dos pruebas de IndexedDB real, con cero errores JS. Las interfaces usan backend simulado; faltan Auth/JWT auténticos, PostgREST/RPC por HTTPS, concurrencia de sesiones de servidor independientes, dispositivos físicos y restauración en Supabase. Véase [evidencia y runners reproducibles](docs/validation-real-lab.md).
+Resultado de la primera ejecución local (28/12/2026): 101/101 pruebas Node; cuatro migraciones y cuatro contratos SQL superados en PostgreSQL 17.5 y 19.0 (PGlite WASM, auth simulado), 31/31 tablas con RLS; 8/8 escenarios en Chromium real, incluidas las dos pruebas de IndexedDB real, con cero errores JS. Las interfaces usan backend simulado; faltan Auth/JWT auténticos, PostgREST/RPC por HTTPS, concurrencia de sesiones de servidor independientes, dispositivos físicos y restauración en Supabase. Véase [evidencia y runners reproducibles](docs/validation-real-lab.md).
 
 ## Antes de conectar la beta
 

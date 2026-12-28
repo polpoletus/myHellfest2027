@@ -21,7 +21,7 @@ GRANT EXECUTE ON FUNCTION auth.uid() TO anon,authenticated,service_role;
 `;
 try{
  await db.waitReady;console.log("ENGINE",JSON.stringify((await db.query("SELECT version()")).rows));await db.exec(bootstrap);
- for(const dir of ["migrations","tests"]){
+ for(const dir of ["migrations","tests","../qa"]){
   const files=(await fs.readdir(path.join(root,"supabase",dir))).filter(f=>f.endsWith(".sql")).sort();
   for(const name of files){
    const file=path.join(root,"supabase",dir,name);
@@ -31,6 +31,8 @@ try{
   if(process.exitCode)break;
  }
  const rows=(await db.query("select count(*)::int tables,count(*) filter(where relrowsecurity)::int rls from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='festibolt_private' and c.relkind='r'")).rows;
+ const base=(await db.query("select (select count(*) from auth.users)::int users,(select count(*) from festibolt_private.catalog_entries)::int entries,(select generation::int from festibolt_private.catalog_control) gen")).rows[0];
+ if(base.users!==0||base.entries!==0||base.gen!==0)throw new Error("SQL fixtures did not roll back");
  console.log("TABLES",JSON.stringify(rows));
  if(rows[0].tables!==31||rows[0].rls!==31)process.exitCode=1;
 }finally{await db.close()}

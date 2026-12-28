@@ -120,7 +120,7 @@ end $$;
 reset role;
 do $$ begin
  if (select count(*) from festibolt_private.notifications where account_id='b0000000-0000-4000-8000-000000000001')<>1 then raise exception 'disabled notification emitted'; end if;
- if (select count(*) from festibolt_private.forum_audit)<>1 then raise exception 'audit missing'; end if;
+ if (select count(*) from festibolt_private.forum_audit where moderator_id='b0000000-0000-4000-8000-000000000003')<>1 then raise exception 'audit missing'; end if;
 end $$;
 update festibolt_private.group_members set status='revoked' where account_id='b0000000-0000-4000-8000-000000000002';
 set local role authenticated;

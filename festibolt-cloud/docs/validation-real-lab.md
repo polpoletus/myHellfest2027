@@ -1,6 +1,6 @@
 # Validación ejecutada del LAB — 28/12/2026
 
-**Estado: apto para pasar a pruebas de integración Supabase, no para activar el piloto.** Se ha usado exclusivamente información sintética, una base de datos en memoria y un servidor HTTP local de vida efímera. No se ha conectado Kilaro, contratado servicios ni desplegado la PWA.
+**Estado actual del LAB, 28/12/2026.** Piloto con datos reales bloqueado tras el ensayo de restauración. Véanse [resultados ampliados, incidencias y reproducción](qa-recovery.md). Se mantienen a continuación las evidencias de las distintas etapas en orden cronológico.
 
 ## Evidencia de ejecución
 
@@ -39,7 +39,7 @@ FESTIBOLT_TEST_DEPS="$LAB" FESTIBOLT_TEST_OUTPUT="$LAB" node festibolt-cloud/tes
 node --test festibolt-cloud/tests/*.test.mjs
 ```
 
-## Puerta de salida: todavía pendiente
+## Pendientes al cierre de la primera validación local
 
 - Proyecto de FestiBolt independiente, migraciones y contratos sobre su versión exacta de PostgreSQL, incluidas extensiones y permisos de Supabase.
 - Alta/confirmación por correo e invitación; JWT auténticos, caducidad, revocación y separación de cuentas con clientes HTTP reales. Verificar exposición PostgREST/RPC, grants, RLS y concurrencia desde sesiones independientes.
@@ -72,7 +72,7 @@ Verificación posterior: 31/31 tablas con RLS, 23 RPC de FestiBolt (0 ejecutable
 - 23 FK sin índice según Advisor de rendimiento; revisar índices que cubran claves y consultas sin duplicar; 2 índices aún sin uso en base vacía (no eliminar por esa sola evidencia).
 - Sin alertas de nivel ERROR en los resultados de seguridad/rendimiento recibidos; esto no acredita ausencia de vulnerabilidades.
 
-### Pendiente inmediato
+### Pendiente antes de ejecutar las pruebas HTTP
 
 Confirmar configuración de Auth (registro público deshabilitado, correo y solo cuentas de prueba administradas), ejecutar pruebas HTTP con JWT auténticos, aislamiento cruzado, sesión revocada, concurrencia real desde dos clientes, pruebas de recuperación y revisión de avisos de seguridad. No conectar la beta, activar push, añadir usuarios reales ni modificar Kilaro/myLife. No se contrató ningún servicio.
 
