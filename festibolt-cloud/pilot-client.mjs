@@ -17,15 +17,17 @@ function jsonObject(payload) {
   return copy;
 }
 
-export function createPilotTransport(supabase, accountId) {
-  if (!supabase || typeof supabase.rpc !== "function" || !uuid.test(accountId))
+export function createPilotTransport(supabase, accountId, {projectRef = null} = {}) {
+  if (!supabase || typeof supabase.rpc !== "function" || typeof accountId !== "string" || !uuid.test(accountId) ||
+      (projectRef !== null && (typeof projectRef !== "string" || !/^[a-z0-9-]{1,80}$/.test(projectRef))))
     throw new TypeError("Supabase RPC client and explicit account UUID required");
   async function rpc(name, args) {
-    const { data, error } = await supabase.rpc(name, { p_account_id: accountId, ...args });
+    const { data, error } = await supabase.rpc(name, { p_account_id: accountId.toLowerCase(), ...args });
     if (error) throw error; // no retry, fallback write, local replacement or silent conflict.
     return data;
   }
   return Object.freeze({
+    accountId: accountId.toLowerCase(), projectRef,
     async write({ operationId, kind, recordKey, expectedRevision, deleted = false, payload = null }) {
       if (!uuid.test(operationId) || !kinds.has(kind) || typeof recordKey !== "string" ||
           [...recordKey].length < 1 || [...recordKey].length > 200 || typeof deleted !== "boolean")
