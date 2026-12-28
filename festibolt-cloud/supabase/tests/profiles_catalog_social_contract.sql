@@ -13,7 +13,7 @@ do $$
 declare t record; r text;
 begin
   if (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace
-      where n.nspname='festibolt_private' and c.relkind='r' and c.relrowsecurity) <> 20 then raise exception 'missing RLS'; end if;
+      where n.nspname='festibolt_private' and c.relkind='r' and c.relrowsecurity and c.relname in ('pilot_allowlist','pilot_accounts','records','receipts','profiles','artists','artist_external_ids','artist_legacy_links','festival_editions','festival_appearances','friend_links','friend_plans','friend_plan_picks','friend_plan_grants','social_groups','group_members','group_threads','group_posts','predictions','prediction_picks')) <> 20 then raise exception 'missing RLS'; end if;
   for t in select c.oid,c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace
            where n.nspname='festibolt_private' and c.relkind='r' loop
     foreach r in array array['anon','authenticated','service_role'] loop
