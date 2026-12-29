@@ -29,11 +29,20 @@ const stack=[],selected=config.selection||new Set(),ns='showradar:shortlist:v1';
 const durable=integrated&&typeof config.readSelection==='function'&&typeof config.setSelection==='function';
 function refreshSelection(){if(!durable)return;try{const ids=config.readSelection();selected.clear();for(const id of ids)if(E.has(id))selected.add(id)}catch{/* keep last known selection rather than claiming a write */}}
 if(!integrated)try{for(const id of JSON.parse(localStorage.getItem(ns)||'[]'))if(E.has(id))selected.add(id)}catch{ephemeral=true}
-const origin=Object.keys(D.origins).find(c=>config.city&&fold(c)===fold(config.city))||'Barcelona';
-let place=origin,coords=D.origins[place],radius=config.radius>0?Number(config.radius):50,main='near',q='',scope='near',genre='',kind='concert',month='',limit=36,only='',slide=0,mode='date',area='all';
-const km=e=>{if(!e.coords||!coords)return Infinity;const [a,b]=coords,[x,y]=e.coords,r=Math.PI/180;return 12742*Math.asin(Math.min(1,Math.sqrt(Math.sin((x-a)*r/2)**2+Math.cos(a*r)*Math.cos(x*r)*Math.sin((y-b)*r/2)**2)))};
-const near=e=>km(e)<=radius,distance=e=>Number.isFinite(km(e))?'≈ '+Math.round(km(e)).toLocaleString('es-ES')+' km':'';
+// The saved profile can specify geography, not just a numeric radius.
+const coordOK=v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&Math.abs(v[0])<=90&&Math.abs(v[1])<=180;
+const profileCity=typeof config.city==='string'?config.city.trim():'', profileCountry=typeof config.country==='string'?config.country:'', europe=new Set(config.europeCodes||[]);
+const knownCity=Object.keys(D.origins).find(c=>profileCity&&fold(c)===fold(profileCity));
+const origin=profileCity?(knownCity||profileCity):(profileCountry||config.profileDone)?'Sin ciudad definida':'Barcelona';
+const originCoords=coordOK(config.coords)?config.coords:profileCity?(knownCity&&(!profileCountry||all.some(e=>fold(e.city)===fold(knownCity)&&e.country===profileCountry))?D.origins[knownCity]:null):(profileCountry||config.profileDone)?null:D.origins.Barcelona;
+let geographic=['country','europe','world'].includes(config.radius)?config.radius:null;
+let place=origin,coords=originCoords,radius=Number(config.radius)>0?Number(config.radius):50,main='near',q='',scope='near',genre='',kind='concert',month='',limit=36,only='',slide=0,mode='date',area='all';
+const km=e=>{if(!coordOK(e.coords)||!coordOK(coords))return Infinity;const [a,b]=coords,[x,y]=e.coords,r=Math.PI/180;return 12742*Math.asin(Math.min(1,Math.sqrt(Math.sin((x-a)*r/2)**2+Math.cos(a*r)*Math.cos(x*r)*Math.sin((y-b)*r/2)**2)))};
+const near=e=>geographic==='world'?true:geographic==='europe'?europe.has(e.country):geographic==='country'?!!profileCountry&&profileCountry!=='OTHER'&&e.country===profileCountry:coordOK(coords)?km(e)<=radius:!!profileCity&&fold(e.city)===fold(place)&&(!profileCountry||e.country===profileCountry);
+const distance=e=>Number.isFinite(km(e))?'≈ '+Math.round(km(e)).toLocaleString('es-ES')+' km':'';
 const country=new Intl.DisplayNames('es',{type:'region'}),where=e=>[e.venue||'Sala por verificar',e.city,e.country==='ES'?'':e.country].filter(Boolean).join(' · ');
+const scopeLabel=()=>geographic==='world'?'Todo el mundo':geographic==='europe'?'Europa':geographic==='country'?(profileCountry&&profileCountry!=='OTHER'?country.of(profileCountry):'País sin definir'):coordOK(coords)?'Hasta '+radius+' km':'Ciudad de referencia';
+const scopeDescription=()=>geographic?'Zona del perfil: '+scopeLabel():coordOK(coords)?'A '+radius+' km de '+place+' · Distancia municipal aproximada':'Sin coordenadas para '+place+' · Solo coincidencias de ciudad. Puedes cambiar la ubicación.';
 const moods=['#2f6462','#5a4a8f','#5f405d','#3a5785','#734455','#4d6054','#2e596a'],tone=x=>moods[[...x].reduce((s,c)=>s+c.charCodeAt(0),0)%moods.length];
 const shows=['Mastodon','Anthrax','Stratovarius','Vandenberg'].map(a=>all.find(e=>e.artist===a&&e.city==='Barcelona'));
 $root.innerHTML=`<style>${css}.radar-art{display:flex;width:100%;height:100%;min-height:110px;box-sizing:border-box;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px;gap:8px;border:1px solid #ffffff44;color:white;overflow:hidden}.radar-art strong{font:800 clamp(12px,2.4vw,25px)/1.08 system-ui;overflow-wrap:anywhere}.radar-art span,.radar-art small{font-size:10px;letter-spacing:.08em}</style><div class="${integrated?'compact':''}">
@@ -51,11 +60,11 @@ function feature(){
  <div class="playbar">${shows.map((s,i)=>btn('slide:'+i,'','dot '+(i===slide?'active':''),s.artist)).join('')}</div></div>`
 }
 const tabs=[['near','pin','Cerca de mí'],['tour','tour','Giras'],['all','calendar','Conciertos'],['bands','music','Descubrir'],['saved','bookmark','Guardados']];
-const areas=[['near','Hasta '+radius+' km'],['city','Barcelona ciudad'],['prov','Barcelona provincia'],['es','España'],['all','Todo el mundo']];
+const areas=[['near',geographic?'Mi zona · '+scopeLabel():scopeLabel()],['city','Barcelona ciudad'],['prov','Barcelona provincia'],['es','España'],['all','Todo el mundo']];
 const kinds=[['concert','Individuales'],['both','Con festivales'],['festival','Festivales y ciclos'],['archive','Histórico'],['review','Por revisar']];
 function filters(){
  $('nav').innerHTML=tabs.map(([id,ic,n])=>btn('tab:'+id,icon(ic)+n,'tab '+(id===main?'active':''))).join('');
- const a=areas.map(o=>o[0]==='near'?['near','Hasta '+radius+' km']:o);if(!a.some(x=>x[0]===scope))scope='all';
+ const a=areas.map(o=>o[0]==='near'?['near',geographic?'Mi zona · '+scopeLabel():scopeLabel()]:o);if(!a.some(x=>x[0]===scope))scope='all';
  const tool=$('.tool');tool.querySelectorAll('select').forEach(e=>e.remove());
  const months=unique(all.map(e=>e.date.slice(0,7))).sort().map(m=>[m,fmt(m+'-01',{month:'long',year:'numeric'})]);
  tool.insertAdjacentHTML('beforeend',select('scope',a,scope,'Zona')+select('kind',main==='tour'?[['both','Todas las giras'],['named','Giras identificadas'],['linked','Fechas relacionadas'],['archive','Giras históricas']]:main==='bands'?kinds.slice(0,3):main==='saved'?[['both','Mi selección'],['concert','Individuales'],['festival','Festivales y ciclos']]:kinds,kind,'Tipo de evento')+select('month',[['','Cualquier mes'],...months],month,'Filtrar por mes'));
@@ -93,12 +102,12 @@ function draw(){
  out='<div class="tiles">'+bs.slice(0,limit).map(b=>{const e=b.rr[0];return btn('artist:'+b.key,`<span class="avatar" style="--tone:${tone(b.name)}">${safe(b.name.slice(0,2).toUpperCase())}</span><div class="copy"><h3 class="cut">${safe(b.name)}</h3><small class="cut">${safe(day(e.date)+' · '+e.city)}</small><small class="teal">${matched.has(b.key)?'En Biblioteca':'Sin ficha exacta'} · ${b.rr.length}</small></div>${icon('chev')}`,'artist')}).join('')+'</div>'
  }else{
  rows.sort(order);n=rows.length;title=kind==='concert'?total(n,'concierto'):total(n,'cita');
- sub=kind==='review'?'Excluidas del recuento hasta contrastar los datos.':isS?(integrated&&!durable||ephemeral?'Selección temporal. Puede perderse al cambiar de vista o de sesión. Usa el calendario para llevártela.':'Selección local de este navegador. No se sincroniza entre dispositivos.'):kind==='archive'?'Fechas anteriores y cancelaciones, sin asumir asistencia.':scope==='near'?'A '+radius+' km de '+place+' · Distancia municipal aproximada':kind==='concert'?'Una cita por pase anunciado. Los invitados no suman conciertos.':'Incluye paradas de gira y ciclos identificados.';
+ sub=kind==='review'?'Excluidas del recuento hasta contrastar los datos.':isS?(integrated&&!durable||ephemeral?'Selección temporal. Puede perderse al cambiar de vista o de sesión. Usa el calendario para llevártela.':'Selección local de este navegador. No se sincroniza entre dispositivos.'):kind==='archive'?'Fechas anteriores y cancelaciones, sin asumir asistencia.':scope==='near'?scopeDescription():kind==='concert'?'Una cita por pase anunciado. Los invitados no suman conciertos.':'Incluye paradas de gira y ciclos identificados.';
  let last='';out='<div class="list">'+rows.slice(0,limit).map(e=>{let m=mode==='km'?e.city:fmt(e.date,{month:'long',year:'numeric'}),label=m!==last?'<div class="group">'+safe(m)+'</div>':'';last=m;return label+eventLine(e)}).join('')+'</div>';
  if(isS&&rows.length){let conflicts=unique(rows.filter(e=>rows.some(other=>other.id!==e.id&&e.date<=(other.end||other.date)&&other.date<=(e.end||e.date))).map(e=>day(e.date)));out=`<div class="flex">${btn('export',icon('down')+'Calendario · '+rows.filter(isUpcoming).length,'primary')}${conflicts.length?tag('Mismo día · '+conflicts.join(', '),'hot'):''}</div>`+out}
  }
  $('#body').innerHTML=`<div class="meta"><div><strong aria-live="polite">${safe(title)}</strong><span class="sub">${safe(sub)}</span></div><div>${btn('reset','Limpiar','link')}${!isT&&!isA?btn('sort',mode==='km'?'Por fecha':'Por distancia','link'):''}</div></div>`+(n?out:`<div class="blank">${isS&&!selected.size?'Pulsa el marcador de una fecha para guardarla aquí.':'Sin resultados con esos filtros.'}${btn('widen','Explorar todos los conciertos')}</div>`)+(n>limit?btn('more','Ver más · quedan '+(n-limit),'pill more'):'');
- if(main==='near'&&q&&all.some(e=>!near(e)&&isUpcoming(e)&&nameMatch(e)))$('#body').insertAdjacentHTML('beforeend',btn('outside','Buscar también fuera del radio '+icon('arrow'),'pill more'));
+ if(main==='near'&&q&&all.some(e=>!near(e)&&isUpcoming(e)&&nameMatch(e)))$('#body').insertAdjacentHTML('beforeend',btn('outside','Buscar también fuera de la zona '+icon('arrow'),'pill more'));
 }
 function poster(e){return e?.poster?btn('poster:'+e.poster,`<img class="cover" alt="Ver cartel de ${safe(e.artist)}" src="${posters[e.poster]}">`,'') : ''}
 const info=(t,v)=>v?'<div><small>'+safe(t)+'</small><b>'+safe(v)+'</b></div>':'';
@@ -142,15 +151,15 @@ function content(cmd){
  const t=tours.get(id),rows=t.rows,ct=unique(rows.map(e=>e.country)).sort(),first=rows.find(e=>e.poster),close=[...rows].sort((a,b)=>km(a)-km(b))[0];
  return [t.named?'Gira':'Fechas relacionadas',`<div class="dhead"><div class="grow"><h2>${safe(t.artist)}</h2><p>${safe(t.title)}</p><div class="flex">${tag(total(rows.length,'fecha'),'good')}${tag(ct.length===1?'1 país':ct.length+' países')}${tag(day(rows[0].date)+' – '+long(rows.at(-1).date))}</div></div>${poster(first)}</div>
  <p class="note">${t.named?'Paradas documentadas. El itinerario puede ser parcial y los invitados cambian según la ciudad.':'Selección de conciertos del mismo artista en varias ciudades. No consta un nombre de gira común.'}</p>
- <div class="details">${info('Más cerca de '+place,close.city+' · '+distance(close))}${info('En tu radio',rows.filter(near).length+' de '+rows.length)}</div>
+ <div class="details">${info('Más cerca de '+place,close.city+' · '+distance(close))}${info('En tu zona',rows.filter(near).length+' de '+rows.length)}</div>
  ${t.artist==='Marillion'?'<p>En Barcelona, un abono da acceso a las dos noches de L’Auditori. En Port Zélande se muestran las tres actuaciones. Faltan los días exactos de Padua y Ciudad de México.</p>':''}
- <div class="flex">${select('tourCountry',[['','Todos los países'],['near','Dentro de mi radio'],...ct.map(c=>[c,country.of(c)])],'','Filtrar países de la gira')}${btn('tdist','Por distancia','link')}</div><div id="tourDates" class="list">${rows.map(e=>eventLine(e,true)).join('')}</div>`]
+ <div class="flex">${select('tourCountry',[['','Todos los países'],['near','Dentro de mi zona'],...ct.map(c=>[c,country.of(c)])],'','Filtrar países de la gira')}${btn('tdist','Por distancia','link')}</div><div id="tourDates" class="list">${rows.map(e=>eventLine(e,true)).join('')}</div>`]
  }
  if(act==='poster')return ['Cartel original',`<img class="artwork" src="${posters[id]}" alt="${safe(D.posterFiles?.[id]||'Cartel de '+all.find(e=>e.poster===id)?.artist)}"><p>Cartel facilitado. Prevalecen las correcciones de sala y fecha anotadas en cada ficha.${id==='shak'?' Shakra se trasladó a Lennon’s Club y sumó Madrid.':''}</p>`];
  if(act==='place')return ['Cerca de mí',`<h2>Tu punto de partida</h2><p>Calculamos la distancia en línea recta al centro de cada municipio. No equivale al trayecto hasta la sala.</p>
- <label>Ciudad de referencia${select('citySel',[...(place==='Mi ubicación'?[place]:[]),...unique(['Barcelona','Mollet del Vallès','Badalona','Sabadell','Terrassa','Madrid',...Object.keys(D.origins).sort((a,b)=>a.localeCompare(b,'es'))])],place,'Ciudad de referencia')}</label>
+ <label>Ciudad de referencia${select('citySel',[...(place==='Mi ubicación'?[place]:[]),...unique([...(place!=='Mi ubicación'?[place]:[]),'Barcelona','Mollet del Vallès','Badalona','Sabadell','Terrassa','Madrid',...Object.keys(D.origins).sort((a,b)=>a.localeCompare(b,'es'))])],place,'Ciudad de referencia')}</label>
  <label>Radio${select('radius',unique([10,25,50,100,150,250,500,1000,2000,radius]).sort((a,b)=>a-b).map(n=>[n,n+' km']),radius,'Radio en kilómetros')}</label>
- <div class="flex">${btn('apply',icon('check')+'Aplicar','primary')}${btn('locate',icon('gps')+'Usar mi ubicación')}</div><p>La posición se usa solo en esta sesión. El navegador puede solicitar permiso. Si no está disponible, elige una ciudad.</p><div id="geoMsg" class="msg" role="status"></div>`];
+ <div class="flex">${btn('apply',icon('check')+'Aplicar','primary')}${btn('locate',icon('gps')+'Usar mi ubicación')}</div><p>Aplicar cambia la búsqueda a un radio de kilómetros en esta sesión. La configuración de tu perfil no se modifica.</p><p>La posición se usa solo en esta sesión. El navegador puede solicitar permiso. Si no está disponible, elige una ciudad.</p><div id="geoMsg" class="msg" role="status"></div>`];
  if(act==='about'){
  const n=indiv.length,city=indiv.filter(e=>e.area==='Barcelona'),prov=indiv.filter(e=>['Barcelona','Provincia'].includes(e.area));
  return ['Sobre el catálogo',`<h2>Fechas documentadas</h2><p>Datos recopilados el 28 de diciembre de 2026. La selección de próximos usa la fecha del dispositivo. Catálogo estático sin actualización automática.</p>
@@ -192,7 +201,7 @@ function drawTour(){
  const e=$('#tourCountry'),key=e.value,t=tours.get(stack.at(-1).cmd.split(':')[1]);
  let rows=t.rows.filter(r=>!key||(key==='near'?near(r):r.country===key));
  if(e.dataset.sort==='km')rows.sort((a,b)=>km(a)-km(b));
- $('#tourDates').innerHTML=rows.map(r=>eventLine(r,true)).join('')||'<p>Sin paradas dentro del radio seleccionado.</p>';
+ $('#tourDates').innerHTML=rows.map(r=>eventLine(r,true)).join('')||'<p>Sin paradas dentro de la zona seleccionada.</p>';
 }
 function exportICS(rows){
  const esc=t=>String(t).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,'\\$&');
@@ -205,7 +214,7 @@ function exportICS(rows){
  lines.push('END:VCALENDAR');const enc=new TextEncoder(),foldLine=s=>{let out='',n=0;for(const c of s){const len=enc.encode(c).length;if(n+len>73){out+='\r\n ';n=1}out+=c;n+=len}return out};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.map(foldLine).join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));a.download='FestiBolt-'+(rows.length===1?fold(rows[0].artist)+'-'+rows[0].date:'seleccion')+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
-function changePlace(city,xy,km){place=city;coords=xy;radius=km;originUI();main='near';close();reset()}
+function changePlace(city,xy,km){place=city;coords=xy;radius=km;geographic=null;originUI();main='near';close();reset()}
 $root.addEventListener('click',ev=>{
  const clicked=ev.target.closest('button[data-a]');if(!clicked)return;
  const cmd=clicked.dataset.a,[act,id]=cmd.split(':');
@@ -219,7 +228,7 @@ $root.addEventListener('click',ev=>{
  if(act==='export'){let rows=all.filter(e=>baseMatch(e)&&nameMatch(e)&&isUpcoming(e));if(rows.length)exportICS(rows);return}
  if(act==='draft'){const e=E.get(id);close();config.draft(e);return}
  if(act==='library'){close();config.profile(lookup.get(id));return}
- if(act==='apply'){const c=$('#citySel').value;return changePlace(c,c==='Mi ubicación'?coords:D.origins[c],Number($('#radius').value))}
+ if(act==='apply'){const c=$('#citySel').value;return changePlace(c,c==='Mi ubicación'||c===place?coords:D.origins[c],Number($('#radius').value))}
  if(act==='locate'){const msg=$('#geoMsg'),r=Number($('#radius').value);msg.textContent='Buscando posición…';const fail=()=>{msg.textContent='Posición no disponible. Elige una ciudad para continuar.'};
  if(!navigator.geolocation)return fail();
  return navigator.geolocation.getCurrentPosition(p=>{if(dlg.open&&msg.isConnected)changePlace('Mi ubicación',[p.coords.latitude,p.coords.longitude],r)},fail,{enableHighAccuracy:false,timeout:8500,maximumAge:60000})}
