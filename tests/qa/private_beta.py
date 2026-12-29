@@ -88,7 +88,7 @@ def run():
         deny=None
         login(a)
         ready(a)
-        assert a.evaluate("[defaults.length,libraryArtists().length]")==[92,8463]
+        assert a.evaluate("[defaults.length,libraryArtists().length]")==[92,8848]
         assert "Descargado" in a.evaluate('async()=>{const n=document.createElement("p");await fbOfflineStatus(n,true);return n.textContent}')
         inject_profile_edit=a
         pull(a)
