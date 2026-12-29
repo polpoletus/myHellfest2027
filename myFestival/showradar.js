@@ -26,6 +26,8 @@ const upcoming=all.filter(isUpcoming),indiv=upcoming.filter(e=>e.kind==='concert
 const artists=e=>[e.artist,...e.guests];
 for(const e of all){e.hay=fold([e.artist,...e.guests,e.city,e.venue,e.country,e.genre,e.tour,e.note].join(' '));e.isFav=artists(e).some(n=>favArtists.has(fold(n)));if(isUpcoming(e))for(const n of (e.kind==='festival'&&!e.tour&&!e.tourId?e.guests:artists(e))){let k=fold(n);if(!k)continue;if(!byName.has(k))byName.set(k,{name:n,key:k,rows:[]});const v=byName.get(k);if(!v.rows.includes(e))v.rows.push(e);if(D.matches[n])lookup.set(k,D.matches[n])}}
 const stack=[],selected=config.selection||new Set(),ns='showradar:shortlist:v1';let ephemeral=false;
+const durable=integrated&&typeof config.readSelection==='function'&&typeof config.setSelection==='function';
+function refreshSelection(){if(!durable)return;try{const ids=config.readSelection();selected.clear();for(const id of ids)if(E.has(id))selected.add(id)}catch{/* keep last known selection rather than claiming a write */}}
 if(!integrated)try{for(const id of JSON.parse(localStorage.getItem(ns)||'[]'))if(E.has(id))selected.add(id)}catch{ephemeral=true}
 const origin=Object.keys(D.origins).find(c=>config.city&&fold(c)===fold(config.city))||'Barcelona';
 let place=origin,coords=D.origins[place],radius=config.radius>0?Number(config.radius):50,main='near',q='',scope='near',genre='',kind='concert',month='',limit=36,only='',slide=0,mode='date',area='all';
@@ -37,7 +39,7 @@ const shows=['Mastodon','Anthrax','Stratovarius','Vandenberg'].map(a=>all.find(e
 $root.innerHTML=`<style>${css}.radar-art{display:flex;width:100%;height:100%;min-height:110px;box-sizing:border-box;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px;gap:8px;border:1px solid #ffffff44;color:white;overflow:hidden}.radar-art strong{font:800 clamp(12px,2.4vw,25px)/1.08 system-ui;overflow-wrap:anywhere}.radar-art span,.radar-art small{font-size:10px;letter-spacing:.08em}</style><div class="${integrated?'compact':''}">
 <div class="top"><div class="brand">${integrated?'':'<img alt="" src="'+logo+'"><span class="name">FestiBolt</span><span class="sep">/</span>'}<span>Show<i>Radar</i></span></div><div id="origin" class="rowEnd"></div></div>
 <div id="featured"></div><nav aria-label="Explorar conciertos"></nav><div class="tool"><div class="search">${icon('search')}<input type="search" id="q" placeholder="Artista, invitado, sala o ciudad" aria-label="Buscar en la biblioteca de conciertos"></div></div>
-<div class="chips" id="styles"></div><div id="body"></div><div class="foot"><strong>Edición 28 dic 2026</strong> · Horarios locales. Distancia en línea recta al centro del municipio. Las salas y los precios pueden cambiar. Comprueba el anuncio antes de comprar.${btn('about','Cómo se cuenta y de dónde sale la información '+icon('chev'),'link')}</div>
+<div class="chips" id="styles"></div><div id="saveMsg" class="msg" role="status"></div><div id="body"></div><div class="foot"><strong>Edición 28 dic 2026</strong> · Horarios locales. Distancia en línea recta al centro del municipio. Las salas y los precios pueden cambiar. Comprueba el anuncio antes de comprar.${btn('about','Cómo se cuenta y de dónde sale la información '+icon('chev'),'link')}</div>
 </div><dialog aria-label="Información de ShowRadar"></dialog>`;
 const dlg=$('dialog');
 function originUI(){ $('#origin').innerHTML=btn('place',icon('pin')+'<span class="cut">'+safe(place)+'</span>'+icon('chev'),'pill','Cambiar ubicación. '+place)}
@@ -67,7 +69,7 @@ function eventLine(e,inTour=false){
  const content=date+`<div class="copy"><h3 class="cut">${safe(title)}${e.isFav?' ★':''}</h3><span class="sub cut">${safe(inTour?e.venue:guests)}</span><span class="where cut sub">${safe(inTour?range(e)+' · '+distance(e):where(e)+' · '+distance(e))}</span>${info?'<span class="sub cut" style="color:var(--teal)">'+safe(info)+'</span>':''}</div>
  <div class="place"><strong class="cut">${safe(e.city)}</strong><small class="cut">${safe(e.venue||'Sala por verificar')} · ${distance(e)}</small></div>
  <div class="genre"><span class="cut sub">${safe(e.genre)}</span><small class="cut teal">${safe(e.price?.split(' · ')[0]||week(e.date)+' · '+e.date.slice(0,4))}</small></div>`;
- return '<div class="event" data-id="'+e.id+'">'+btn('detail:'+e.id,content,'line',e.artist+' '+range(e)+' '+where(e)+' '+info)+(isUpcoming(e)?btn('save:'+e.id,icon('bookmark'),'fav '+(select?'marked':''),(select?'Quitar de guardados ':'Guardar ')+e.artist+' '+day(e.date)):icon('chev'))+'</div>'
+ return '<div class="event" data-id="'+e.id+'">'+btn('detail:'+e.id,content,'line',e.artist+' '+range(e)+' '+where(e)+' '+info)+(isUpcoming(e)||select?btn('save:'+e.id,icon('bookmark'),'fav '+(select?'marked':''),(select?'Quitar de guardados ':'Guardar ')+e.artist+' '+day(e.date)):icon('chev'))+'</div>'
 }
 function matchesArea(e){return scope==='near'?near(e):scope==='city'?e.area==='Barcelona':scope==='prov'?['Barcelona','Provincia'].includes(e.area):scope==='es'?e.country==='ES':true}
 const scopeRow=e=>matchesArea(e)&&(!month||e.date.startsWith(month)||e.end&&e.end.slice(0,7)>=month&&e.date.slice(0,7)<=month)&&(!genre||genre===e.family)&&(only!=='fav'||e.isFav)&&(only!=='seed'||e.refs);
@@ -75,6 +77,7 @@ const baseMatch=e=>scopeRow(e)&&(main==='saved'?selected.has(e.id):kind==='archi
 const nameMatch=e=>!fold(q)||e.hay.includes(fold(q));
 function reset(allWorld=false){q=genre=month=only='';limit=36;mode='date';scope=main==='near'&&!allWorld?'near':'all';kind=['tour','bands','saved'].includes(main)?'both':'concert';if(allWorld&&main==='near')main='all';filters();draw()}
 function draw(){
+ refreshSelection();
  const isT=main==='tour',isA=main==='bands',isS=main==='saved';
  let rows=all.filter(e=>baseMatch(e)&&nameMatch(e)),out='',title='',sub='',n=0;
  const order=(x,y)=>mode==='km'?km(x)-km(y)||x.date.localeCompare(y.date):x.date.localeCompare(y.date);
@@ -90,7 +93,7 @@ function draw(){
  out='<div class="tiles">'+bs.slice(0,limit).map(b=>{const e=b.rr[0];return btn('artist:'+b.key,`<span class="avatar" style="--tone:${tone(b.name)}">${safe(b.name.slice(0,2).toUpperCase())}</span><div class="copy"><h3 class="cut">${safe(b.name)}</h3><small class="cut">${safe(day(e.date)+' · '+e.city)}</small><small class="teal">${matched.has(b.key)?'En Biblioteca':'Sin ficha exacta'} · ${b.rr.length}</small></div>${icon('chev')}`,'artist')}).join('')+'</div>'
  }else{
  rows.sort(order);n=rows.length;title=kind==='concert'?total(n,'concierto'):total(n,'cita');
- sub=kind==='review'?'Excluidas del recuento hasta contrastar los datos.':isS?(integrated||ephemeral?'Selección temporal. Puede perderse al cambiar de vista o de sesión. Usa el calendario para llevártela.':'Selección local de este navegador. No se sincroniza entre dispositivos.'):kind==='archive'?'Fechas anteriores y cancelaciones, sin asumir asistencia.':scope==='near'?'A '+radius+' km de '+place+' · Distancia municipal aproximada':kind==='concert'?'Una cita por pase anunciado. Los invitados no suman conciertos.':'Incluye paradas de gira y ciclos identificados.';
+ sub=kind==='review'?'Excluidas del recuento hasta contrastar los datos.':isS?(integrated&&!durable||ephemeral?'Selección temporal. Puede perderse al cambiar de vista o de sesión. Usa el calendario para llevártela.':'Selección local de este navegador. No se sincroniza entre dispositivos.'):kind==='archive'?'Fechas anteriores y cancelaciones, sin asumir asistencia.':scope==='near'?'A '+radius+' km de '+place+' · Distancia municipal aproximada':kind==='concert'?'Una cita por pase anunciado. Los invitados no suman conciertos.':'Incluye paradas de gira y ciclos identificados.';
  let last='';out='<div class="list">'+rows.slice(0,limit).map(e=>{let m=mode==='km'?e.city:fmt(e.date,{month:'long',year:'numeric'}),label=m!==last?'<div class="group">'+safe(m)+'</div>':'';last=m;return label+eventLine(e)}).join('')+'</div>';
  if(isS&&rows.length){let conflicts=unique(rows.filter(e=>rows.some(other=>other.id!==e.id&&e.date<=(other.end||other.date)&&other.date<=(e.end||e.date))).map(e=>day(e.date)));out=`<div class="flex">${btn('export',icon('down')+'Calendario · '+rows.filter(isUpcoming).length,'primary')}${conflicts.length?tag('Mismo día · '+conflicts.join(', '),'hot'):''}</div>`+out}
  }
@@ -107,8 +110,9 @@ function content(cmd){
  const names=e.kind==='festival'&&!e.tour&&!e.tourId?e.guests:artists(e);
  const conflict=all.filter(x=>selected.has(x.id)&&e.id!==x.id&&e.date<=(x.end||x.date)&&x.date<=(e.end||e.date));
  let actions='';
+ if(isUpcoming(e)||selected.has(id))actions+=btn('save:'+e.id,icon(selected.has(id)?'check':'bookmark')+(selected.has(id)?'Guardado':'Guardar'),'primary');
  if(isUpcoming(e)){
- actions+=btn('save:'+e.id,icon(selected.has(id)?'check':'bookmark')+(selected.has(id)?'Guardado':'Guardar'),'primary')+btn('ics:'+id,icon('down')+'Calendario');
+ actions+=btn('ics:'+id,icon('down')+'Calendario');
  if(integrated&&e.kind==='concert')actions+=btn('draft:'+id,icon('plus')+'Añadir a mis conciertos');
  }
  if(e.tourId)actions+=btn('tour:'+e.tourId,icon('tour')+'Ver '+total(tours.get(e.tourId).rows.length,'fecha'));
@@ -159,6 +163,7 @@ function content(cmd){
  }
 }
 function modal(cmd,replace=false,top=0){
+ refreshSelection();
  if(!replace){if(stack.length){const prior=stack.at(-1);prior.scroll=dlg.scrollTop;
  const f=$('#tourCountry');if(f){prior.country=f.value;prior.mode=f.dataset.sort}}stack.push({cmd,scroll:0})}
  const [label,inside]=content(cmd);
@@ -170,8 +175,16 @@ function modal(cmd,replace=false,top=0){
 }
 function close(){stack.length=0;dlg.close()}
 function save(id){
- if(selected.has(id))selected.delete(id);else selected.add(id);
- if(!integrated)try{localStorage.setItem(ns,JSON.stringify([...selected]))}catch{ephemeral=true}
+ const wanted=!selected.has(id);
+ if(durable){
+  let ok=false;
+  try{ok=config.setSelection(id,wanted)===true}catch{}
+  refreshSelection();
+  $('#saveMsg').textContent=ok?(wanted?'Guardado en este dispositivo.':'Eliminado de guardados.'):'No se pudo confirmar el cambio. Se conserva la última selección guardada.';
+ }else{
+  if(wanted)selected.add(id);else selected.delete(id);
+  if(!integrated)try{localStorage.setItem(ns,JSON.stringify([...selected]))}catch{ephemeral=true}
+ }
  const scroll=dlg.scrollTop,where=stack.at(-1)?.cmd;filters();draw();
  if(where?.startsWith('tour:')){drawTour();dlg.scrollTop=scroll}else if(where)modal(where,true,scroll)
 }

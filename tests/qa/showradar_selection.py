@@ -1,0 +1,106 @@
+"""ShowRadar saved selection: real browser journal, synthetic identities/RPC, no external traffic."""
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from urllib.parse import urlparse
+import threading,os,json
+from playwright.sync_api import sync_playwright
+class Handler(SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+assets=Path(__file__).resolve().parents[2]/'myFestival'
+rows,errors=[],[]
+with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets))) as server,sync_playwright() as w:
+ threading.Thread(target=server.serve_forever,daemon=True).start(); base=f'http://127.0.0.1:{server.server_port}/'
+ def intercept(route):
+  req=route.request;u=urlparse(req.url);n=u.path.split('/')[-1]
+  if req.url.startswith(base):return route.continue_()
+  if not (u.hostname or '').endswith('.supabase.co'):return route.abort()
+  if n=='token':d={'access_token':'synthetic','user':{'id':'72000000-0000-4000-8000-000000000001'}}
+  elif n=='logout':return route.fulfill(status=204)
+  elif n.endswith('epoch'):d={'epoch':'72000000-0000-4000-8000-000000000002'}
+  elif n.endswith('music_profile_get'):return route.fulfill(status=404,json={'code':'PGRST202'})
+  elif n.endswith('pull_v2'):d={'items':rows[int(req.post_data_json['p_after']):],'next_cursor':str(len(rows)),'has_more':False}
+  elif n.endswith('write_v2'):
+   p=req.post_data_json;d=dict(revision=str(int(p['p_expected_revision'])+1),seq=str(len(rows)+1),deleted=False);rows.append(dict(**d,kind=p['p_kind'],record_key=p['p_record_key'],payload=p['p_payload']));d['status']='applied'
+  else:return route.abort()
+  return route.fulfill(json=d)
+ b=w.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--no-proxy-server'])
+ ctx=b.new_context(viewport={'width':390,'height':845},timezone_id='Europe/Madrid',locale='es-ES')
+ ctx.route('**/*',intercept)
+ def login(p):
+  p.clock.set_fixed_time('2026-12-29T07:00:00Z');p.set_default_timeout(12000);p.on('pageerror',lambda e:errors.append(str(e)))
+  p.goto(base,wait_until='domcontentloaded');p.locator('fb-account form button').wait_for()
+  p.get_by_placeholder('Correo de FestiBolt').fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('fb-account span').filter(has_text='Perfil local').wait_for()
+  if p.locator('dialog[open]').count():p.keyboard.press('Escape')
+  return radar(p)
+ def radar(p):
+  p.evaluate("goArea('concerts')")
+  h=p.locator('#fb-showradar');h.wait_for()
+  return h
+ def click(h,a):h.locator('[data-a="'+a+'"]').first.click()
+ def event(h,q):
+  click(h,'tab:all');h.locator('#scope').select_option('city');h.locator('#q').fill(q)
+  return h.locator('.event').first
+ def saved_count(h):
+  click(h,'tab:saved')
+  return int(h.locator('#body .meta strong').first.inner_text().split()[0])
+ p=ctx.new_page();h=login(p)
+ a=event(h,'Mastodon');aid=a.get_attribute('data-id');a.locator('.fav').click();assert saved_count(h)==1
+ # Same tab, leave and return after a normal preference commit (which replaces state).
+ p.evaluate("saveGlobal('name:fleetwood mac',{favorite:true})")
+ h=radar(p)
+ assert saved_count(h)==1, 'Selected concert disappeared after unrelated library preference update'
+ print('PASS selection survives navigation and unrelated preference edit',flush=True)
+ h=login(p)
+ assert saved_count(h)==1, 'Selected concert disappeared on reload/sign-in'
+ print('PASS selection persists across reload and login',flush=True)
+ q=ctx.new_page();h2=login(q)
+ assert saved_count(h2)==1
+ # Both tabs mount before either new selection; independent leaf writes must merge.
+ e1=event(h,'Anthrax');bid=e1.get_attribute('data-id')
+ e2=event(h2,'Vandenberg');cid=e2.get_attribute('data-id')
+ assert len({aid,bid,cid})==3
+ e1.locator('.fav').click();e2.locator('.fav').click()
+ assert saved_count(h)==3 and saved_count(h2)==3
+ assert set(p.evaluate("fbShowRadarSaved()"))=={aid,bid,cid}
+ # Remove only one ID from a stale tab; other IDs are not deleted.
+ h.locator('[data-a="save:'+aid+'"]').click()
+ assert saved_count(h2)==2 and set(q.evaluate("fbShowRadarSaved()"))=={bid,cid}
+ print('PASS stale tabs add different IDs and remove one without dropping others',flush=True)
+ # A journal quota failure must not display success or change the durable state.
+ p.evaluate("""()=>{window.originalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){
+  if(k.startsWith(fbJournalPrefix(key))&&v.includes('fbShowRadarSaved'))throw new DOMException('synthetic quota','QuotaExceededError');
+  return originalSetItem.call(this,k,v)}}""")
+ e=event(h,'Mastodon');e.locator('.fav').click()
+ assert 'No se pudo confirmar' in h.locator('#saveMsg').inner_text()
+ assert saved_count(h)==2
+ p.evaluate("()=>{Storage.prototype.setItem=window.originalSetItem}")
+ print('PASS quota failure not acknowledged and previous selection preserved',flush=True)
+ # Authenticated offline edit and later reconnect use the same local-only journal.
+ count_writes=len(rows)
+ ctx.set_offline(True)
+ a=event(h,'Mastodon');a.locator('.fav').click();assert saved_count(h)==3
+ assert set(p.evaluate("fbShowRadarSaved()"))=={aid,bid,cid}
+ ctx.set_offline(False)
+ assert saved_count(h2)==3
+ print('PASS local selection works offline and rereads on another open tab',flush=True)
+ # A saved event remains removable after its date passes (without changing the original concert).
+ p.clock.set_fixed_time('2028-01-01T07:00:00Z');h=radar(p)
+ assert saved_count(h)==3
+ h.locator('[data-a="save:'+aid+'"]').click();assert saved_count(h)==2
+ assert set(p.evaluate("fbShowRadarSaved()"))=={bid,cid}
+ p.clock.set_fixed_time('2026-12-29T07:00:00Z');h=radar(p)
+ event(h,'Mastodon').locator('.fav').click();assert saved_count(h)==3
+ print('PASS elapsed events remain removable from saved selection',flush=True)
+ # Export includes all selection IDs; malformed ID or false value in backup rejected.
+ backup=p.evaluate("fbBackupData()")
+ assert set(backup['preferences']['fbShowRadarSaved'])=={aid,bid,cid}
+ assert p.evaluate("""b=>{const c=structuredClone(b);c.preferences.fbShowRadarSaved={'bad':true};try{fbPrepareBackup(c);return false}catch{return true}}""",backup)
+ assert p.evaluate("""b=>{const c=structuredClone(b);c.preferences.fbShowRadarSaved[Object.keys(c.preferences.fbShowRadarSaved)[0]]=false;try{fbPrepareBackup(c);return false}catch{return true}}""",backup)
+ # Round-trip through the current app's preparation and atomic local restore.
+ p.evaluate("""b=>{const c=fbPrepareBackup(b);fbRestoreAtomic({[key]:c.preferences,[catalogKey]:c.catalog,[libraryKey]:c.manualArtists,[concertKey]:c.concerts})}""",backup)
+ assert set(p.evaluate("fbShowRadarSaved()"))=={aid,bid,cid}
+ assert len(rows)==count_writes and all(r['kind']=='artist_preference' for r in rows),rows
+ assert not errors,errors
+ print('PASS backup export, validation and atomic restore; no bookmark cloud writes',flush=True)
+ b.close()
