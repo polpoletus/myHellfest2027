@@ -72,7 +72,26 @@ def run():
         online(b,False);edit(b,'rating',9);b.locator('fb-account span').filter(has_text='Sin conexión').wait_for()
         edit(a,'favorite',True);ready(a)
         assert rows[-1]['payload']=={'favorite':True,'rating':1}
-        online(b,True);see_conflict(b)
+        # Keep the profile RPC pending after the conflict is rendered.
+        b.evaluate("""() => {
+            const original=window.fetch;
+            window.fetch=async (...args)=>{
+                if(String(args[0]).endsWith('festibolt_music_profile_get')){
+                    window.fetch=original;
+                    await new Promise(resolve=>window.releaseProfile=resolve);
+                }
+                return original(...args);
+            };
+        }""")
+        b.locator('fb-account details').evaluate('(d)=>d.open=true')
+        online(b,True)
+        b.wait_for_function('typeof window.releaseProfile==="function"')
+        choices=b.locator('fb-account aside button')
+        assert choices.count()==3 and all(btn.is_disabled() for btn in choices.all())
+        assert len(writes)==2
+        b.evaluate('window.releaseProfile()')
+        see_conflict(b)
+        print('PASS slow profile: no enabled conflict choices until sync completes',flush=True)
         merge=b.get_by_role('button',name='Combinar cambios compatibles',exact=True)
         assert merge.count()==1,'Independent favorite and rating changes conflict; no merge option'
         assert rows[-1]['payload']=={'favorite':True,'rating':1}
