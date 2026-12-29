@@ -714,6 +714,9 @@ form.onsubmit=async e=>{
   q('#exportRestoreArchive').hidden=true;restoreViewKey=null;unlock();ready=true;form.hidden=true;q('div').hidden=false;q('details').open=false;
   saveChoice(address,password,enabled);pw.value='';
   await sync();
+  // Initial inline navigation can precede the deferred ShowRadar script.
+  // Mount after profile hydration, but never interrupt a concert editor/draft.
+  if(g===authGeneration&&ready&&!closing&&area==='concerts'&&typeof mountShowRadar==='function'&&!document.querySelector('#fb-showradar')&&!document.querySelector('#concert-page form')){try{renderConcerts()}catch(err){console.warn('ShowRadar no disponible',err)}}
  }catch(e){
   if(g===authGeneration&&!closing){authGeneration++;cancelLockWaiters();ready=false;rerun=false;clearAuth();lock();form.hidden=false;q('div').hidden=true;q('aside').replaceChildren();status('Sin conectar',e.message==='offline'?'Necesitas conexión para iniciar sesión.':e.message==='restore'?'Restauración pendiente de revisión.':e.message==='profile'?'Este navegador pertenece a otra cuenta.':'Revisa tus credenciales y el acceso a la beta privada.')}
  }
