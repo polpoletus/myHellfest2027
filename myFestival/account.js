@@ -99,7 +99,7 @@ small{color:#ffd295;font-size:14px}
 #saveHint{font-size:14px;color:#b9cde2;margin:0 0 12px}
 #saveResult{color:#86f1c7}
 </style><details><summary>Mi cuenta <span role="status">Iniciar sesión</span></summary>
-<section><form method="post" autocomplete="on"><strong><img alt="" src="./festibolt.svg" width="46" height="46">FestiBolt</strong><p>Beta privada · 29.12.17</p><p>Entra con tu cuenta autorizada para sincronizar tus preferencias.</p><label>Correo electrónico<input name="username" type="email" autocapitalize="none" spellcheck="false" placeholder="Correo de FestiBolt" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required></label>
+<section><form method="post" autocomplete="on"><strong><img alt="" src="./festibolt.svg" width="46" height="46">FestiBolt</strong><p>Beta privada · 29.12.23</p><p>Entra con tu cuenta autorizada para sincronizar tus preferencias.</p><label>Correo electrónico<input name="username" type="email" autocapitalize="none" spellcheck="false" placeholder="Correo de FestiBolt" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required></label>
 <label class="remember"><input id="rememberLogin" type="checkbox" aria-describedby="saveHint">Recordar mi correo</label>
 <p id="saveHint">FestiBolt recordará tu correo. Tu navegador gestiona la contraseña. Usa esta opción solo en un dispositivo personal.</p>
 <p>Sincronizamos tu perfil musical (géneros, artistas, ciudad y alcance), favoritos, artistas pendientes, escuchas, valoraciones y prioridades. Tus notas e historial se quedan en este dispositivo.</p>
@@ -644,8 +644,18 @@ async function cycle(g,activeEngine){
   const title=document.createElement('small');
   title.textContent=(registry.get(op.recordKey)?.name||op.recordKey)+' · Aquí '+JSON.stringify(review.local)+' · Nube '+JSON.stringify(review.remote);
   aside.append(title);
-  for(const choice of review.remoteDeleted?['remote']:['remote','local']){
-   const b=document.createElement('button');b.textContent=choice==='remote'?'Aceptar nube':'Conservar mi cambio';
+  // The sync engine can reconcile independent fields using the original base.
+  // Show that result explicitly, while preserving manual choice for overlapping edits.
+  const canMerge=!review.remoteDeleted&&review.status==='merge_available';
+  if(canMerge){
+   const names={favorite:'Favorito',wishlist:'Pendiente',listened:'Escuchado',rating:'Valoración',priority:'Prioridad'};
+   const show=v=>v===true?'Sí':v===false?'No':v===null?'Sin valorar':FB_PRIORITY[v]||String(v);
+   const preview=document.createElement('p');
+   preview.textContent='Resultado combinado: '+Object.entries(review.merged).map(([field,value])=>(names[field]||field)+': '+show(value)).join(' · ');
+   aside.append(preview);
+  }
+  for(const choice of review.remoteDeleted?['remote']:canMerge?['merge','remote','local']:['remote','local']){
+   const b=document.createElement('button');b.textContent=choice==='merge'?'Combinar cambios compatibles':choice==='remote'?'Aceptar nube':'Conservar mi cambio';
    b.onclick=async()=>{if(working||!b.isConnected||!still())return;try{await activeEngine.resolveConflict(op.operationId,{choice,reviewedRemoteRevision:review.remoteRevision,confirmed:true});if(still())void sync()}catch{if(still())status('Pendiente','El cambio no se ha resuelto. Vuelve a revisar la cola.')}};
    aside.append(b);
   }

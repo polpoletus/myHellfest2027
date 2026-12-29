@@ -10,9 +10,11 @@ const self={location:{href:root+'sw.js'},addEventListener:(k,v)=>listeners[k]=v,
 vm.runInNewContext(s('sw.js'),{self,crypto:globalThis.crypto,caches,fetch,URL,Request,Response,AbortController,setTimeout,clearTimeout});
 const run=(n,opts={})=>{let p;listeners[n]({waitUntil:v=>p=v,respondWith:v=>p=v,...opts});return p};
 await run('install');
-const [key]=storage.keys(),current=storage.get(key),old=new Map(current),prior='season-20261229-15',priorKey=key.replace('season-20261229-17',prior);
+const build=s('sw.js').match(/const BUILD="([^"]+)"/)[1];
+const [key]=storage.keys(),current=storage.get(key),old=new Map(current),prior='season-20261229-15',priorKey=key.replace(build,prior);
+assert.notEqual(priorKey,key,'La versión de reserva debe ser distinta de la activa');
 old.delete(root+'showradar.js');
-const html=s('index.html').replaceAll('season-20261229-17',prior).replace('<script defer src="showradar.js"></script>','');
+const html=s('index.html').replaceAll(build,prior).replace('<script defer src="showradar.js"></script>','');
 old.set(root+'index.html',new Response(html,{headers:{'Content-Type':'text/html'}}));
 old.set(root+'offline-meta.json',new Response(JSON.stringify({build:prior})));
 storage.set(priorKey,old);
