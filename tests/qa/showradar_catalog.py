@@ -1,0 +1,46 @@
+"""Synthetic beta regression; no network to real services; fixed date of catalogue cut."""
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from urllib.parse import urlparse
+import threading,os,json
+from playwright.sync_api import sync_playwright
+class Handler(SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+assets=Path(__file__).resolve().parents[2]/'myFestival'
+rows,errors=[],[]
+with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets))) as server,sync_playwright() as w:
+ threading.Thread(target=server.serve_forever,daemon=True).start(); base=f'http://127.0.0.1:{server.server_port}/'
+ def intercept(route):
+  req=route.request;u=urlparse(req.url);n=u.path.split('/')[-1]
+  if req.url.startswith(base):return route.continue_()
+  if not (u.hostname or '').endswith('.supabase.co'):return route.abort()
+  if n=='token':d={'access_token':'synthetic','user':{'id':'72000000-0000-4000-8000-000000000001'}}
+  elif n=='logout':return route.fulfill(status=204)
+  elif n.endswith('epoch'):d={'epoch':'72000000-0000-4000-8000-000000000002'}
+  elif n.endswith('music_profile_get'):return route.fulfill(status=404,json={'code':'PGRST202'})
+  elif n.endswith('pull_v2'):d={'items':rows[int(req.post_data_json['p_after']):],'next_cursor':str(len(rows)),'has_more':False}
+  elif n.endswith('write_v2'):
+   p=req.post_data_json;d=dict(revision=str(int(p['p_expected_revision'])+1),seq=str(len(rows)+1),deleted=False);rows.append(dict(**d,kind=p['p_kind'],record_key=p['p_record_key'],payload=p['p_payload']));d['status']='applied'
+  else:return route.abort()
+  return route.fulfill(json=d)
+ b=w.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--no-proxy-server'])
+ p=b.new_page(viewport={'width':390,'height':845},timezone_id='Europe/Madrid',locale='es-ES'); p.clock.set_fixed_time('2026-12-29T07:00:00Z');p.set_default_timeout(12000);p.on('pageerror',lambda e:errors.append(str(e)));p.context.route('**/*',intercept)
+ p.goto(base,wait_until='domcontentloaded');assert not p.locator('main').first.is_visible();p.locator('fb-account form button').wait_for();p.get_by_placeholder('Correo de FestiBolt').fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('fb-account span').filter(has_text='Perfil local').wait_for();
+ if p.locator('dialog[open]').count():p.keyboard.press('Escape')
+ p.evaluate("goArea('concerts')");host=p.locator('#fb-showradar');host.wait_for();
+ def click(a):host.locator('[data-a="'+a+'"]').first.click()
+ def count():return int(host.locator('#body .meta strong').first.inner_text().split()[0])
+ assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
+ click('tab:all');assert count()==931;host.locator('#scope').select_option('city');assert count()==219;click('genre:Metal');assert count()==67;host.locator('#scope').select_option('prov');assert count()==87;print('PASS 931 global, 219 Barcelona, 67 Barcelona metal, 87 provincial metal',flush=True)
+ click('tab:tour');assert count()==87
+ for artist,sp in [('oasis',2),('u2',5),('marillion',2),('manowar',3),('stratovarius',5),('master',8)]:
+  click('tour:tour-'+artist);host.locator('#tourCountry').select_option('ES');assert host.locator('#tourDates .event').count()==sp;click('close')
+ print('PASS 87 upcoming itineraries and six country-filtered tours',flush=True)
+ click('tab:all');host.locator('#scope').select_option('prov');host.locator('#q').fill('Manowar');host.locator('.event .fav').first.click();host.locator('.event .line').first.click();host.locator('dialog [data-a^=draft]').click(); f=p.locator('#concert-page form');assert f.locator('input[type=date]').input_value()=='2027-03-20';assert 'Manowar' in f.locator('input').first.input_value();f.locator('button').first.click();host.wait_for();assert p.evaluate("concerts.filter(c=>c.id.startsWith('showradar-')&&c.title==='Manowar').length")==1
+ p.get_by_text('Mis conciertos',exact=True).first.click();assert not host.is_visible();assert p.get_by_role('heading',name='Manowar',exact=True).is_visible();p.get_by_text('Volver a ShowRadar',exact=True).first.click();assert host.is_visible();click('tab:all');host.locator('#scope').select_option('prov');host.locator('#q').fill('Manowar');host.locator('.event .line').first.click();host.locator('dialog [data-a^=draft]').click();f.locator('button').first.click();host.wait_for();assert p.evaluate("concerts.filter(c=>c.id.startsWith('showradar-')&&c.title==='Manowar').length")==1
+ print('PASS personal concert preserved; save twice without duplicate',flush=True)
+ for width in [320,390,800,1280]:
+  p.set_viewport_size({'width':width,'height':850});assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+ print('PASS 4 viewport widths',flush=True)
+ p.context.set_offline(True);click('tab:all');assert count()==931;click('tab:tour');assert count()==87;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()

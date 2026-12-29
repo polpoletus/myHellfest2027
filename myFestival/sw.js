@@ -1,5 +1,5 @@
 /* FestiBolt offline shell. Only same-origin app assets are cached, never maps or tickets. */
-const BUILD="season-20261229-15", ROOT=new URL("./",self.location.href);
+const BUILD="season-20261229-16", ROOT=new URL("./",self.location.href);
 // CacheStorage is origin-wide: isolate versions for each installed path.
 const SCOPE_PREFIX="festibolt-scope:"+encodeURIComponent(ROOT.pathname)+":", LEGACY_PREFIX="festibolt-";
 const CACHE=SCOPE_PREFIX+BUILD;
@@ -7,7 +7,7 @@ const scopedBuild=k=>k.startsWith(SCOPE_PREFIX)?k.slice(SCOPE_PREFIX.length):nul
 const legacyBuild=k=>k.startsWith("festibolt-season-")?k.slice(LEGACY_PREFIX.length):null;
 const cacheBuild=k=>scopedBuild(k)||legacyBuild(k);
 const INDEX=new URL("index.html",ROOT).href, META=new URL("offline-meta.json",ROOT).href;
-const FILES=["index.html","sync-engine.js","import-outbox.js","account.js","recovery-client.js","recovery-session.js","operations-contract.js","pilot-client.js","backup-import.js","manifest.json","festibolt.svg","festibolt-180.png","festibolt-192.png","festibolt-512.png"].map(p=>new URL(p,ROOT).href);
+const FILES=["index.html","showradar.js","sync-engine.js","import-outbox.js","account.js","recovery-client.js","recovery-session.js","operations-contract.js","pilot-client.js","backup-import.js","manifest.json","festibolt.svg","festibolt-180.png","festibolt-192.png","festibolt-512.png"].map(p=>new URL(p,ROOT).href);
 const version=b=>{const m=/^season-(\d{8})-(\d+)$/.exec(b||"");return m?[+m[1],+m[2]]:[0,0]};
 const compare=(a,b)=>{const x=version(a),y=version(b);return x[0]-y[0]||x[1]-y[1]};
 async function indexBuild(r){
@@ -19,18 +19,19 @@ async function indexBuild(r){
 }
 // Generated from the JS shipped with this worker. Never trust a checksum supplied by a download.
 const EXPECTED_JS={
+  "showradar.js": "1a0968800f82cf1e66ba317b8e479061b3db6fe93410472a8236ff2b270fce7f",
   "sync-engine.js": "d6d87af77e9df9ae5dcbd1ea66aa9f3ad708bd4c27c13e49ec8d105832bbacf1",
   "import-outbox.js": "704fbfd2612b0ed17f8ebc72c1d2c9063ee8815dc125b6b8e7adfa5b78b004e0",
-  "account.js": "26e6535195d5d8fa8b93222601b23446f7cbce0c01c91e697cfd25a78b41a9c1",
+  "account.js": "faa204f702d328bf6540bd8558c75c536590c6bb69674a5d87edbf894fa894c1",
   "recovery-client.js": "7d05772e9a17eecd18ca8fc79c27c402743020ac554cb496a0bc1940edccd6e7",
   "recovery-session.js": "1432939ef13ac98883c74447d4ff389a8db3b9095093836088d2d1022f40456e",
   "operations-contract.js": "83402bd371c1a065252e838b47c68506996ec2b5a73c884eecf246939fd64d2f",
   "pilot-client.js": "a1d0630edac5ad276bdbddb6c2bfc0893900cdc778641d453cc74ad2c49b8b4b",
   "backup-import.js": "d69bf60cd72b9953f5d6e4dc1226cd7c250d8067a0690c4ca4f1d3f426fd5a37"
 };
-async function validModules(responses,expected){
+async function validModules(responses,expected,inventory=FILES){
  if(!expected||typeof expected!=="object")return false;
- const checks=FILES.map(async (url,i)=>{
+ const checks=inventory.map(async (url,i)=>{
   if(!url.endsWith(".js"))return true;
   const path=url.slice(ROOT.href.length),r=responses[i];
   if(!expected[path]||!r||r.status!==200||!/javascript|ecmascript/i.test(r.headers.get("content-type")||""))return false;
@@ -41,13 +42,14 @@ async function validModules(responses,expected){
 }
 async function complete(name,build){
  if(!(await caches.keys()).includes(name))return null;
- const c=await caches.open(name),hits=await Promise.all([...FILES,META].map(k=>c.match(k)));
+ const required=compare(build,"season-20261229-16")<0 && build!==BUILD?FILES.filter(k=>!k.endsWith("/showradar.js")):FILES;
+ const c=await caches.open(name),hits=await Promise.all([...required,META].map(k=>c.match(k)));
  if(!hits.every(Boolean))return null;
  try{
   const meta=await hits.at(-1).json();
   if(meta.build!==build||await indexBuild(hits[0])!==build)return null;
   // Older releases without a JS inventory keep their original fallback rules.
-  if((build===BUILD||meta.modules)&&!await validModules(hits,build===BUILD?EXPECTED_JS:meta.modules))return null;
+  if((build===BUILD||meta.modules)&&!await validModules(hits,build===BUILD?EXPECTED_JS:meta.modules,required))return null;
   return c
  }catch{return null}
 }
