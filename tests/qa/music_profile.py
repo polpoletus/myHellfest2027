@@ -80,6 +80,22 @@ def run_browser(assets,sql):
             page.on("pageerror",lambda e: errors.append(str(e)))
             page.set_default_timeout(12000)
             page.context.route("**/*",mock)
+            if os.environ.get("R77_SLOW_POLL"):
+                # Accelerate the eight-second periodic callback at each held
+                # profile read. A real slow cycle crosses this timer while busy.
+                page.add_init_script("""(()=>{
+                    const timer=window.setInterval,original=window.fetch;
+                    window.setInterval=function(callback,ms,...args){
+                        if(ms===8000)window.qaPeriodicPoll=()=>callback(...args);
+                        return timer.call(this,callback,ms,...args)
+                    };
+                    window.fetch=async(...args)=>{
+                        if(String(args[0]).endsWith('festibolt_music_profile_get')&&window.qaPeriodicPoll){
+                            window.qaPeriodicPoll();window.qaPolls=(window.qaPolls||0)+1;
+                        }
+                        return original(...args)
+                    };
+                })()""")
             page.goto(base,wait_until="domcontentloaded")
             page.locator("fb-account form button").wait_for()
             assert not page.locator("main").first.is_visible()
@@ -108,6 +124,12 @@ def run_browser(assets,sql):
             assert result is False and a.evaluate("fbProfile()")==before and messages
             print("PASS oversized profile rejected before saving; local profile unchanged")
         login(a)
+        if os.environ.get("R77_SLOW_POLL"):
+            a.wait_for_function("(window.qaPolls||0)>0")
+            a.locator("fb-account span").filter(has_text="Sincronizado").wait_for(timeout=5000)
+            a.get_by_role("heading",name="¿Qué música te mueve?").wait_for()
+            print("PASS periodic poll during every slow read does not create false pending state; onboarding appears",flush=True)
+            browser.close();server.shutdown();return
         a.locator("fb-account span").filter(has_text="Perfil local" if os.environ.get("R65_NO_PROFILE_RPC") else "Sincronizado").wait_for()
         a.get_by_role("heading",name="¿Qué música te mueve?").wait_for()
         a.locator(".fb-onboard-genres button").filter(has_text="Metal").click()
