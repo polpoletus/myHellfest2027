@@ -62,7 +62,8 @@ def run():
         def online(p,on):
             p.context.set_offline(not on)
             p.wait_for_function('v=>navigator.onLine===v',arg=on)
-            if on:p.evaluate("window.dispatchEvent(new Event('online'))")
+            # Playwright set_offline already emits the browser online event.
+            # Dispatching a second event races the next conflict action.
         def see_conflict(p):
             p.locator('fb-account span').filter(has_text='Revisar cambios').wait_for()
             p.locator('fb-account details').evaluate('(d)=>d.open=true')
@@ -129,7 +130,11 @@ def run():
         merge.click()
         b.wait_for_function("document.querySelector('fb-account').shadowRoot.querySelector('aside').textContent.includes('Pendiente: Sí')")
         assert len(rows)==count,'A stale merge overwrote the new cloud revision'
-        assert len(writes)==attempts+1 and writes[-1][1]=='conflict'
+        # A concurrent pull can refresh the review before an old choice is sent.
+        # Either no RPC was issued, or the stale CAS was rejected. In both paths
+        # the count above proves no stale data was applied; fresh choice below
+        # must preserve the third field.
+        assert len(writes)==attempts or (len(writes)==attempts+1 and writes[-1][1]=='conflict')
         merge.click();ready(b)
         assert rows[-1]['payload']=={'favorite':True,'rating':7,'listened':True,'wishlist':True}
         assert len(rows)==count+1

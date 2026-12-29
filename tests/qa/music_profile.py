@@ -172,6 +172,93 @@ def run_browser(assets,sql):
         assert profile["data"]["city"]=="Bilbao"
         pull(a);a.wait_for_function("state.fbMusicProfile.city==='Bilbao'")
         print("PASS offline profile edit retained locally and synced after reconnection")
+        # Concurrent offline edits to distinct profile sections must be preservable.
+        ready(a);ready(b)
+        common=copy.deepcopy(profile["data"])
+        b.context.set_offline(True)
+        b.wait_for_function("!navigator.onLine")
+        b.evaluate("""()=>{let p=fbProfile();return fbProfileSave(p,{...p,genres:["family:rock"]})}""")
+        b.locator("fb-account span").filter(has_text="Sin conexión").wait_for()
+        a.evaluate("""()=>{let p=fbProfile();return fbProfileSave(p,{...p,city:"París",country:"FR",radius:"country"})}""")
+        ready(a)
+        assert profile["data"]["city"]=="París" and profile["data"]["country"]=="FR"
+        b.context.set_offline(False)
+        b.get_by_role("button",name="Usar perfil de la nube").wait_for()
+        rev=profile["revision"]
+        merge=b.get_by_role("button",name="Combinar cambios del perfil")
+        if not merge.count():
+            assert b.evaluate("state.fbMusicProfile.genres")==["family:rock"]
+            assert profile["data"]["genres"]==common["genres"]
+            assert b.get_by_role("button",name="Conservar y subir mi perfil").count()
+            print("REPRODUCED: only whole-profile choices; distinct offline edits cannot both survive the conflict resolution",flush=True)
+        merge.wait_for()
+        assert profile["revision"]==rev
+        assert b.locator("fb-account").get_by_text("Combinación:",exact=False).count()==1
+        # The review is stale if the cloud changes again before confirmation.
+        a.evaluate("""()=>{let p=fbProfile();return fbProfileSave(p,{...p,radius:"world"})}""")
+        ready(a)
+        assert int(profile["revision"])==int(rev)+1 and profile["data"]["radius"]=="world"
+        rev=profile["revision"]
+        merge.click()
+        b.locator("fb-account").get_by_text("Combinación:",exact=False).filter(has_text="world").wait_for()
+        assert profile["revision"]==rev
+        assert b.evaluate("state.fbMusicProfile.genres")==["family:rock"]
+        merge.click()
+        ready(b)
+        expected={**common,"genres":["family:rock"],"city":"París","country":"FR","radius":"world"}
+        assert profile["data"]==expected and int(profile["revision"])==int(rev)+1
+        pull(a);a.wait_for_function("state.fbMusicProfile.genres[0]==='family:rock'")
+        assert a.evaluate("state.fbMusicProfile")==expected and b.evaluate("state.fbMusicProfile")==expected
+        assert a.evaluate("globalPrefs('name:fleetwood mac').favorite") and b.evaluate("globalPrefs('name:fleetwood mac').favorite")
+        print("PASS stale review does not write; explicit fresh merge preserves independent edits, with a single revision increment and existing favorite")
+        # Location must be treated as one unit: changing city/country and radius differently is not safe to combine.
+        ready(a);ready(b)
+        b.context.set_offline(True);b.wait_for_function("!navigator.onLine")
+        b.evaluate("""()=>{let p=fbProfile();return fbProfileSave(p,{...p,radius:"50"})}""")
+        b.locator("fb-account span").filter(has_text="Sin conexión").wait_for()
+        a.evaluate("""()=>{let p=fbProfile();return fbProfileSave(p,{...p,city:"Bilbao",country:"ES"})}""")
+        ready(a)
+        b.context.set_offline(False)
+        b.get_by_role("button",name="Usar perfil de la nube").wait_for()
+        assert not b.get_by_role("button",name="Combinar cambios del perfil").count()
+        rev=profile["revision"]
+        b.get_by_role("button",name="Usar perfil de la nube").click();ready(b)
+        assert profile["revision"]==rev and b.evaluate("state.fbMusicProfile.city")=="Bilbao"
+        print("PASS overlapping location changes require explicit whole-profile choice; cloud choice does not write")
+        # A local edit made while the combined save is in flight must not be
+        # overwritten or silently undo the newly combined remote location.
+        ready(a);ready(b)
+        b.context.set_offline(True);b.wait_for_function("!navigator.onLine")
+        b.evaluate("""()=>{let p=fbProfile();return fbProfileSave(p,{...p,genres:["family:metal"]})}""")
+        b.locator("fb-account span").filter(has_text="Sin conexión").wait_for()
+        a.evaluate("""()=>{let p=fbProfile();return fbProfileSave(p,{...p,city:"París",country:"FR"})}""")
+        ready(a)
+        b.context.set_offline(False);merge.wait_for()
+        b.evaluate("""()=>{const original=window.fetch;window.fetch=async(...args)=>{
+            if(String(args[0]).endsWith('festibolt_music_profile_save')){
+                window.fetch=original;await new Promise(resolve=>window.releaseCombinedSave=resolve);
+            }return original(...args)
+        }}""")
+        rev=profile["revision"]
+        merge.click()
+        b.wait_for_function("typeof window.releaseCombinedSave==='function'")
+        assert b.evaluate("""()=>{let p=fbProfile();return fbProfileSave(p,{...p,genres:["family:metal","family:pop"]})}""")
+        b.evaluate("window.releaseCombinedSave()")
+        b.get_by_role("button",name="Usar perfil de la nube").wait_for()
+        b.locator("fb-account aside p").filter(has_text="Nube:").filter(has_text="París").wait_for()
+        assert profile["data"]["genres"]==["family:metal"] and profile["data"]["city"]=="París"
+        assert int(profile["revision"])==int(rev)+1
+        assert b.evaluate("state.fbMusicProfile.genres")==["family:metal","family:pop"]
+        assert b.evaluate("state.fbMusicProfile.city")=="Bilbao"
+        assert not merge.count()
+        # Explicitly finish this conflict with the already-confirmed cloud
+        # version, then return to Bilbao for the following upgrade scenario.
+        b.get_by_role("button",name="Usar perfil de la nube").click();ready(b)
+        assert b.evaluate("state.fbMusicProfile.city")=="París"
+        b.evaluate("""()=>{let p=fbProfile();return fbProfileSave(p,{...p,city:"Bilbao",country:"ES"})}""")
+        ready(b)
+        assert profile["data"]["city"]=="Bilbao"
+        print("PASS edits made during merge save survive locally; no implicit cloud overwrite after the new conflict")
         # Existing profile on another device must not be silently overwritten.
         c=newpage(375)
         c.evaluate("""()=>{let p=fbProfile();return fbProfileSave(p,{...p,done:true,city:"París",country:"FR",genres:["family:rock"]})}""")

@@ -100,7 +100,7 @@ small{color:#ffd295;font-size:14px}
 #saveHint{font-size:14px;color:#b9cde2;margin:0 0 12px}
 #saveResult{color:#86f1c7}
 </style><details><summary>Mi cuenta <span role="status">Iniciar sesión</span></summary>
-<section><form method="post" autocomplete="on"><strong><img alt="" src="./festibolt.svg" width="46" height="46">FestiBolt</strong><p>Beta privada · 29.12.24</p><p>Entra con tu cuenta autorizada para sincronizar tus preferencias.</p><label>Correo electrónico<input name="username" type="email" autocapitalize="none" spellcheck="false" placeholder="Correo de FestiBolt" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required></label>
+<section><form method="post" autocomplete="on"><strong><img alt="" src="./festibolt.svg" width="46" height="46">FestiBolt</strong><p>Beta privada · 29.12.25</p><p>Entra con tu cuenta autorizada para sincronizar tus preferencias.</p><label>Correo electrónico<input name="username" type="email" autocapitalize="none" spellcheck="false" placeholder="Correo de FestiBolt" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required></label>
 <label class="remember"><input id="rememberLogin" type="checkbox" aria-describedby="saveHint">Recordar mi correo</label>
 <p id="saveHint">FestiBolt recordará tu correo. Tu navegador gestiona la contraseña. Usa esta opción solo en un dispositivo personal.</p>
 <p>Sincronizamos tu perfil musical (géneros, artistas, ciudad y alcance), favoritos, artistas pendientes, escuchas, valoraciones y prioridades. Tus notas e historial se quedan en este dispositivo.</p>
@@ -391,24 +391,50 @@ function migrateOnboardingFavorites(local,rows){
  }
  if(steps.length&&!fbCommit({},steps))throw Error('profile favorites storage');
 }
+// Only offer a three-way merge from a confirmed common profile. Treat each
+// selection list and the location/radius as atomic groups; do not guess intent.
+function compatibleProfile(marker,local,remote){
+ if(!local||!remote.data||!marker?.data||marker.stamp!==reviewedRestoreStamp||typeof marker.revision!=='string'||!/^[1-9][0-9]*$/.test(marker.revision)||BigInt(marker.revision)>=BigInt(remote.revision))return null;
+ try{
+  if(marker.data.done!==true)return null;
+  const base=profileData(marker.data),merged={...base};
+  for(const keys of [['genres'],['artists'],['city','country','radius']]){
+   const equal=(a,b)=>keys.every(k=>fbEqual(a[k],b[k]));
+   const l=!equal(local,base),r=!equal(remote.data,base);
+   if(l&&r&&!equal(local,remote.data))return null;
+   const source=l?local:remote.data;
+   for(const k of keys)merged[k]=source[k];
+  }
+  const candidate=profileData(merged);
+  return sameProfile(candidate,local)||sameProfile(candidate,remote.data)?null:candidate;
+ }catch{return null}
+}
 async function syncMusicProfile(rows,aside,blocked){
  let marker;
  try{marker=JSON.parse(localStorage.getItem(profileKey)||'null')}catch{marker=null}
  const local=currentProfile(),remote=await profileRPC('get');
  if(!sameProfile(currentProfile(),local)){rerun=true;blocked.add('music-profile');return true}
  profileReady=true;
- const save=async()=>{
+ const save=async(candidate=local)=>{
   if(!captureGate())throw Error('capture pending');
-  if(local===null)throw Error('profile missing');
-  const result=await profileRPC('save',{p_revision:remote.revision,p_data:local});
-  if(result.status!=='applied'||!sameProfile(result.data,local)||BigInt(result.revision)!==BigInt(remote.revision)+1n){rerun=true;return false}
+  if(candidate===null)throw Error('profile missing');
+  const result=await profileRPC('save',{p_revision:remote.revision,p_data:candidate});
+  if(result.status!=='applied'||!sameProfile(result.data,candidate)||BigInt(result.revision)!==BigInt(remote.revision)+1n){rerun=true;return false}
+  if(!sameProfile(candidate,local)){
+   // Another local edit during this save must not be overwritten or silently
+   // turn into a whole-profile replacement of the just-combined cloud version.
+   if(!sameProfile(currentProfile(),local)){rerun=true;blocked.add('music-profile');return true}
+   applyProfile(result.data);
+  }
   rememberProfile(result);return true;
  };
  if(sameProfile(local,remote.data)){rememberProfile(remote);profileDecision=null;return false}
+ const merged=compatibleProfile(marker,local,remote);
  const decision=profileDecision;profileDecision=null;
  if(decision&&decision.revision===remote.revision&&sameProfile(decision.local,local)&&sameProfile(decision.remote,remote.data)){
   if(decision.choice==='cloud'){applyProfile(remote.data);rememberProfile(remote);return false}
-  if(await save())return false;
+  if(decision.choice==='local'&&await save())return false;
+  if(decision.choice==='merge'&&merged&&sameProfile(decision.merged,merged)&&await save(merged))return false;
  }
  if(!local&&remote.data){applyProfile(remote.data);rememberProfile(remote);return false}
  if(local&&!remote.data&&!marker&&!reviewedRestoreStamp.startsWith('restore:')){
@@ -420,11 +446,12 @@ async function syncMusicProfile(rows,aside,blocked){
  if(marker?.stamp===reviewedRestoreStamp&&sameProfile(marker.data,local)){applyProfile(remote.data);rememberProfile(remote);return false}
  if(marker?.stamp===reviewedRestoreStamp&&marker.revision===remote.revision&&sameProfile(marker.data,remote.data)&&local){if(await save())return false}
  const title=document.createElement('small');title.textContent='Tu perfil musical difiere entre dispositivos. Elige cuál conservar.';aside.append(title);
- for(const [label,p] of [['Aquí',local],['Nube',remote.data]]){const summary=document.createElement('p');summary.textContent=label+': '+(p?[p.genres.map(k=>FB_GENRE_LABELS.get(k)||k).join(', '),p.artists.map(k=>registry.get(k)?.name||k).join(', '),p.city,p.country,p.radius].filter(Boolean).join(' · '):'Sin perfil');aside.append(summary)}
- for(const choice of ['cloud','local']){
+ for(const [label,p] of [['Aquí',local],['Nube',remote.data],...(merged?[['Combinación',merged]]:[])]){const summary=document.createElement('p');summary.textContent=label+': '+(p?[p.genres.map(k=>FB_GENRE_LABELS.get(k)||k).join(', '),p.artists.map(k=>registry.get(k)?.name||k).join(', '),p.city,p.country,p.radius].filter(Boolean).join(' · '):'Sin perfil');aside.append(summary)}
+ for(const choice of merged?['merge','cloud','local']:['cloud','local']){
   if(choice==='local'&&!local)continue;
-  const b=document.createElement('button');b.textContent=choice==='cloud'?'Usar perfil de la nube':'Conservar y subir mi perfil';
-  b.onclick=()=>{if(!ready||working||!b.isConnected||!restoreIsCurrent())return;profileDecision={choice,revision:remote.revision,local,remote:remote.data};void sync()};aside.append(b)
+  const b=document.createElement('button');b.textContent=choice==='merge'?'Combinar cambios del perfil':choice==='cloud'?'Usar perfil de la nube':'Conservar y subir mi perfil';
+  b.dataset.syncChoice=choice;b.disabled=working;
+  b.onclick=()=>{if(!ready||working||!b.isConnected||!restoreIsCurrent()||!captureGate())return;profileDecision={choice,revision:remote.revision,local,remote:remote.data,merged};void sync()};aside.append(b)
  }
  blocked.add('music-profile');q('details').open=true;return true;
 }
