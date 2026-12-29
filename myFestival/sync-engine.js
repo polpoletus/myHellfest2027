@@ -123,9 +123,55 @@ export function createSyncEngine({store,transport,projectRef,accountId,getActive
     return {operationId:op.operationId,remoteRevision:remote.revision,remoteDeleted:remote.deleted,base:clone(op.base),local:clone(op.payload),remote:clone(remote.payload),
       ...reviewThreeWay({kind:op.kind,recordKey:op.recordKey,base:op.base,local:op.payload,remote:remote.payload})};
   }
+  const unsent=op=>op.status==="queued"&&op.attempts===0;
+  async function reviewRestoreReceipts(expectedQueue){
+    await check();await checkEpoch();await check();
+    assert(epoch!==null&&Array.isArray(expectedQueue)&&typeof transport.receipt==="function","SYNC_RECEIPT_UNAVAILABLE");
+    const queue=await tx(s=>{assert(eq(s.queue,expectedQueue),"SYNC_REVIEW_STALE");return clone(s.queue)});
+    const results=[];
+    for(const op of queue.filter(op=>!unsent(op))){
+      await check();
+      const r=await transport.receipt({operationId:op.operationId,kind:op.kind,recordKey:op.recordKey,expectedRevision:op.expectedRevision,deleted:op.payload===null,payload:clone(op.payload)});
+      assert(object(r)&&["found","unknown"].includes(r.status),"SYNC_RECEIPT_INVALID");
+      if(r.status==="found"){
+        assert(receiptValid(r.outcome,op)&&(op.status!=="conflict"||eq(op.receipt,r.outcome)),"SYNC_RECEIPT_INVALID");
+        results.push({operationId:op.operationId,status:"found",outcome:clone(r.outcome)});
+      }else results.push({operationId:op.operationId,status:"unknown"});
+    }
+    await check();await checkEpoch();await check();
+    await tx(s=>{assert(eq(s.queue,queue),"SYNC_REVIEW_STALE");return null});
+    return results;
+  }
   return Object.freeze({
     async inspect(){await check();const r=await tx(s=>clone(s));await check();return r},
     pullPage,
+    // Preserve all unsent operations and raw pending patches in the SAME
+    // IndexedDB transaction before removing them from the active outbox.
+    // Attempted writes require an exact, independently rechecked receipt.
+    reviewRestoreReceipts:({expectedQueue}={})=>reviewRestoreReceipts(expectedQueue),
+    async archiveRestoreQueue({stamp,expectedQueue,pending,reviewedReceipts=null,confirmed=false}={}){
+      await check();await checkEpoch();await check();
+      const prefix="fb.pending."+accountId+"."+epoch+".";
+      assert(confirmed===true&&epoch!==null&&typeof stamp==="string"&&stamp.startsWith("restore:")&&stamp.length<=300&&Array.isArray(expectedQueue)&&
+        Array.isArray(pending)&&pending.length<=cap&&pending.every(x=>Array.isArray(x)&&x.length===2&&typeof x[0]==="string"&&x[0].startsWith(prefix)&&
+        x[0].length<=2000&&typeof x[1]==="string"&&x[1].length<=20000)&&new Set(pending.map(x=>x[0])).size===pending.length,"SYNC_RESTORE_ARCHIVE_INVALID");
+      let receiptReviews=[];
+      if(expectedQueue.some(op=>!unsent(op))){
+        assert(Array.isArray(reviewedReceipts),"SYNC_RESTORE_ARCHIVE_UNCERTAIN");
+        receiptReviews=await reviewRestoreReceipts(expectedQueue);
+        assert(receiptReviews.every(r=>r.status==="found")&&eq(receiptReviews,reviewedReceipts),"SYNC_RESTORE_ARCHIVE_UNCERTAIN");
+      }
+      return tx(s=>{
+        assert(eq(s.queue,expectedQueue),"SYNC_REVIEW_STALE");
+        assert(s.queue.filter(op=>!unsent(op)).length===receiptReviews.length,"SYNC_RESTORE_ARCHIVE_UNCERTAIN");
+        assert(s.queue.length||pending.length,"SYNC_RESTORE_ARCHIVE_EMPTY");
+        const archives=s.restoreArchives??[];
+        assert(Array.isArray(archives)&&archives.length<20,"SYNC_RESTORE_ARCHIVE_LIMIT");
+        const entry={version:1,id:id(),stamp,queue:clone(s.queue),pending:clone(pending),...(receiptReviews.length?{receiptReviews:clone(receiptReviews)}:{})};
+        assert(JSON.stringify([...archives,entry]).length<=2000000,"SYNC_RESTORE_ARCHIVE_LIMIT");
+        s.restoreArchives=[...archives,entry];s.queue=[];return clone(entry);
+      });
+    },
     async stage({kind,recordKey,payload,reviewedRevision},{confirmed=false}={}){
       await check();assert(confirmed===true&&decimal(reviewedRevision)&&KINDS.has(kind)&&validKey(recordKey)&&payloadValid(kind,recordKey,payload),"SYNC_CONFIRMATION_REQUIRED");
       return tx(s=>{

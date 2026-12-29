@@ -5,6 +5,7 @@ No API requests leave localhost. All test identities and changes are synthetic.
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 import os
+import copy
 from pathlib import Path
 import threading
 from urllib.parse import urlparse
@@ -22,7 +23,10 @@ def run():
         base=f"http://127.0.0.1:{server.server_port}/"
         rows,errors=[],[]
         deny=None
+        inject_profile_edit=None
+        profile={"revision":"0","data":None}
         def mock(route):
+            nonlocal inject_profile_edit
             req=route.request
             if req.url.startswith(base):return route.continue_()
             if not (urlparse(req.url).hostname or "").endswith(".supabase.co"):return route.abort()
@@ -34,6 +38,19 @@ def run():
             elif name.endswith("epoch"):
                 if deny in (401,403):return route.fulfill(status=deny,json={})
                 data={"epoch":"72000000-0000-4000-8000-000000000002"}
+            elif name=="festibolt_music_profile_get":
+                if inject_profile_edit is not None:
+                    page=inject_profile_edit
+                    inject_profile_edit=None
+                    # A second user edit arrives while the first sync is awaiting its profile RPC.
+                    page.evaluate('()=>{fastApply(null,["name:fleetwood mac"],"favorite",true);window.testUndo=fbLastPreferenceUndo}')
+                data=copy.deepcopy(profile)
+            elif name=="festibolt_music_profile_save":
+                args=req.post_data_json
+                if args["p_revision"]==profile["revision"]:
+                    profile.update(revision=str(int(profile["revision"])+1),data=copy.deepcopy(args["p_data"]))
+                    data={**profile,"status":"applied"}
+                else:data={**profile,"status":"conflict"}
             elif name.endswith("pull_v2"):
                 data={"items":rows[int(req.post_data_json["p_after"]):],"next_cursor":str(len(rows)),"has_more":False}
             elif name.endswith("write_v2"):
@@ -73,9 +90,13 @@ def run():
         ready(a)
         assert a.evaluate("[defaults.length,libraryArtists().length]")==[92,8463]
         assert "Descargado" in a.evaluate('async()=>{const n=document.createElement("p");await fbOfflineStatus(n,true);return n.textContent}')
-        a.evaluate('()=>{fastApply(null,["name:fleetwood mac"],"favorite",true);window.testUndo=fbLastPreferenceUndo}')
+        inject_profile_edit=a
+        pull(a)
+        a.wait_for_function("!!window.testUndo")
+        # Never report 'Sincronizado' while the captured favourite is still pending.
         ready(a)
-        assert len(rows)==1 and rows[-1]["payload"]["favorite"]
+        assert len(rows)==1 and rows[-1]["payload"]["favorite"], ("false sync status",len(rows),a.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('fb.pending.')).length"))
+        print("PASS concurrent edit during profile fetch: sync status only after favourite receipt")
         assert a.evaluate("fbUndoPreference(window.testUndo)")
         ready(a)
         assert len(rows)==2 and not rows[-1]["payload"]["favorite"]

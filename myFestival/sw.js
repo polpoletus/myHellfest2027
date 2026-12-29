@@ -1,5 +1,5 @@
 /* FestiBolt offline shell. Only same-origin app assets are cached, never maps or tickets. */
-const BUILD="season-20261228-7", ROOT=new URL("./",self.location.href);
+const BUILD="season-20261229-15", ROOT=new URL("./",self.location.href);
 // CacheStorage is origin-wide: isolate versions for each installed path.
 const SCOPE_PREFIX="festibolt-scope:"+encodeURIComponent(ROOT.pathname)+":", LEGACY_PREFIX="festibolt-";
 const CACHE=SCOPE_PREFIX+BUILD;
@@ -17,11 +17,39 @@ async function indexBuild(r){
  if(!/<\/script>\s*<\/body>\s*<\/html>\s*$/i.test(html))return null;
  return html.match(/name="festibolt-build" content="([^"]+)"/)?.[1]||null
 }
+// Generated from the JS shipped with this worker. Never trust a checksum supplied by a download.
+const EXPECTED_JS={
+  "sync-engine.js": "d6d87af77e9df9ae5dcbd1ea66aa9f3ad708bd4c27c13e49ec8d105832bbacf1",
+  "import-outbox.js": "704fbfd2612b0ed17f8ebc72c1d2c9063ee8815dc125b6b8e7adfa5b78b004e0",
+  "account.js": "26e6535195d5d8fa8b93222601b23446f7cbce0c01c91e697cfd25a78b41a9c1",
+  "recovery-client.js": "7d05772e9a17eecd18ca8fc79c27c402743020ac554cb496a0bc1940edccd6e7",
+  "recovery-session.js": "1432939ef13ac98883c74447d4ff389a8db3b9095093836088d2d1022f40456e",
+  "operations-contract.js": "83402bd371c1a065252e838b47c68506996ec2b5a73c884eecf246939fd64d2f",
+  "pilot-client.js": "a1d0630edac5ad276bdbddb6c2bfc0893900cdc778641d453cc74ad2c49b8b4b",
+  "backup-import.js": "d69bf60cd72b9953f5d6e4dc1226cd7c250d8067a0690c4ca4f1d3f426fd5a37"
+};
+async function validModules(responses,expected){
+ if(!expected||typeof expected!=="object")return false;
+ const checks=FILES.map(async (url,i)=>{
+  if(!url.endsWith(".js"))return true;
+  const path=url.slice(ROOT.href.length),r=responses[i];
+  if(!expected[path]||!r||r.status!==200||!/javascript|ecmascript/i.test(r.headers.get("content-type")||""))return false;
+  const hash=await crypto.subtle.digest("SHA-256",await r.clone().arrayBuffer());
+  return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("")===expected[path]
+ });
+ return (await Promise.all(checks)).every(Boolean)
+}
 async function complete(name,build){
  if(!(await caches.keys()).includes(name))return null;
  const c=await caches.open(name),hits=await Promise.all([...FILES,META].map(k=>c.match(k)));
  if(!hits.every(Boolean))return null;
- try{const meta=await hits.at(-1).json();if(meta.build!==build||await indexBuild(hits[0])!==build)return null;return c}catch{return null}
+ try{
+  const meta=await hits.at(-1).json();
+  if(meta.build!==build||await indexBuild(hits[0])!==build)return null;
+  // Older releases without a JS inventory keep their original fallback rules.
+  if((build===BUILD||meta.modules)&&!await validModules(hits,build===BUILD?EXPECTED_JS:meta.modules))return null;
+  return c
+ }catch{return null}
 }
 async function fallback(){
  const current=await complete(CACHE,BUILD);if(current)return current;
@@ -35,10 +63,11 @@ self.addEventListener("install",event=>event.waitUntil((async()=>{
   const responses=[];for(const url of FILES){const fresh=new URL(url);fresh.searchParams.set("fb-build",BUILD);const r=await fetch(new Request(fresh,{cache:"no-store"}));if(r.status!==200)throw Error("Recurso de la versión no disponible");if(url.endsWith(".js")&&!/javascript|ecmascript/i.test(r.headers.get("content-type")||""))throw Error("Módulo no disponible");
   const body=await r.arrayBuffer();responses.push(new Response(body,{headers:{"Content-Type":r.headers.get("content-type")||"application/octet-stream"}}))}
   if(responses.some(r=>!r.ok)||await indexBuild(responses[0])!==BUILD)throw Error("La versión aún no está publicada completa");
+  if(!await validModules(responses,EXPECTED_JS))throw Error("Módulo incompleto o de otra versión");
   const c=await caches.open(CACHE);
   await Promise.all(FILES.map((url,i)=>c.put(url,responses[i])));
   // Commit marker is written only after every shell asset is present.
-  await c.put(META,new Response(JSON.stringify({build:BUILD,savedAt:new Date().toISOString()}),{headers:{"Content-Type":"application/json"}}));
+  await c.put(META,new Response(JSON.stringify({build:BUILD,modules:EXPECTED_JS,savedAt:new Date().toISOString()}),{headers:{"Content-Type":"application/json"}}));
   if(!await complete(CACHE,BUILD))throw Error("Copia incompleta");
  }
  await self.skipWaiting();
@@ -59,8 +88,8 @@ self.addEventListener("fetch",event=>{
    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3500);let r;
    try{r=await fetch(event.request,{cache:"no-store",signal:controller.signal});
     if(r.redirected||r.status===401||r.status===403)return r;const b=await indexBuild(r);
-    // A CDN can still serve the old HTML while the new worker is active.
-    if(b&&compare(b,BUILD)>=0)return r;
+    // Do not mix newer HTML with scripts held by an older active worker.
+    if(b===BUILD&&await complete(CACHE,BUILD))return r;
    }catch{}finally{clearTimeout(timeout)}
    const c=await fallback();if(c)return await c.match(INDEX);
    return r?.redirected||r?.status===401||r?.status===403?r:Response.error()

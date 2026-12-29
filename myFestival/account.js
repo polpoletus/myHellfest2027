@@ -3,25 +3,66 @@ import {openIndexedDBOutbox} from './import-outbox.js';
 const projectRef='wcctmuykerwodgzmxdvl',kind='artist_preference';
 const apikey=document.querySelector('[data-key][src="./account.js"]').dataset.key;
 let refresh,expires,token,scope,session,engine,store;
-function remember(auth){
+// One browser sign-in owns every request and engine instance. Account ID
+// alone is not a session identity: a new login to the same account has a
+// different generation. A closing account may only send its logout request.
+let authGeneration=0,closing=false,refreshFlight=null;
+const lockWaiters=new Set();
+function cancelLockWaiters(){for(const c of lockWaiters)c.abort()}
+async function withSyncLock(run,g=authGeneration){
+ requireGeneration(g);
+ const controller=new AbortController();lockWaiters.add(controller);
+ try{return await navigator.locks.request('festibolt-sync',{signal:controller.signal},()=>{requireGeneration(g);return run()})}
+ finally{lockWaiters.delete(controller)}
+}
+function requireGeneration(g,allowClosing=false){
+ if(g!==authGeneration||(closing&&!allowClosing))throw Error('AUTH_CONTEXT_CHANGED');
+}
+function clearAuth(){
+ refresh=expires=token=scope=session=engine=null;refreshFlight=null;
+}
+function remember(auth,g){
+ requireGeneration(g);
  if(!auth.access_token||!auth.user?.id||(scope&&scope.accountId!==auth.user.id))throw Error('session');
  token=auth.access_token;refresh=auth.refresh_token;expires=Date.now()+1000*(auth.expires_in||3600);
 }
-async function post(path,body){
- if(path.startsWith('rest/')&&refresh&&Date.now()>expires-60000)
-  remember(await post('auth/v1/token?grant_type=refresh_token',{refresh_token:refresh}));
+function invalidateAuth(g,bearer){
+ // An old generation, or an old access token after renewal, cannot revoke
+ // the active login when its delayed HTTP error finally arrives.
+ if(g!==authGeneration||closing||!ready||bearer!==token)return;
+ authGeneration++;cancelLockWaiters();ready=false;rerun=false;clearAuth();
+ lock();form.hidden=false;q('div').hidden=true;q('aside').replaceChildren();form.reset();restoreChoice();
+ status('Iniciar sesión','Vuelve a entrar para sincronizar. Se conservan tus cambios locales.');
+}
+async function renew(g){
+ requireGeneration(g);
+ if(refreshFlight?.generation===g){await refreshFlight.promise;requireGeneration(g);return}
+ if(!refresh||Date.now()<=expires-60000)return;
+ const flight={generation:g,promise:null},credential=refresh;
+ flight.promise=(async()=>{
+  const auth=await post('auth/v1/token?grant_type=refresh_token',{refresh_token:credential},g);
+  remember(auth,g);
+ })();
+ refreshFlight=flight;
+ try{await flight.promise;requireGeneration(g)}finally{if(refreshFlight===flight)refreshFlight=null}
+}
+async function post(path,body,g=authGeneration){
+ const logout=path==='auth/v1/logout?scope=local';
+ requireGeneration(g,logout);
+ if(path.startsWith('rest/'))await renew(g);
+ requireGeneration(g,logout);
+ const bearer=token;
  const res=await fetch('https://'+projectRef+'.supabase.co/'+path,{method:'POST',redirect:'error',credentials:'omit',
- headers:{apikey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
+ headers:{apikey,'Content-Type':'application/json',...(bearer?{Authorization:'Bearer '+bearer}:{})},
  body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+ requireGeneration(g,logout);
  if(!res.ok){
-  if((path.startsWith('rest/')&&[401,403].includes(res.status))||(path.includes('grant_type=refresh_token')&&[400,401,403].includes(res.status))){
-   ready=false;refresh=token=scope=session=engine=null;rerun=false;
-   lock();form.hidden=false;q('div').hidden=true;q('aside').replaceChildren();form.reset();restoreChoice();
-   status('Iniciar sesión','Vuelve a entrar para sincronizar. Se conservan tus cambios locales.');
-  }
+  if((path.startsWith('rest/')&&[401,403].includes(res.status))||(path.includes('grant_type=refresh_token')&&[400,401,403].includes(res.status)))invalidateAuth(g,bearer);
   throw Error('HTTP '+res.status);
  }
- return res.status===204?null:res.json();
+ const result=res.status===204?null:await res.json();
+ requireGeneration(g,logout);
+ return result;
 }
 const host=document.createElement('fb-account');
 function lock(){
@@ -58,12 +99,12 @@ small{color:#ffd295;font-size:14px}
 #saveHint{font-size:14px;color:#b9cde2;margin:0 0 12px}
 #saveResult{color:#86f1c7}
 </style><details><summary>Mi cuenta <span role="status">Iniciar sesión</span></summary>
-<section><form method="post" autocomplete="on"><strong><img alt="" src="./festibolt.svg" width="46" height="46">FestiBolt</strong><p>Beta privada · 28.12.7</p><p>Entra con tu cuenta autorizada para sincronizar tus preferencias.</p><label>Correo electrónico<input name="username" type="email" autocapitalize="none" spellcheck="false" placeholder="Correo de FestiBolt" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required></label>
+<section><form method="post" autocomplete="on"><strong><img alt="" src="./festibolt.svg" width="46" height="46">FestiBolt</strong><p>Beta privada · 29.12.15</p><p>Entra con tu cuenta autorizada para sincronizar tus preferencias.</p><label>Correo electrónico<input name="username" type="email" autocapitalize="none" spellcheck="false" placeholder="Correo de FestiBolt" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required></label>
 <label class="remember"><input id="rememberLogin" type="checkbox" aria-describedby="saveHint">Recordar mi correo</label>
 <p id="saveHint">FestiBolt recordará tu correo. Tu navegador gestiona la contraseña. Usa esta opción solo en un dispositivo personal.</p>
-<p>Sincronizamos favoritos, artistas pendientes, escuchas, valoraciones y prioridades. Tus notas e historial se quedan en este dispositivo.</p>
+<p>Sincronizamos tu perfil musical (géneros, artistas, ciudad y alcance), favoritos, artistas pendientes, escuchas, valoraciones y prioridades. Tus notas e historial se quedan en este dispositivo.</p>
 <button>Iniciar sesión</button></form>
-<div hidden><p id="saveResult" role="status" hidden></p><p>Los cambios se sincronizan mientras la aplicación está abierta. Si la cierras o recargas, necesitarás conexión para volver a entrar. Al salir, los datos locales se conservan en este navegador.</p><button>Salir de la cuenta</button></div>
+<div hidden><p id="saveResult" role="status" hidden></p><p>Los cambios se sincronizan mientras la aplicación está abierta. Si la cierras o recargas, necesitarás conexión para volver a entrar. Al salir, los datos locales se conservan en este navegador.</p><button>Salir de la cuenta</button><button id="exportRestoreArchive" type="button" hidden>Descargar cambios archivados</button></div>
 <small role="alert"></small><aside></aside></section></details>`;
 const q=x=>root.querySelector(x),form=q('form'),status=(title,detail='')=>{q('span').textContent=title;q('small').textContent=detail};
 const savedKey='festibolt.login.email.v1',emailField=form.elements.username,saveBox=q('#rememberLogin');
@@ -98,7 +139,168 @@ function knownEvent(festivalId,showId){
 const fields=['favorite','wishlist','listened','rating'];
 // If preferences predate the first sign-in, never silently replace an explicit local choice.
 // A reviewed remote revision is required before staging a conflicting local value.
-let firstSyncKey, firstReview=false;
+let firstSyncKey, firstReview=false, reviewedRestoreStamp;
+let restoreQueueKey,restoreViewKey,archiving=false;
+function reviewStamp(){
+ // The backup transaction is durable and changes even if the same JSON is restored twice.
+ // Old "1" markers only certify the no-restore state.
+ return fbRestoreStamp?'restore:'+fbRestoreStamp:'1';
+}
+function restoreIsCurrent(){
+ if(fbLatestRestore()===fbRestoreStamp)return true;
+ status('Restauración pendiente','Se ha restaurado una copia en otra pestaña. Recarga antes de sincronizar.');
+ return false;
+}
+// A local backup changes the user's intended state, not the cloud outbox.
+// The queue is separately durable in IndexedDB/localStorage. Never replay a
+// pre-restore queue automatically, even after reloading or signing in again.
+function restoreUncertified(){
+ return !!reviewedRestoreStamp?.startsWith('restore:')&&localStorage.getItem(restoreQueueKey)!==reviewedRestoreStamp;
+}
+function cloudPath(p){
+ const [group,a,b,c]=p;
+ if(!p.length||group==='fbMusicProfile')return true;
+ if(group==='artists')return !a||(!b||fields.includes(b))&&registry.has(a)&&!Object.hasOwn(manualArtists,a);
+ if(group==='events')return !a||!b||(!c||c==='priority')&&knownEvent(a,b);
+ return false;
+}
+// Guard the actual journal write, not just the sync call. Otherwise an edit
+// can overwrite a raw pre-restore patch before the user has reviewed it.
+window.fbCloudMayEdit=steps=>{
+ if(!ready||!steps.some(({p})=>cloudPath(p)))return true;
+ if(!captureGate()){
+  if(!applying)alert('No se guardó este cambio. Revisa primero los cambios locales protegidos.');
+  return false;
+ }
+ if(applying||!restoreUncertified())return true;
+ status('Restauración pendiente','Revisa y archiva los cambios anteriores antes de modificar preferencias sincronizadas. Tus notas locales siguen disponibles.');
+ q('details').open=true;
+ alert('No se guardó este cambio. Revisa primero los cambios pendientes de antes de la copia.');
+ return false;
+};
+function pendingSnapshot(){
+ const names=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k?.startsWith(prefix)).sort();
+ return names.map(k=>[k,localStorage.getItem(k)]).filter(([,v])=>v!==null);
+}
+function downloadRestore(name,value){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function restoreReview(snapshot,raw){
+ status('Restauración pendiente','Hay cambios de antes de la copia sin confirmar. Se conservan la copia y la cola; no se enviarán ni se aplicará la nube hasta revisar la cola.');
+ q('details').open=true;
+ const aside=q('aside'),fingerprint=JSON.stringify([reviewedRestoreStamp,snapshot.queue,raw]);
+ if(restoreViewKey===fingerprint&&aside.querySelector('[data-restore-review]'))return;
+ restoreViewKey=fingerprint;aside.replaceChildren();
+ const section=document.createElement('section');section.dataset.restoreReview='';
+ const title=document.createElement('h3');title.textContent='Cambios anteriores a la copia';section.append(title);
+ const info=document.createElement('p');info.textContent=snapshot.queue.length+' operaciones en cola y '+raw.length+' cambios pendientes locales. No se han enviado desde esta revisión. Puedes descargar una copia privada antes de decidir.';section.append(info);
+ for(const op of snapshot.queue.slice(0,10)){
+  const line=document.createElement('small');line.textContent=(registry.get(op.recordKey)?.name||op.recordKey)+' · '+op.status+' · '+JSON.stringify(op.payload);section.append(line);
+ }
+ for(const [k,v] of raw.slice(0,10)){
+  const line=document.createElement('small');line.textContent='Pendiente · '+k.slice(prefix.length)+' · '+v;section.append(line);
+ }
+ const exportButton=document.createElement('button');exportButton.textContent='Descargar cola pendiente';
+ exportButton.onclick=async()=>{
+  if(!ready||!exportButton.isConnected||!restoreIsCurrent()||!restoreUncertified())return;
+  const owner=scope,activeEngine=engine;
+  try{const current=await activeEngine.inspect();if(ready&&scope===owner&&engine===activeEngine&&restoreIsCurrent()&&restoreUncertified())downloadRestore('FestiBolt_cola_pendiente.json',{version:1,stamp:reviewedRestoreStamp,queue:current.queue,pending:pendingSnapshot()})}
+  catch{if(ready&&scope===owner&&engine===activeEngine)status('Restauración pendiente','No se pudo leer la cola; inténtalo de nuevo.')}
+ };section.append(exportButton);
+ const attempted=snapshot.queue.some(op=>op.status!=='queued'||op.attempts!==0);
+ function addArchive(reviews=null){
+  if(!navigator.locks)return;
+  const archive=document.createElement('button');archive.textContent='Archivar cambios anteriores y revisar copia';
+  archive.onclick=()=>{if(!archive.isConnected)return;void archiveRestore(snapshot,raw,reviews)};section.append(archive);
+ }
+ if(!attempted)addArchive();
+ else{
+  const blocked=document.createElement('p');blocked.textContent='Hay operaciones ya intentadas. Comprueba su recibo original sin reenviarlas. Si continúa siendo desconocido, la cola queda bloqueada.';section.append(blocked);
+  const checkButton=document.createElement('button');checkButton.textContent='Comprobar resultado original (solo lectura)';
+  checkButton.onclick=async()=>{
+   if(!ready||archiving||!navigator.onLine||!checkButton.isConnected||!restoreIsCurrent()||!restoreUncertified())return;
+   const owner=scope,stamp=reviewedRestoreStamp,activeEngine=engine;
+   const still=()=>ready&&scope===owner&&engine===activeEngine&&reviewedRestoreStamp===stamp&&restoreIsCurrent()&&restoreUncertified()&&checkButton.isConnected;
+   checkButton.disabled=true;
+   try{
+    const reviews=await activeEngine.reviewRestoreReceipts({expectedQueue:snapshot.queue});
+    if(!still()||!fbEqual(pendingSnapshot(),raw))return;
+    blocked.textContent=reviews.map(r=>r.status==='found'?('Recibo '+r.operationId+' · '+(r.outcome.status==='applied'?'aplicado':'conflicto')+' · revisión '+r.outcome.revision):('Recibo '+r.operationId+' · desconocido')).join(' | ')+'; el recibo histórico no equivale al estado actual.';
+    if(reviews.length&&reviews.every(r=>r.status==='found')&&navigator.locks){checkButton.remove();addArchive(reviews);}
+   }catch{if(still())blocked.textContent='No se pudo comprobar el recibo original. No se ha reenviado ni archivado ninguna operación.'}
+   finally{checkButton.disabled=false}
+  };section.append(checkButton);
+ }
+ if(!navigator.locks){
+  const blocked=document.createElement('p');blocked.textContent='Este navegador no garantiza la exclusión entre pestañas. Descarga la cola; el archivo seguro requiere un navegador compatible.';section.append(blocked);
+ }
+ aside.append(section);
+}
+async function archiveRestore(snapshot,raw,reviewedReceipts=null){
+ if(!ready||archiving||!navigator.locks||!restoreIsCurrent()||!restoreUncertified()||!captureGate())return;
+ if(!navigator.onLine){status('Restauración pendiente','Conéctate para verificar la cuenta antes de archivar; puedes descargar la cola sin conexión.');return}
+ if(!confirm('Archivar los cambios anteriores SIN enviarlos y continuar con la revisión de la copia restaurada? Se podrá descargar el archivo; no se borrará la copia.'))return;
+ const owner=scope,stamp=reviewedRestoreStamp,activeEngine=engine;
+ const still=()=>ready&&scope===owner&&engine===activeEngine&&reviewedRestoreStamp===stamp&&restoreIsCurrent()&&restoreUncertified()&&captureGate();
+ archiving=true;let done=false,acquired=false;
+ try{
+  // A click can arrive while a periodic read is still settling. Never silently
+  // drop the user's confirmed choice; wait for that read, then revalidate it.
+  for(let i=0;working&&i<400&&still();i++)await new Promise(r=>setTimeout(r,50));
+  if(working||!still())throw Error('restore review busy or changed');
+  working=true;acquired=true;
+  await withSyncLock(async()=>{
+   if(!still())throw Error('restore scope changed');
+   const current=await activeEngine.inspect();
+   if(!still()||!fbEqual(current.queue,snapshot.queue)||!fbEqual(pendingSnapshot(),raw))throw Error('restore review changed');
+   const entry=await activeEngine.archiveRestoreQueue({stamp,expectedQueue:snapshot.queue,pending:raw,reviewedReceipts,confirmed:true});
+   const saved=await activeEngine.inspect();
+   if(saved.queue.length||!saved.restoreArchives?.some(a=>fbEqual(a,entry)))throw Error('restore archive not verified');
+   // The archive is durable and verified before raw localStorage keys can be removed.
+   if(!still()||!fbEqual(pendingSnapshot(),raw))throw Error('restore pending changed; archive retained');
+   for(const [k,v] of raw)if(localStorage.getItem(k)===v)localStorage.removeItem(k);
+   if(pendingSnapshot().length)throw Error('restore pending changed');
+   done=true;restoreViewKey=null;q('aside').replaceChildren();q('#exportRestoreArchive').hidden=false;
+  });
+ }catch{if(ready&&scope===owner&&engine===activeEngine)status('Restauración pendiente','No se completó el archivo. Se conservan los cambios y cualquier archivo ya guardado; vuelve a revisar.')}
+ finally{archiving=false;if(acquired){working=false;if(done||rerun){rerun=false;void sync()}}}
+}
+q('#exportRestoreArchive').onclick=async()=>{
+ if(!ready||!restoreIsCurrent())return;
+ const owner=scope,activeEngine=engine;
+ try{const s=await activeEngine.inspect();if(ready&&scope===owner&&engine===activeEngine&&restoreIsCurrent()&&Array.isArray(s.restoreArchives))downloadRestore('FestiBolt_cambios_archivados.json',{version:1,archives:s.restoreArchives})}
+ catch{if(ready&&scope===owner&&engine===activeEngine)status('Pendiente','No se pudo leer el archivo de cambios anteriores.')}
+};
+function restoreQueueGate(snapshot){
+ if(!restoreIsCurrent())return false;
+ q('#exportRestoreArchive').hidden=!snapshot.restoreArchives?.length;
+ if(!restoreUncertified())return true;
+ const raw=pendingSnapshot();
+ if(snapshot.queue.length||raw.length){restoreReview(snapshot,raw);return false}
+ // Only certify the empty queue before any restored preference can be reviewed
+ // or staged. The marker is bound to this account, epoch and restore stamp.
+ localStorage.setItem(restoreQueueKey,reviewedRestoreStamp);restoreViewKey=null;return true;
+}
+window.fbCloudRestore=async commit=>{
+ const reject=()=>{
+  status('Copia no restaurada','Hay sincronización o cambios anteriores sin confirmar. Conserva la copia, sincroniza y revisa los cambios antes de volver a restaurarla.');
+  q('details').open=true;return false;
+ };
+ const run=async()=>{
+  if(!ready||!engine||!restoreIsCurrent())return reject();
+  const owner=scope,activeEngine=engine;let snapshot;
+  try{snapshot=await activeEngine.inspect()}catch{return ready&&scope===owner&&engine===activeEngine?reject():false}
+  if(!ready||scope!==owner||engine!==activeEngine)return false;
+  if(!restoreIsCurrent()||snapshot.queue.length||pending().length||!captureGate())return reject();
+  commit();return true;
+ };
+ // Share the sync lock; a network request already in flight must settle first.
+ // On browsers without Web Locks, the post-restore gate remains fail-closed.
+ if(navigator.locks){const g=authGeneration;try{return await withSyncLock(run,g)}catch{return ready&&g===authGeneration?reject():false}}
+ if(working)return reject();
+ return run();
+};
 function localDifferences(r){
  if(r.deleted)return [];
  if(r.kind===kind){
@@ -136,9 +338,11 @@ function reviewInitial(s,blocked,aside){
   for(const local of [false,true]){
    const btn=document.createElement('button');btn.textContent=local?'Conservar y subir mi cambio':'Usar la nube';
    btn.onclick=async()=>{
-    if(working||!ready||!btn.isConnected)return;
-    const current=(await engine.inspect()).remote.find(x=>id(x.kind,x.record_key)===target);
-    if(!ready||working||!btn.isConnected||current?.revision!==r.revision||JSON.stringify(localDifferences(r))!==JSON.stringify(changes)){void sync();return}
+    if(working||!ready||!btn.isConnected||!restoreIsCurrent()||!captureGate())return;
+    const owner=scope,activeEngine=engine;let current;
+    try{current=(await activeEngine.inspect()).remote.find(x=>id(x.kind,x.record_key)===target)}catch{return}
+    if(!ready||scope!==owner||engine!==activeEngine||working||!btn.isConnected||!restoreIsCurrent()||!captureGate())return;
+    if(current?.revision!==r.revision||JSON.stringify(localDifferences(r))!==JSON.stringify(changes)){void sync();return}
     if(local)capture(changes);
     else{
      applying=true;
@@ -150,38 +354,220 @@ function reviewInitial(s,blocked,aside){
   }
  }
  if(count)q('details').open=true;
- else if(!blocked.size){localStorage.setItem(firstSyncKey,'1');firstReview=false}
+ else if(!blocked.size){localStorage.setItem(firstSyncKey,reviewedRestoreStamp);firstReview=false}
+}
+// Musical profile has its own versioned RPC; older pilot record kinds are unchanged.
+let profileKey,profileEpoch,profileReady=false,profileDecision=null,welcomePending=false;
+const profileData=p=>fbProfileWireValidate(fbProfileValidate(Object.fromEntries(Object.keys(fbProfileEmpty()).map(k=>[k,fbProfile(p)[k]]))));
+const sameProfile=(a,b)=>a===null||b===null?a===b:fbEqual(profileData(a),profileData(b));
+function currentProfile(){const current=fbFreshLocal(key,state).fbMusicProfile;return current?.done?profileData(current):null}
+function readProfileReceipt(raw,write=false){
+ if(!raw||typeof raw.revision!=='string'||!/^(0|[1-9][0-9]*)$/.test(raw.revision)||(raw.revision==='0')!==(raw.data===null))throw Error('profile receipt');
+ if(write&&!['applied','conflict'].includes(raw.status))throw Error('profile receipt status');
+ if(raw.data!==null&&(!fbObject(raw.data)||raw.data.done!==true||Object.keys(raw.data).length!==6||!Object.keys(fbProfileEmpty()).every(k=>Object.hasOwn(raw.data,k))))throw Error('profile payload');
+ return {...raw,data:raw.data===null?null:profileData(raw.data)};
+}
+async function profileRPC(name,args={}){
+ const owner=scope,epoch=profileEpoch;
+ const result=await post('rest/v1/rpc/festibolt_music_profile_'+name,{p_account_id:owner.accountId,p_epoch:epoch,...args});
+ if(!ready||scope!==owner||!restoreIsCurrent()||!captureGate())throw Error('profile scope changed');
+ return readProfileReceipt(result,name==='save')
+}
+function rememberProfile(r){localStorage.setItem(profileKey,JSON.stringify({revision:r.revision,data:r.data,stamp:reviewedRestoreStamp}))}
+function applyProfile(remote){
+ if(sameProfile(currentProfile(),remote))return;
+ applying=true;
+ try{if(!fbCommit({},[{p:['fbMusicProfile'],v:remote??fbProfileEmpty()}]))throw Error('profile storage');dirty=true}finally{applying=false}
+}
+function migrateOnboardingFavorites(local,rows){
+ const steps=[];
+ for(const k of local.artists){
+  if(!registry.has(k)||Object.hasOwn(manualArtists,k))continue;
+  const remote=rows.find(r=>r.kind===kind&&r.record_key===k);
+  // Never overwrite an explicit library choice or resurrect a deleted cloud record.
+  if(Object.hasOwn(state.artists[k]||{},'favorite')||remote?.deleted||Object.hasOwn(remote?.payload||{},'favorite')||pending().some(([key,p])=>key===prefix+id(kind,k)&&Object.hasOwn(p,'favorite')))continue;
+  steps.push({p:['artists',k,'favorite'],v:true});
+ }
+ if(steps.length&&!fbCommit({},steps))throw Error('profile favorites storage');
+}
+async function syncMusicProfile(rows,aside,blocked){
+ let marker;
+ try{marker=JSON.parse(localStorage.getItem(profileKey)||'null')}catch{marker=null}
+ const local=currentProfile(),remote=await profileRPC('get');
+ if(!sameProfile(currentProfile(),local)){rerun=true;blocked.add('music-profile');return true}
+ profileReady=true;
+ const save=async()=>{
+  if(!captureGate())throw Error('capture pending');
+  if(local===null)throw Error('profile missing');
+  const result=await profileRPC('save',{p_revision:remote.revision,p_data:local});
+  if(result.status!=='applied'||!sameProfile(result.data,local)||BigInt(result.revision)!==BigInt(remote.revision)+1n){rerun=true;return false}
+  rememberProfile(result);return true;
+ };
+ if(sameProfile(local,remote.data)){rememberProfile(remote);profileDecision=null;return false}
+ const decision=profileDecision;profileDecision=null;
+ if(decision&&decision.revision===remote.revision&&sameProfile(decision.local,local)&&sameProfile(decision.remote,remote.data)){
+  if(decision.choice==='cloud'){applyProfile(remote.data);rememberProfile(remote);return false}
+  if(await save())return false;
+ }
+ if(!local&&remote.data){applyProfile(remote.data);rememberProfile(remote);return false}
+ if(local&&!remote.data&&!marker&&!reviewedRestoreStamp.startsWith('restore:')){
+  // Upgrade an old device (not a restored copy needing explicit review): preserve its existing profile and its selected artists.
+  // Never reinstate a library favourite explicitly removed by that user.
+  migrateOnboardingFavorites(local,rows);
+  if(await save())return false;
+ }
+ if(marker?.stamp===reviewedRestoreStamp&&sameProfile(marker.data,local)){applyProfile(remote.data);rememberProfile(remote);return false}
+ if(marker?.stamp===reviewedRestoreStamp&&marker.revision===remote.revision&&sameProfile(marker.data,remote.data)&&local){if(await save())return false}
+ const title=document.createElement('small');title.textContent='Tu perfil musical difiere entre dispositivos. Elige cuál conservar.';aside.append(title);
+ for(const [label,p] of [['Aquí',local],['Nube',remote.data]]){const summary=document.createElement('p');summary.textContent=label+': '+(p?[p.genres.map(k=>FB_GENRE_LABELS.get(k)||k).join(', '),p.artists.map(k=>registry.get(k)?.name||k).join(', '),p.city,p.country,p.radius].filter(Boolean).join(' · '):'Sin perfil');aside.append(summary)}
+ for(const choice of ['cloud','local']){
+  if(choice==='local'&&!local)continue;
+  const b=document.createElement('button');b.textContent=choice==='cloud'?'Usar perfil de la nube':'Conservar y subir mi perfil';
+  b.onclick=()=>{if(!ready||working||!b.isConnected||!restoreIsCurrent())return;profileDecision={choice,revision:remote.revision,local,remote:remote.data};void sync()};aside.append(b)
+ }
+ blocked.add('music-profile');q('details').open=true;return true;
 }
 let prefix,working=false,applying=false,rerun=false,dirty=false,ready=false;
 const id=(kind,key)=>JSON.stringify([kind,key]);
 function pending(){
- const list=[];
- for(let i=0;i<localStorage.length;i++){
-  const k=localStorage.key(i);
-  if(k?.startsWith(prefix))list.push([k,JSON.parse(localStorage.getItem(k))]);
- }
- return list;
+ return pendingSnapshot().map(([k,v])=>[k,JSON.parse(v)]);
 }
-function capture(steps){
+// Group only the supported cloud leaves. Local notes, custom artists and
+// history never enter this intent or the network queue.
+function capturePatches(steps){
+ const patches=new Map();
+ for(const {p,v,del} of steps){
+  const [group,a,b,c]=p;let type,key,patch;
+  if(group==='artists'&&p.length===3&&fields.includes(b)&&registry.has(a)&&!Object.hasOwn(manualArtists,a)){
+   type=kind;key=a;patch={[b]:del?(b==='rating'?null:false):v};
+  }else if(group==='events'&&p.length===4&&c==='priority'&&knownEvent(a,b)){
+   type='event_preference';key=JSON.stringify([a,b]);patch={priority:del?'none':v};
+  }else continue;
+  const k=prefix+id(type,key);patches.set(k,{...patches.get(k),...patch});
+ }
+ return patches;
+}
+function makeCaptureIntent(steps){
+ if(applying||!ready||!restoreIsCurrent()||restoreUncertified())return null;
+ const changes=[];
+ for(const [k,patch] of capturePatches(steps)){
+  const before=localStorage.getItem(k),old=JSON.parse(before??'{}');
+  if(!fbObject(old))throw Error('invalid pending patch');
+  changes.push({k,before,after:JSON.stringify({...old,...patch}),patch});
+ }
+ return changes.length?{version:1,accountId:scope.accountId,epoch:profileEpoch,stamp:reviewedRestoreStamp,changes}:null;
+}
+function captureIntents(){
+ const names=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k?.startsWith(fbJournalPrefix(key))).sort();
+ return names.map(k=>[k,JSON.parse(localStorage.getItem(k)||'null')]).filter(([,op])=>op?.cloudIntent);
+}
+function intentScope(intent){
+ return intent?.version===1&&intent.accountId===scope?.accountId&&intent.epoch===profileEpoch&&intent.stamp===reviewedRestoreStamp&&restoreIsCurrent()&&!restoreUncertified();
+}
+function transferCapture(journalId,op){
+ const intent=op.cloudIntent;
+ if(!intentScope(intent)||!Array.isArray(intent.changes)||!intent.changes.length||!fbEqual(captureIntents(),[[journalId,op]])||!intentStillLocal(op))throw Error('capture scope, journal or local value changed');
+ // Never overwrite a newer raw patch after a partial capture.
+ for(const {k,before,after} of intent.changes){
+  const current=localStorage.getItem(k);
+  if(!k.startsWith(prefix)||(current!==before&&current!==after))throw Error('raw capture changed');
+ }
+ for(const {k,before,after} of intent.changes){
+  const current=localStorage.getItem(k);
+  if(current!==before&&current!==after)throw Error('raw capture changed');
+  if(current!==after)localStorage.setItem(k,after);
+ }
+ if(intent.changes.some(({k,after})=>localStorage.getItem(k)!==after))throw Error('capture not verified');
+ if(!fbEqual(JSON.parse(localStorage.getItem(journalId)||'null'),op))throw Error('capture journal changed');
+ const {cloudIntent,...committed}=op;
+ // Clear only AFTER every target patch has been durably written and checked.
+ localStorage.setItem(journalId,JSON.stringify(committed));
+}
+function intentStillLocal(op){
+ const current=fbFreshLocal(key,state);
+ return op.cloudIntent.changes.every(({k,patch})=>{
+  const [type,target]=JSON.parse(k.slice(prefix.length));
+  if(type===kind&&registry.has(target)&&!Object.hasOwn(manualArtists,target))
+   return Object.entries(patch).every(([f,v])=>(current.artists?.[target]?.[f]??(f==='rating'?null:false))===v);
+  if(type==='event_preference'){const [a,b]=JSON.parse(target);return knownEvent(a,b)&&patch.priority===(current.events?.[a]?.[b]?.priority??'none')}
+  return false;
+ });
+}
+let captureViewKey=null,captureRetrying=false;
+function captureGate(){
+ let intents;
+ try{intents=captureIntents()}catch{
+  status('Cambios locales protegidos','No se puede leer con seguridad el registro local. Conserva los datos de este navegador: no se aplicará ni enviará la nube.');
+  q('details').open=true;return false;
+ }
+ if(!intents.length){captureViewKey=null;return true}
+ const aside=q('aside'),fingerprint=JSON.stringify(intents);
+ status('Cambios locales protegidos','La captura en la cola no se confirmó. Se conservan las ediciones; no se enviarán ni se aplicará la nube hasta revisarlas.');
+ q('details').open=true;
+ if(captureViewKey===fingerprint&&aside.querySelector('[data-capture-review]'))return false;
+ captureViewKey=fingerprint;aside.replaceChildren();
+ const section=document.createElement('section');section.dataset.captureReview='';
+ const title=document.createElement('h3');title.textContent='Protección de cambios locales';section.append(title);
+ const info=document.createElement('p');info.textContent=intents.length+' captura(s) pendiente(s). Descarga una copia privada antes de revisar. Si no se puede comprobar la coincidencia exacta, conserva la exportación para revisión manual.';section.append(info);
+ const exportBtn=document.createElement('button');exportBtn.textContent='Descargar cambios protegidos';
+ exportBtn.onclick=async()=>{
+  if(!ready||!exportBtn.isConnected)return;
+  const owner=scope,activeEngine=engine;
+  try{
+   const snapshot=await activeEngine.inspect();
+   if(!ready||scope!==owner||engine!==activeEngine||!exportBtn.isConnected)return;
+   downloadRestore('FestiBolt_cambios_protegidos.json',{version:1,intents:captureIntents(),pending:pendingSnapshot(),queue:snapshot.queue});
+  }catch{if(ready&&scope===owner&&engine===activeEngine)status('Cambios locales protegidos','No se pudo exportar la cola; conserva los datos de este navegador.')}
+ };
+ section.append(exportBtn);
+ // Do not guess which intent wins across restored copies/epochs/multiple
+ // interruptions. An exact same-scope retry requires cross-tab exclusion.
+ if(navigator.locks&&intents.length===1&&intentScope(intents[0][1].cloudIntent)){
+  const retry=document.createElement('button');retry.textContent='Reintentar captura local';
+  retry.onclick=async()=>{
+   if(!ready||captureRetrying||!retry.isConnected||!confirm('Reintentar la captura de estos cambios locales y continuar la sincronización si coinciden exactamente?'))return;
+   const owner=scope,activeEngine=engine;captureRetrying=true;let acquired=false,done=false;
+   const still=()=>ready&&scope===owner&&engine===activeEngine&&retry.isConnected;
+   try{
+    for(let i=0;working&&i<400&&still();i++)await new Promise(r=>setTimeout(r,50));
+    if(working||!still())throw Error('capture busy');
+    working=true;acquired=true;
+    await withSyncLock(async()=>{
+     const snapshot=await activeEngine.inspect(),current=captureIntents();
+     if(!still()||snapshot.queue.length||JSON.stringify(current)!==fingerprint||!intentScope(current[0][1].cloudIntent)||!intentStillLocal(current[0][1]))throw Error('capture review changed');
+     transferCapture(...current[0]);done=true;captureViewKey=null;aside.replaceChildren();
+    });
+   }catch{if(ready&&scope===owner&&engine===activeEngine)status('Cambios locales protegidos','No se pudo verificar la captura con seguridad. No se ha autorizado su envío; conserva y descarga los cambios.')}
+   finally{captureRetrying=false;if(acquired){working=false;if(done||rerun){rerun=false;void sync()}}}
+  };section.append(retry);
+ }
+ aside.append(section);return false;
+}
+window.fbCloudIntent=makeCaptureIntent;
+window.fbCloudJournalCommitted=(journalId,steps,intent)=>{
  if(applying||!ready)return;
+ if(intent){
+  try{const op=JSON.parse(localStorage.getItem(journalId)||'null');transferCapture(journalId,op);status('Guardando…')}
+  catch{captureGate();return}
+ }else if(steps.some(({p})=>p[0]==='fbMusicProfile'))status('Guardando…');
+ else return;
+ void sync();
+};
+// Explicit first-device review of an existing local choice (no new journal edit).
+function capture(steps){
+ if(applying||!ready||!restoreIsCurrent()||restoreUncertified()||!captureGate())return;
  try{
-  for(const {p,v,del} of steps){
-   const [group,a,b,c]=p;
-   let type,key,patch;
-   if(group==='artists'&&fields.includes(b)&&registry.has(a)&&!Object.hasOwn(manualArtists,a)){
-    type=kind;key=a;patch={[b]:del?(b==='rating'?null:false):v};
-   }else if(group==='events'&&c==='priority'&&knownEvent(a,b)){
-    type='event_preference';key=JSON.stringify([a,b]);patch={priority:del?'none':v};
-   }else continue;
-   const k=prefix+id(type,key),old=JSON.parse(localStorage.getItem(k)||'{}');
+  for(const [k,patch] of capturePatches(steps)){
+   if(!restoreIsCurrent()||restoreUncertified()||!captureGate())return;
+   const old=JSON.parse(localStorage.getItem(k)||'{}');
    localStorage.setItem(k,JSON.stringify({...old,...patch}));
    status('Guardando…');
   }
   void sync();
  }catch{status('Solo local','No hay espacio para guardar la cola.')}
 }
-window.fbCloudChanged=capture;
 function apply(rows,blocked){
+ if(!captureGate())throw Error('capture pending');
  const steps=[];
  for(const r of rows){
   if(r.deleted||blocked.has(id(r.kind,r.record_key)))continue;
@@ -211,8 +597,11 @@ function apply(rows,blocked){
  else if(area==='home')renderHome();
  dirty=false;
 }
-async function cycle(){
- let s=await engine.inspect();
+async function cycle(g,activeEngine){
+ const still=()=>ready&&!closing&&g===authGeneration&&engine===activeEngine&&restoreIsCurrent()&&captureGate();
+ if(!still())return;
+ let s=await activeEngine.inspect();
+ if(!still()||!restoreQueueGate(s))return;
  const busy=new Set(s.queue.map(x=>id(x.kind,x.recordKey)));
  for(const [k,raw] of pending()){
   const target=k.slice(prefix.length),[type,key]=JSON.parse(target);
@@ -220,79 +609,126 @@ async function cycle(){
   if(type==='event_preference'&&!knownEvent(...JSON.parse(key)))continue;
   const base=s.remote.find(r=>r.kind===type&&r.record_key===key);
   if(base?.deleted)continue;
-  await engine.stage({kind:type,recordKey:key,payload:{...base?.payload,...raw},reviewedRevision:base?.revision??'0'},{confirmed:true});
+  if(!still())return;
+  await activeEngine.stage({kind:type,recordKey:key,payload:{...base?.payload,...raw},reviewedRevision:base?.revision??'0'},{confirmed:true});
+  if(!still())return;
   if(localStorage.getItem(k)===JSON.stringify(raw))localStorage.removeItem(k);
  }
- s=await engine.inspect();
+ s=await activeEngine.inspect();
+ if(!still())return;
  if(!navigator.onLine){status('Sin conexión','Se reintentará al recuperar la conexión.');return}
  for(const op of [...s.queue].sort((a,b)=>Number(b.status==='uncertain')-Number(a.status==='uncertain'))){
-  if(op.status==='in_flight'){await engine.recoverInterrupted({confirm:true});rerun=true;return}
+  if(!still())return;
+  if(op.status==='in_flight'){await activeEngine.recoverInterrupted({confirm:true});if(still())rerun=true;return}
   if(op.status==='conflict')continue;
-  const result=op.status==='uncertain'?await engine.retryUncertain(op.operationId):await engine.sendNext();
+  const result=op.status==='uncertain'?await activeEngine.retryUncertain(op.operationId):await activeEngine.sendNext();
+  if(!still())return;
   if(result.status==='uncertain')throw Error('network');
  }
  for(let i=0;i<201;i++){
-  const page=await engine.pullPage();
+  if(!still())return;
+  const page=await activeEngine.pullPage();
+  if(!still())return;
   if(page.status!=='pulled'||i===200)throw Error('pull');
   if(!page.hasMore)break;
  }
- s=await engine.inspect();
+ s=await activeEngine.inspect();
+ if(!still())return;
  const blocked=new Set([...s.queue.map(x=>id(x.kind,x.recordKey)),...pending().map(([k])=>k.slice(prefix.length))]);
  const aside=q('aside');aside.replaceChildren();
  reviewInitial(s,blocked,aside);
  apply(s.remote,blocked);
  for(const op of s.queue.filter(x=>x.status==='conflict')){
-  const review=await engine.reviewConflict(op.operationId);
+  const review=await activeEngine.reviewConflict(op.operationId);
+  if(!still())return;
   const title=document.createElement('small');
   title.textContent=(registry.get(op.recordKey)?.name||op.recordKey)+' · Aquí '+JSON.stringify(review.local)+' · Nube '+JSON.stringify(review.remote);
   aside.append(title);
   for(const choice of review.remoteDeleted?['remote']:['remote','local']){
    const b=document.createElement('button');b.textContent=choice==='remote'?'Aceptar nube':'Conservar mi cambio';
-   b.onclick=async()=>{if(working||!ready||!b.isConnected)return;await engine.resolveConflict(op.operationId,{choice,reviewedRemoteRevision:review.remoteRevision,confirmed:true});void sync()};
+   b.onclick=async()=>{if(working||!b.isConnected||!still())return;try{await activeEngine.resolveConflict(op.operationId,{choice,reviewedRemoteRevision:review.remoteRevision,confirmed:true});if(still())void sync()}catch{if(still())status('Pendiente','El cambio no se ha resuelto. Vuelve a revisar la cola.')}};
    aside.append(b);
   }
  }
+ if(!still())return;
+ try{await syncMusicProfile(s.remote,aside,blocked);if(still()&&dirty)apply([],new Set())}
+ catch(e){
+  if(!still())return;profileReady=false;
+  // Compatibility with deployments that have not installed the optional profile RPC.
+  // Never claim full profile synchronization; keep the local onboarding usable.
+  if(e.message==='HTTP 404'){
+   const local=currentProfile();
+   if(local&&!reviewedRestoreStamp.startsWith('restore:'))migrateOnboardingFavorites(local,s.remote);
+   if(!still())return;
+   if(!blocked.size&&(rerun||pending().length)){status('Guardando…','Quedan cambios locales pendientes de confirmar.');return}
+   status(blocked.size?'Revisar cambios':'Perfil local','La sincronización del perfil musical todavía no está disponible. Los favoritos y prioridades siguen su propia sincronización.');
+   if(welcomePending&&!blocked.size&&!q('details').open){welcomePending=false;fbWelcomeAfterLogin()}
+   return;
+  }
+  status('Perfil pendiente',e.message==='PROFILE_WIRE_INVALID'?'Perfil local conservado. Reduce la selección o revisa los caracteres antes de sincronizar.':'Preferencias locales conservadas. No se pudo consultar o sincronizar el perfil musical.');return
+ }
+ // A preference can arrive while a pull/profile RPC is in flight. A scheduled
+ // follow-up is not an acknowledgement of that preference; don't certify it yet.
+ if(!still())return;
+ if(!blocked.size&&(rerun||pending().length)){
+  status(navigator.onLine?'Guardando…':'Sin conexión','Quedan cambios locales pendientes de confirmar.');return
+ }
  status(blocked.size?'Revisar cambios':'Sincronizado',blocked.size?'Hay cambios pendientes o en conflicto.':'Última consulta · '+new Date().toLocaleTimeString());
+ if(welcomePending&&profileReady&&!blocked.size&&!q('details').open){welcomePending=false;fbWelcomeAfterLogin()}
 }
 async function sync(){
- if(!ready)return;
+ if(!ready||closing)return;
  if(working){rerun=true;return}
+ const g=authGeneration,activeEngine=engine;
  working=true;
  try{
-  if(navigator.locks)await navigator.locks.request('festibolt-sync',cycle);else await cycle();
- }catch(e){if(ready)status('Pendiente','Comprueba tu conexión y vuelve a entrar si la sesión ha caducado. Se conserva la cola.')}
- finally{working=false;if(rerun){rerun=false;setTimeout(sync,80)}}
+  const run=()=>cycle(g,activeEngine);
+  if(navigator.locks)await withSyncLock(run,g);else await run();
+ }catch(e){if(ready&&!closing&&g===authGeneration&&engine===activeEngine&&captureGate())status('Pendiente','Comprueba tu conexión y vuelve a entrar si la sesión ha caducado. Se conserva la cola.')}
+ finally{working=false;if(g===authGeneration&&ready&&!closing&&rerun){rerun=false;setTimeout(()=>{if(g===authGeneration)void sync()},80)}}
 }
 form.onsubmit=async e=>{
- e.preventDefault();if(form.inert||working)return;form.inert=true;form.querySelector('button').disabled=true;status('Conectando…','Conectando…');
+ e.preventDefault();if(form.inert||working||closing||ready)return;
+ const g=++authGeneration;clearAuth();rerun=false;
+ form.inert=true;form.querySelector('button').disabled=true;status('Conectando…','Conectando…');
  try{
   if(!navigator.onLine)throw Error('offline');
   const address=emailField.value.trim(),pw=form.elements.password,password=pw.value,enabled=saveBox.checked;
-  const auth=await post('auth/v1/token?grant_type=password',{email:address,password});
-  remember(auth);scope={projectRef,accountId:auth.user.id};
+  const auth=await post('auth/v1/token?grant_type=password',{email:address,password},g);
+  remember(auth,g);const owner={projectRef,accountId:auth.user.id};scope=owner;
   store??=await openIndexedDBOutbox({name:'festibolt-private-beta-qa'});
-  session=createRecoverySession({...scope,store,getActiveScope:()=>scope,supabase:{rpc:async(name,args)=>({data:await post('rest/v1/rpc/'+name,args)})}});
-  const s=await session.status();
+  requireGeneration(g);
+  session=createRecoverySession({...owner,store,getActiveScope:()=>g===authGeneration&&!closing&&scope===owner&&restoreIsCurrent()?owner:null,supabase:{rpc:async(name,args)=>({data:await post('rest/v1/rpc/'+name,args,g)})}});
+  const s=await session.status();requireGeneration(g);
   if(s.status==='recovery_required')throw Error('restore');
-  const allowed=await store.transact('qa-profile-owner',owner=>({next:owner??scope.accountId,result:!owner||owner===scope.accountId}));
-  if(!allowed)throw Error('profile');
+  const allowed=await store.transact('qa-profile-owner',previous=>({next:previous??owner.accountId,result:!previous||previous===owner.accountId}));
+  requireGeneration(g);if(!allowed)throw Error('profile');
   if(s.status==='uninitialized')await session.initialize({confirmed:true});
-  engine=await session.current();
-  prefix='fb.pending.'+scope.accountId+'.'+s.remote+'.';
-  firstSyncKey='fb.reviewed.v1.'+scope.accountId+'.'+s.remote;
-  firstReview=localStorage.getItem(firstSyncKey)!=='1';
-  unlock();ready=true;form.hidden=true;q('div').hidden=false;q('details').open=false;
+  requireGeneration(g);const currentEngine=await session.current();requireGeneration(g);engine=currentEngine;
+  prefix='fb.pending.'+owner.accountId+'.'+s.remote+'.';
+  firstSyncKey='fb.reviewed.v1.'+owner.accountId+'.'+s.remote;
+  restoreQueueKey='fb.restore.queue.v1.'+owner.accountId+'.'+s.remote;
+  profileEpoch=s.remote;profileKey='fb.music.profile.v1.'+owner.accountId+'.'+s.remote;profileReady=false;profileDecision=null;welcomePending=true;
+  reviewedRestoreStamp=reviewStamp();
+  firstReview=localStorage.getItem(firstSyncKey)!==reviewedRestoreStamp;
+  q('#exportRestoreArchive').hidden=true;restoreViewKey=null;unlock();ready=true;form.hidden=true;q('div').hidden=false;q('details').open=false;
   saveChoice(address,password,enabled);pw.value='';
   await sync();
-  if(ready&&typeof fbWelcomeAfterLogin==='function'&&!q('details').open)fbWelcomeAfterLogin();
- }catch(e){ready=false;refresh=token=scope=session=engine=null;lock();form.hidden=false;q('div').hidden=true;status('Sin conectar',e.message==='offline'?'Necesitas conexión para iniciar sesión.':e.message==='restore'?'Restauración pendiente de revisión.':e.message==='profile'?'Este navegador pertenece a otra cuenta.':'Revisa tus credenciales y el acceso a la beta privada.')}
- finally{form.inert=false;form.elements.password.value='';form.querySelector('button').disabled=false}
+ }catch(e){
+  if(g===authGeneration&&!closing){authGeneration++;cancelLockWaiters();ready=false;rerun=false;clearAuth();lock();form.hidden=false;q('div').hidden=true;q('aside').replaceChildren();status('Sin conectar',e.message==='offline'?'Necesitas conexión para iniciar sesión.':e.message==='restore'?'Restauración pendiente de revisión.':e.message==='profile'?'Este navegador pertenece a otra cuenta.':'Revisa tus credenciales y el acceso a la beta privada.')}
+ }
+ finally{if(!closing){form.inert=false;form.elements.password.value='';form.querySelector('button').disabled=false}}
 };
 q('div button').onclick=async()=>{
- ready=false;lock();form.hidden=false;form.querySelector('button').disabled=true;q('div').hidden=true;status('Cerrando…','Cerrando sesión…');
+ if(!ready||closing)return;
+ // Stop every old engine/REST response now, before waiting for a send
+ // already on the wire. That write may have committed; its UUID stays in
+ // the durable outbox as uncertain when the response is no longer usable.
+ closing=true;const g=++authGeneration;cancelLockWaiters();ready=false;rerun=false;scope=session=engine=null;refreshFlight=null;
+ lock();form.hidden=false;form.inert=true;form.querySelector('button').disabled=true;q('div').hidden=true;q('aside').replaceChildren();status('Cerrando…','Cerrando sesión…');
  while(working)await new Promise(r=>setTimeout(r,80));
- let ok=true;try{await post('auth/v1/logout?scope=local',{})}catch{ok=false}
- refresh=token=scope=session=engine=null;form.reset();restoreChoice();form.querySelector('button').disabled=false;form.hidden=false;q('div').hidden=true;q('aside').replaceChildren();status('Iniciar sesión',ok?'Sesión cerrada':'Salida local. Revocación pendiente.');
+ let ok=true;try{await post('auth/v1/logout?scope=local',{},g)}catch{ok=false}
+ clearAuth();form.reset();restoreChoice();closing=false;form.inert=false;form.querySelector('button').disabled=false;form.hidden=false;q('div').hidden=true;q('aside').replaceChildren();status('Iniciar sesión',ok?'Sesión cerrada':'Salida local. Revocación pendiente.');
 };
 setInterval(()=>{if(!document.hidden&&navigator.onLine)void sync()},8000);
 addEventListener('online',sync);

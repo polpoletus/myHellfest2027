@@ -27,20 +27,23 @@ export function createPilotTransport(supabase, accountId, {projectRef = null, re
     if (error) throw error; // no retry, fallback write, local replacement or silent conflict.
     return data;
   }
+  function writeArgs({ operationId, kind, recordKey, expectedRevision, deleted = false, payload = null }) {
+    if (typeof operationId !== "string" || !uuid.test(operationId) || !kinds.has(kind) || typeof recordKey !== "string" ||
+        [...recordKey].length < 1 || [...recordKey].length > 200 || typeof deleted !== "boolean")
+      throw new TypeError("Invalid pilot record");
+    if (deleted && payload !== null) throw new TypeError("Deletion must have a null payload");
+    return {...(recoveryEpoch===null?{}:{p_epoch:recoveryEpoch}),p_operation_id:operationId,p_kind:kind,p_record_key:recordKey,
+      p_expected_revision:nonnegative(expectedRevision),p_delete:deleted,p_payload:deleted?null:jsonObject(payload)};
+  }
   return Object.freeze({
     accountId: accountId.toLowerCase(), projectRef, recoveryEpoch,
     async currentEpoch(){return (await rpc("festibolt_recovery_epoch",{}))?.epoch},
-    async write({ operationId, kind, recordKey, expectedRevision, deleted = false, payload = null }) {
-      if (!uuid.test(operationId) || !kinds.has(kind) || typeof recordKey !== "string" ||
-          [...recordKey].length < 1 || [...recordKey].length > 200 || typeof deleted !== "boolean")
-        throw new TypeError("Invalid pilot record");
-      if (deleted && payload !== null) throw new TypeError("Deletion must have a null payload");
-      return rpc(recoveryEpoch===null?"festibolt_pilot_write":"festibolt_pilot_write_v2", {
-        ...(recoveryEpoch===null?{}:{p_epoch:recoveryEpoch}),
-        p_operation_id: operationId, p_kind: kind, p_record_key: recordKey,
-        p_expected_revision: nonnegative(expectedRevision), p_delete: deleted,
-        p_payload: deleted ? null : jsonObject(payload)
-      });
+    async write(operation) {
+      return rpc(recoveryEpoch===null?"festibolt_pilot_write":"festibolt_pilot_write_v2",writeArgs(operation));
+    },
+    async receipt(operation) {
+      if(recoveryEpoch===null)throw new TypeError("Receipt requires pinned recovery epoch");
+      return rpc("festibolt_pilot_receipt_v2",writeArgs(operation));
     },
     async pull(after = "0", limit = 100) {
       if (!Number.isInteger(limit) || limit < 1 || limit > 200) throw new TypeError("Invalid page size");
