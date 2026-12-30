@@ -78,6 +78,42 @@ def run():
         def pull(page):
             page.evaluate("window.dispatchEvent(new Event('online'))")
 
+        # Same priority conflict twice. Restore must identify the exact date or set
+        # and a mixed decision must upload only the selected performance.
+        if not os.environ.get("R61_BASELINE"):
+            for fid,stem,suffixes,labels in [
+                ("starlite-marbella-2027","a23d8692184c21",["0804","0805"],["2027-08-04","2027-08-05"]),
+                ("asot-rotterdam-2027","39a7780216cd86",["2","3"],["Solo Set","Vinyl Set"]),
+            ]:
+                ids=[f"{fid}-{stem}-{suffix}" for suffix in suffixes]
+                for i,ident in enumerate(ids):
+                    rows.append(dict(kind="event_preference",record_key=json.dumps([fid,ident],separators=(",",":")),
+                                     payload={"priority":"must"},seq=str(i+1),revision="1",deleted=False))
+                p=newpage()
+                login(p)
+                ready(p)
+                fixture=p.evaluate("fbBackupData()")
+                for ident in ids:
+                    fixture["preferences"]["events"][fid][ident]["priority"]="no"
+                p.on("dialog",lambda d:d.accept())
+                p.locator("#backup-file").set_input_files({"name":"paired.json","mimeType":"application/json","buffer":json.dumps(fixture).encode()})
+                p.wait_for_function("document.body.classList.contains('fb-locked')")
+                login(p)
+                cloud=p.locator('fb-account button[data-sync-choice="initial-cloud"]')
+                cloud.nth(1).wait_for()
+                titles=cloud.evaluate_all("a=>a.map(b=>b.previousElementSibling.textContent)")
+                assert len(rows)==2 and len(titles)==2 and all(label in titles[i] for i,label in enumerate(labels)),titles
+                cloud.first.click()
+                cloud.nth(1).wait_for(state="detached")
+                p.locator('fb-account button[data-sync-choice="initial-local"]').click()
+                ready(p)
+                assert len(rows)==3 and json.loads(rows[-1]["record_key"])==[fid,ids[1]] and rows[-1]["payload"]["priority"]=="no"
+                assert p.evaluate("([f,ids])=>ids.map(id=>state.events[f][id].priority)",[fid,ids])==["must","no"]
+                p.context.close()
+                rows.clear()
+                profile.update(revision="0",data=None)
+                print("PASS independent restore choices",fid,flush=True)
+
         artist="name:fleetwood mac"
         rows.append(dict(kind="artist_preference",record_key=artist,payload={"favorite":False},seq="1",revision="1",deleted=False))
         a=newpage()

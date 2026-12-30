@@ -317,6 +317,20 @@ function localDifferences(r){
  }
  return [];
 }
+// A single artist can play several dates or sets. Keep the opaque key as
+// fallback for missing shows and as a tie-breaker for identical billing.
+function reviewLabel(type,key){
+ if(type!=='event_preference')return registry.get(key)?.name||key;
+ let pair;
+ try{pair=JSON.parse(key)}catch{return key}
+ if(!Array.isArray(pair)||pair.length!==2||!knownEvent(...pair))return key;
+ const [festivalId,showId]=pair,f=catalog.find(x=>x.id===festivalId);
+ const show=f.lineup.find(x=>x.id===showId);
+ const describe=x=>[fbPerformanceLabel(x),x.day,x.start,x.stage].filter(Boolean).join(' · ');
+ const detail=describe(show);
+ const repeated=f.lineup.some(x=>x.id!==showId&&describe(x)===detail);
+ return f.name+' · '+detail+(repeated?' · '+showId:'');
+}
 function reviewInitial(s,blocked,aside){
  if(!firstReview)return;
  let count=0;
@@ -327,11 +341,7 @@ function reviewInitial(s,blocked,aside){
   if(!changes.length)continue;
   blocked.add(target);count++;
   const title=document.createElement('small');
-  let label=registry.get(r.record_key)?.name||r.record_key;
-  if(r.kind==='event_preference'){
-   const [a,b]=JSON.parse(r.record_key),f=catalog.find(f=>f.id===a);
-   label=f.name+' · '+fbPerformanceLabel(f.lineup.find(x=>x.id===b));
-  }
+  const label=reviewLabel(r.kind,r.record_key);
   const names={favorite:'Favorito',wishlist:'Pendiente',listened:'Escuchado',rating:'Valoración',priority:'Prioridad'};
   const show=v=>v===true?'Sí':v===false?'No':v===null?'Sin valorar':FB_PRIORITY[v]||String(v);
   title.textContent=label+' · '+changes.map(c=>names[c.p.at(-1)]+': aquí '+show(c.v)+' / nube '+show(c.remote)).join(' · ');
@@ -682,7 +692,7 @@ async function cycle(g,activeEngine){
   const review=await activeEngine.reviewConflict(op.operationId);
   if(!still())return;
   const title=document.createElement('small');
-  title.textContent=(registry.get(op.recordKey)?.name||op.recordKey)+' · Aquí '+JSON.stringify(review.local)+' · Nube '+JSON.stringify(review.remote);
+  title.textContent=reviewLabel(op.kind,op.recordKey)+' · Aquí '+JSON.stringify(review.local)+' · Nube '+JSON.stringify(review.remote);
   aside.append(title);
   // The sync engine can reconcile independent fields using the original base.
   // Show that result explicitly, while preserving manual choice for overlapping edits.
