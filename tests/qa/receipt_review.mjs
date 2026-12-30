@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {openProfileLab} from './profile_sql_fixture.mjs';
 import {createPilotTransport} from '../../myFestival/pilot-client.js';
+import {reviewRecoveredQueue} from '../../myFestival/recovery-client.js';
 import {createSyncEngine} from '../../myFestival/sync-engine.js';
 import {createMemoryOutboxStore} from '../../myFestival/import-outbox.js';
 const db=await openProfileLab();
@@ -93,6 +94,8 @@ try{
   await e.stage({kind:'artist_preference',recordKey:'name:lost',payload:{favorite:true},reviewedRevision:'0'},{confirmed:true});
   lose='after';await e.sendNext();lose='';
   const old=await e.inspect();assert.equal(old.queue[0].status,'uncertain');
+  await assert.rejects(e.amendPending(old.queue[0].operationId,{favorite:false},{confirmed:true}),/REVIEW_STALE/);
+  assert.deepEqual(await e.inspect(),old);
   await t.write(op(104,'name:lost','1',{favorite:false})); // later external change
   const before=await rows(),w=writes,l=lookups;
   const reviews=await e.reviewRestoreReceipts({expectedQueue:old.queue});
@@ -105,6 +108,33 @@ try{
   await e.pullPage();const fresh=await e.inspect();
   assert.equal(fresh.remote.find(x=>x.record_key==='name:lost').payload.favorite,false);
   assert.equal(fresh.remote.find(x=>x.record_key==='name:lost').revision,'2');
+ });
+ await run('newer local edits retain original SQL receipt and reject stale choices',async()=>{
+  const key='name:r81',confirmed=true;
+  await t.write(op(810,key,'0',{favorite:false,rating:1}));await e.pullPage();
+  const first=await e.stage({kind:'artist_preference',recordKey:key,payload:{favorite:false,rating:9},reviewedRevision:'1'},{confirmed});
+  await e.amendPending(first.operationId,{rating:5},{confirmed});
+  const [next]=(await e.inspect()).queue;
+  assert.notEqual(first.operationId,next.operationId);
+  await t.write(op(811,key,'1',{favorite:true,rating:1}));
+  assert.equal((await e.sendNext()).status,'conflict');await e.pullPage();
+  const id=next.operationId,review=await e.reviewConflict(id);
+  assert.equal(review.local.rating,5);
+  await e.amendPending(id,{rating:6},{confirmed});
+  const state=await e.inspect(),w=writes;
+  assert.equal(state.queue[0].payload.rating,5);
+  assert.equal(state.queue[0].draft.rating,6);
+  assert.equal((await e.reviewRestoreReceipts({expectedQueue:state.queue}))[0].outcome.status,'conflict');
+  const recovered=reviewRecoveredQueue(state,{...state,queue:[],scope:JSON.stringify(['festibolt-sync-v2',projectRef,a,b])});
+  assert.equal(recovered[0].local.rating,6);
+  const choice={confirmed,choice:'remote',reviewedRemoteRevision:review.remoteRevision,reviewedLocal:review.local};
+  await assert.rejects(e.resolveConflict(id,choice),/REVIEW_STALE/);
+  assert.equal(writes,w);assert.deepEqual(await e.inspect(),state);
+  const fresh=await e.reviewConflict(id);
+  await e.resolveConflict(id,{...choice,choice:'merge',reviewedLocal:fresh.local});
+  assert.equal((await e.sendNext()).status,'applied');await e.pullPage();
+  assert.equal(writes,w+1);
+  assert.deepEqual((await e.inspect()).remote.find(r=>r.record_key===key).payload,{favorite:true,rating:6});
  });
  await run('uncommitted lost request: unknown and forged receipt cannot archive; original queue intact',async()=>{
   await e.stage({kind:'artist_preference',recordKey:'name:not-sent',payload:{favorite:true},reviewedRevision:'0'},{confirmed:true});

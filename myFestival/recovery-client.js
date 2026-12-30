@@ -23,8 +23,8 @@ export function reviewRecoveredQueue(oldState,newState){
  return oldState.queue.map(op=>{
   const r=newState.remote.find(row=>row.kind===op.kind&&row.record_key===op.recordKey);
   const remote=r&&!r.deleted?r.payload:null;
-  return {operationId:op.operationId,kind:op.kind,recordKey:op.recordKey,base:structuredClone(op.base),local:structuredClone(op.payload),remote:structuredClone(remote),
-   remoteRevision:r?.revision??"0",remoteDeleted:r?.deleted??false,...reviewThreeWay({kind:op.kind,recordKey:op.recordKey,base:op.base,local:op.payload,remote})};
+  return {operationId:op.operationId,kind:op.kind,recordKey:op.recordKey,base:structuredClone(op.base),local:structuredClone(op.draft??op.payload),remote:structuredClone(remote),
+   remoteRevision:r?.revision??"0",remoteDeleted:r?.deleted??false,...reviewThreeWay({kind:op.kind,recordKey:op.recordKey,base:op.base,local:op.draft??op.payload,remote})};
  });
 }
 

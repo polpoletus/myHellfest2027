@@ -44,6 +44,7 @@ function stateOf(value,scope){
       ["queued","in_flight","uncertain","conflict"].includes(op.status)&&Number.isSafeInteger(op.attempts)&&op.attempts>=0&&
       (op.status==="in_flight"?isId(op.attemptId):op.attemptId===null)&&
       (op.status==="conflict"?receiptValid(op.receipt,op)&&op.receipt.status==="conflict":op.receipt===null));
+    if(Object.hasOwn(op,"draft"))assert(op.status==="conflict"&&op.payload!==null&&validateRecord({kind:op.kind,recordKey:op.recordKey,payload:op.draft}));
     if(op.status==="queued")assert(op.attempts===0);
     else assert(op.attempts>=1);
     if(["in_flight","uncertain"].includes(op.status))blocking++;
@@ -120,8 +121,10 @@ export function createSyncEngine({store,transport,projectRef,accountId,getActive
   function review(s,op){
     const r=findRemote(s,op.kind,op.recordKey),remote=baseState(r);
     assert(op.status==="conflict"&&BigInt(remote.revision)>=BigInt(op.receipt.revision)&&remote.revision!==op.expectedRevision,"SYNC_PULL_REQUIRED");
-    return {operationId:op.operationId,remoteRevision:remote.revision,remoteDeleted:remote.deleted,base:clone(op.base),local:clone(op.payload),remote:clone(remote.payload),
-      ...reviewThreeWay({kind:op.kind,recordKey:op.recordKey,base:op.base,local:op.payload,remote:remote.payload})};
+    // A later edit must not change the payload bound to an existing receipt.
+    const local=op.draft??op.payload;
+    return {operationId:op.operationId,remoteRevision:remote.revision,remoteDeleted:remote.deleted,base:clone(op.base),local:clone(local),remote:clone(remote.payload),
+      ...reviewThreeWay({kind:op.kind,recordKey:op.recordKey,base:op.base,local,remote:remote.payload})};
   }
   const unsent=op=>op.status==="queued"&&op.attempts===0;
   async function reviewRestoreReceipts(expectedQueue){
@@ -172,6 +175,22 @@ export function createSyncEngine({store,transport,projectRef,accountId,getActive
         s.restoreArchives=[...archives,entry];s.queue=[];return clone(entry);
       });
     },
+    // Fold a newer local patch into the same record, retaining the original
+    // comparison base. Never rewrite a write that might already be on the server.
+    async amendPending(operationId,patch,{confirmed=false}={}){
+      await check();assert(confirmed===true&&object(patch),"SYNC_CONFIRMATION_REQUIRED");
+      return tx(s=>{
+        const op=s.queue.find(x=>x.operationId===operationId);
+        assert(op&&op.payload!==null&&(unsent(op)||op.status==="conflict"),"SYNC_REVIEW_STALE");
+        const local=op.draft??op.payload,next={...local,...patch};
+        assert(validateRecord({kind:op.kind,recordKey:op.recordKey,payload:next}),"INVALID_SYNC_RECORD");
+        if(eq(next,local))return;
+        if(unsent(op)){
+          const fresh=id();assert(!s.queue.some(x=>x.operationId===fresh),"SYNC_UUID_INVALID");
+          op.operationId=fresh;op.payload=next;
+        }else op.draft=next;
+      });
+    },
     async stage({kind,recordKey,payload,reviewedRevision},{confirmed=false}={}){
       await check();assert(confirmed===true&&decimal(reviewedRevision)&&KINDS.has(kind)&&validKey(recordKey)&&payloadValid(kind,recordKey,payload),"SYNC_CONFIRMATION_REQUIRED");
       return tx(s=>{
@@ -192,11 +211,12 @@ export function createSyncEngine({store,transport,projectRef,accountId,getActive
     async reviewConflict(operationId){
       await check();const result=await tx(s=>{const op=s.queue.find(x=>x.operationId===operationId);assert(op,"SYNC_UNKNOWN_OPERATION");return review(s,op)});await check();return result;
     },
-    async resolveConflict(operationId,{choice,reviewedRemoteRevision,confirmed=false}={}){
+    async resolveConflict(operationId,{choice,reviewedRemoteRevision,reviewedLocal,confirmed=false}={}){
       await check();assert(confirmed===true&&["remote","local","merge"].includes(choice),"SYNC_CONFIRMATION_REQUIRED");
       return tx(s=>{
         const i=s.queue.findIndex(x=>x.operationId===operationId);assert(i>=0,"SYNC_UNKNOWN_OPERATION");const op=s.queue[i],v=review(s,op);
         assert(v.remoteRevision===reviewedRemoteRevision,"SYNC_REVIEW_STALE");
+        if(op.draft||reviewedLocal!==undefined)assert(eq(v.local,reviewedLocal),"SYNC_REVIEW_STALE");
         if(choice==="remote"){s.queue.splice(i,1);return {status:"kept_remote"}}
         assert(!v.remoteDeleted,"SYNC_TOMBSTONE_NO_RESURRECTION");
         if(choice==="merge")assert(["merge_available","local_only","remote_only","identical"].includes(v.status),"SYNC_MANUAL_CONFLICT");

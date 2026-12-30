@@ -108,16 +108,25 @@ def run():
         assert val(a,'favorite') and val(b,'favorite') and val(b,'rating')==9
         print('PASS independent changes: explicit merge preserves both fields across two browsers',flush=True)
         online(b,False);edit(b,'rating',3);b.locator('fb-account span').filter(has_text='Sin conexión').wait_for()
+        # Change the same rating again while the first edit is already queued.
+        edit(b,'rating',4);b.locator('fb-account span').filter(has_text='Sin conexión').wait_for()
         edit(a,'rating',5);ready(a);assert rows[-1]['payload']['rating']==5
         online(b,True);see_conflict(b)
         assert merge.count()==0,'Overlapping rating changes must not offer merge'
-        assert val(b,'rating')==3
+        assert val(b,'rating')==4 and writes[-1][2]['rating']==4
+        assert '"rating":4' in b.locator('fb-account aside').inner_text().split(' · Nube ')[0]
+        # Edit once more with the conflict already open. No new RPC write
+        # may be sent before the user decides, or after accepting the cloud.
+        attempts=len(writes)
+        edit(b,'rating',6)
+        see_conflict(b)
+        assert '"rating":6' in b.locator('fb-account aside').inner_text().split(' · Nube ')[0]
         b.get_by_role('button',name='Aceptar nube',exact=True).click()
         try:ready(b)
         except Exception:
             print('DIAG',b.locator('fb-account').inner_text(),b.locator('fb-account small').all_text_contents(),b.locator('fb-account aside').inner_text(),rows,writes,errors,flush=True);raise
         assert val(b,'rating')==5 and val(b,'favorite') and rows[-1]['payload']=={'favorite':True,'rating':5}
-        assert len(rows)==4
+        assert len(rows)==4 and len(writes)==attempts
         print('PASS overlapping changes: explicit conflict resolution only, no discarded field sent',flush=True)
         # Change a third field on the simulated server after the review is displayed.
         online(b,False);edit(b,'rating',7);b.locator('fb-account span').filter(has_text='Sin conexión').wait_for()
@@ -138,6 +147,16 @@ def run():
         merge.click();ready(b)
         assert rows[-1]['payload']=={'favorite':True,'rating':7,'listened':True,'wishlist':True}
         assert len(rows)==count+1
+        a.evaluate("window.dispatchEvent(new Event('online'))")
+        a.wait_for_function("globalPrefs('name:fleetwood mac').rating===7")
+        online(b,False);edit(b,'rating',1);b.locator('fb-account span').filter(has_text='Sin conexión').wait_for()
+        edit(a,'rating',2);ready(a)
+        online(b,True);see_conflict(b)
+        edit(b,'rating',8);see_conflict(b)
+        count=len(rows)
+        b.get_by_role('button',name='Conservar mi cambio',exact=True).click();ready(b)
+        assert len(rows)==count+1 and rows[-1]['payload']['rating']==val(b,'rating')==8
+        print('PASS latest local rating survives explicit local choice in one write',flush=True)
         assert not errors,errors
         print('PASS third device changes after review: CAS rejects stale merge and a fresh review preserves all fields',flush=True)
         browser.close();server.shutdown()

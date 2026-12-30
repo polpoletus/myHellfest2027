@@ -100,7 +100,7 @@ small{color:#ffd295;font-size:14px}
 #saveHint{font-size:14px;color:#b9cde2;margin:0 0 12px}
 #saveResult{color:#86f1c7}
 </style><details><summary>Mi cuenta <span role="status">Iniciar sesión</span></summary>
-<section><form method="post" autocomplete="on"><strong><img alt="" src="./festibolt.svg" width="46" height="46">FestiBolt</strong><p>Beta privada · 30.12.2</p><p>Entra con tu cuenta autorizada para sincronizar tus preferencias.</p><label>Correo electrónico<input name="username" type="email" autocapitalize="none" spellcheck="false" placeholder="Correo de FestiBolt" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required></label>
+<section><form method="post" autocomplete="on"><strong><img alt="" src="./festibolt.svg" width="46" height="46">FestiBolt</strong><p>Beta privada · 30.12.3</p><p>Entra con tu cuenta autorizada para sincronizar tus preferencias.</p><label>Correo electrónico<input name="username" type="email" autocapitalize="none" spellcheck="false" placeholder="Correo de FestiBolt" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required></label>
 <label class="remember"><input id="rememberLogin" type="checkbox" aria-describedby="saveHint">Recordar mi correo</label>
 <p id="saveHint">FestiBolt recordará tu correo. Tu navegador gestiona la contraseña. Usa esta opción solo en un dispositivo personal.</p>
 <p>Sincronizamos tu perfil musical (géneros, artistas, ciudad y alcance), favoritos, artistas pendientes, escuchas, valoraciones y prioridades. Tus notas e historial se quedan en este dispositivo.</p>
@@ -631,11 +631,19 @@ async function cycle(g,activeEngine){
  if(!still())return;
  let s=await activeEngine.inspect();
  if(!still()||!restoreQueueGate(s))return;
- const busy=new Set(s.queue.map(x=>id(x.kind,x.recordKey)));
+ const busy=new Map(s.queue.map(x=>[id(x.kind,x.recordKey),x]));
  for(const [k,raw] of pending()){
   const target=k.slice(prefix.length),[type,key]=JSON.parse(target);
-  if(busy.has(target))continue;
   if(type==='event_preference'&&!knownEvent(...JSON.parse(key)))continue;
+  const queued=busy.get(target);
+  if(queued){
+   if(!['queued','conflict'].includes(queued.status))continue;
+   if(!still())return;
+   await activeEngine.amendPending(queued.operationId,raw,{confirmed:true});
+   if(!still())return;
+   if(localStorage.getItem(k)===JSON.stringify(raw))localStorage.removeItem(k);
+   continue;
+  }
   const base=s.remote.find(r=>r.kind===type&&r.record_key===key);
   if(base?.deleted)continue;
   if(!still())return;
@@ -668,6 +676,9 @@ async function cycle(g,activeEngine){
  reviewInitial(s,blocked,aside);
  apply(s.remote,blocked);
  for(const op of s.queue.filter(x=>x.status==='conflict')){
+  // A second edit may have arrived while the first write was in flight.
+  // Refresh its draft before offering any decision on the old payload.
+  if(localStorage.getItem(prefix+id(op.kind,op.recordKey))!==null){rerun=true;continue}
   const review=await activeEngine.reviewConflict(op.operationId);
   if(!still())return;
   const title=document.createElement('small');
@@ -686,7 +697,14 @@ async function cycle(g,activeEngine){
   for(const choice of review.remoteDeleted?['remote']:canMerge?['merge','remote','local']:['remote','local']){
    const b=document.createElement('button');b.textContent=choice==='merge'?'Combinar cambios compatibles':choice==='remote'?'Aceptar nube':'Conservar mi cambio';
    b.dataset.syncChoice=choice;b.disabled=working;
-   b.onclick=async()=>{if(working||!b.isConnected||!still())return;try{await activeEngine.resolveConflict(op.operationId,{choice,reviewedRemoteRevision:review.remoteRevision,confirmed:true});if(still())void sync()}catch{if(still())status('Pendiente','El cambio no se ha resuelto. Vuelve a revisar la cola.')}};
+   b.onclick=async()=>{
+    if(working||!b.isConnected||!still())return;
+    try{
+     if(localStorage.getItem(prefix+id(op.kind,op.recordKey))!==null){void sync();return}
+     await activeEngine.resolveConflict(op.operationId,{choice,reviewedRemoteRevision:review.remoteRevision,reviewedLocal:review.local,confirmed:true});
+     if(still())void sync()
+    }catch{if(still())status('Pendiente','El cambio no se ha resuelto. Vuelve a revisar la cola.')}
+   };
    aside.append(b);
   }
  }
