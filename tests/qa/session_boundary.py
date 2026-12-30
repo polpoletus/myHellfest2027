@@ -130,8 +130,17 @@ def run():
         page.context.set_offline(True);page.wait_for_function("!navigator.onLine")
         assert page.evaluate("([a,b])=>fbCommit({},[{p:['artists',a,'favorite'],v:true},{p:['artists',b,'favorite'],v:true}])",[artist,other]) is True
         waitstatus(page,"Sin conexión")
-        before=snapshot(page);assert len(before["queue"])==2 and all(o["status"]=="queued" for o in before["queue"])
-        ids={o["operationId"] for o in before["queue"]}
+        # A previous cycle can report offline before this edit reaches IndexedDB.
+        # Wait only for staging. Unexpected or duplicate operations must still fail.
+        for _ in range(120):
+            queue=snapshot(page)["queue"]
+            if len(queue)>=2:break
+            page.wait_for_timeout(50)
+        assert len(queue)==2 and {o["recordKey"] for o in queue}=={artist,other},queue
+        assert all(o["kind"]=="artist_preference" and o["status"]=="queued"
+                   and o["payload"]["favorite"] is True for o in queue),queue
+        ids={o["operationId"] for o in queue}
+        assert len(ids)==2 and not writes and not applied
         mode="hold_write";page.context.set_offline(False);pull(page)
         route,data=waitheld(page);assert len(writes)==1 and applied==1
         logout(page);cut=len(requests);route.fulfill(json=data);signedout(page)
