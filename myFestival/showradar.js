@@ -46,7 +46,12 @@ const country=new Intl.DisplayNames('es',{type:'region'}),where=e=>[e.venue||'Sa
 const scopeLabel=()=>geographic==='world'?'Todo el mundo':geographic==='europe'?'Europa':geographic==='country'?(profileCountry&&profileCountry!=='OTHER'?country.of(profileCountry):'País sin definir'):coordOK(coords)?'Hasta '+radius+' km':'Ciudad de referencia';
 const scopeDescription=()=>geographic?'Zona del perfil: '+scopeLabel():coordOK(coords)?'A '+radius+' km de '+place+' · Distancia municipal aproximada':'Sin coordenadas para '+place+' · Solo coincidencias de ciudad. Puedes cambiar la ubicación.';
 const moods=['#2f6462','#5a4a8f','#5f405d','#3a5785','#734455','#4d6054','#2e596a'],tone=x=>moods[[...x].reduce((s,c)=>s+c.charCodeAt(0),0)%moods.length];
-const shows=['Mastodon','Anthrax','Stratovarius','Vandenberg'].map(a=>all.find(e=>e.artist===a&&e.city==='Barcelona'));
+let shows=[];
+function refreshHighlights(){
+ const picks=config.picks?.(indiv,near);
+ shows=picks?picks.map(m=>m.event):indiv.filter(near).slice(0,4);
+ slide=0;feature()
+}
 $root.innerHTML=`<style>${css}.radar-art{display:flex;width:100%;height:100%;min-height:110px;box-sizing:border-box;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px;gap:8px;border:1px solid #ffffff44;color:white;overflow:hidden}.radar-art strong{font:800 clamp(12px,2.4vw,25px)/1.08 system-ui;overflow-wrap:anywhere}.radar-art span,.radar-art small{font-size:10px;letter-spacing:.08em}</style><div class="${integrated?'compact':''}">
 <div class="top"><div class="brand">${integrated?'':'<img alt="" src="'+logo+'"><span class="name">FestiBolt</span><span class="sep">/</span>'}<span>Show<i>Radar</i></span></div><div id="origin" class="rowEnd"></div></div>
 <div id="featured"></div><nav aria-label="Explorar conciertos"></nav><div class="tool"><div class="search">${icon('search')}<input type="search" id="q" placeholder="Artista, invitado, sala o ciudad" aria-label="Buscar en la biblioteca de conciertos"></div></div>
@@ -55,11 +60,14 @@ $root.innerHTML=`<style>${css}.radar-art{display:flex;width:100%;height:100%;min
 const dlg=$('dialog');
 function originUI(){ $('#origin').innerHTML=btn('place',icon('pin')+'<span class="cut">'+safe(place)+'</span>'+icon('chev'),'pill','Cambiar ubicación. '+place)}
 function feature(){
- const e=shows[slide],prev=shows[(slide+3)%4],next=shows[(slide+1)%4];
- $('#featured').innerHTML=`<div class="hero"><div class="halo" style="background:radial-gradient(ellipse at 75% 65%,${['#543051','#633035','#244982','#654537'][slide]},transparent 68%),linear-gradient(115deg,#121a2a,#1b2840)"></div><div class="texture"></div>
- <div class="copy"><div class="cap">${icon('tour')} Gira destacada · ${e.country}</div><h1>${safe(e.artist)}</h1><div class="acts">+ ${safe(e.guests.join(' · '))}</div><div class="blurb">${day(e.date)} 2027 · ${safe(e.venue)} · Barcelona</div><div class="flex">${btn('tour:'+e.tourId,'Ver gira '+icon('arrow'),'primary')}${btn('detail:'+e.id,'Ficha '+icon('calendar'))}</div></div>
- <div class="posters">${[prev,next,e].map((p,i)=>btn(i===2?'detail:'+p.id:'slide:'+shows.indexOf(p),`<span class="radar-art" style="background:linear-gradient(145deg,${tone(p.artist)},#101827)"><span>LIVE · 2027</span><strong>${safe(p.artist)}</strong><small>${safe(day(p.date))} · Barcelona</small></span>`,'poster '+['two','three','front'][i])).join('')}</div>
- <div class="playbar">${shows.map((s,i)=>btn('slide:'+i,'','dot '+(i===slide?'active':''),s.artist)).join('')}</div></div>`
+ if(!shows.length){$('#featured').replaceChildren();return}
+ const e=shows[slide],n=shows.length;
+ const cards=[...new Set([shows[(slide+n-1)%n],shows[(slide+1)%n],e])];
+ const tour=e.tourId&&tours.has(e.tourId);
+ $('#featured').innerHTML=`<div class="hero"><div class="halo" style="background:radial-gradient(ellipse at 75% 65%,${tone(e.artist)},transparent 68%),linear-gradient(115deg,#121a2a,#1b2840)"></div><div class="texture"></div>
+ <div class="copy" style="overflow-wrap:anywhere"><div class="cap">${icon('tour')} ${e.isFav?'Artista que sigues':'Concierto destacado'} · ${safe(e.country)}</div><h1>${safe(e.artist)}</h1><div class="acts">${e.guests.length?'+ '+safe(e.guests.join(' · ')):safe(e.genre||'')}</div><div class="blurb">${long(e.date)} · ${safe(where(e))}</div><div class="flex">${tour?btn('tour:'+e.tourId,'Ver gira '+icon('arrow'),'primary'):''}${btn('detail:'+e.id,'Ficha '+icon('calendar'),tour?'':'primary')}</div></div>
+ <div class="posters">${cards.map((p,i)=>btn(p===e?'detail:'+p.id:'slide:'+shows.indexOf(p),`<span class="radar-art" style="background:linear-gradient(145deg,${tone(p.artist)},#101827)"><span>LIVE · ${safe(p.date.slice(0,4))}</span><strong>${safe(p.artist)}</strong><small>${safe(day(p.date))} · ${safe(p.city)}</small></span>`,'poster '+(p===e?'front':i?'three':'two'))).join('')}</div>
+ <div class="playbar">${n>1?shows.map((s,i)=>btn('slide:'+i,'','dot '+(i===slide?'active':''),s.artist)).join(''):''}</div></div>`
 }
 const tabs=[['near','pin','Cerca de mí'],['tour','tour','Giras'],['all','calendar','Conciertos'],['bands','music','Descubrir'],['saved','bookmark','Guardados']];
 const areas=[['near',geographic?'Mi zona · '+scopeLabel():scopeLabel()],['city','Barcelona ciudad'],['prov','Barcelona provincia'],['es','España'],['all','Todo el mundo']];
@@ -216,7 +224,7 @@ function exportICS(rows){
  lines.push('END:VCALENDAR');const enc=new TextEncoder(),foldLine=s=>{let out='',n=0;for(const c of s){const len=enc.encode(c).length;if(n+len>73){out+='\r\n ';n=1}out+=c;n+=len}return out};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.map(foldLine).join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));a.download='FestiBolt-'+(rows.length===1?fold(rows[0].artist)+'-'+rows[0].date:'seleccion')+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
-function changePlace(city,xy,km){place=city;coords=xy;radius=km;geographic=null;originUI();main='near';close();reset()}
+function changePlace(city,xy,km){place=city;coords=xy;radius=km;geographic=null;originUI();refreshHighlights();main='near';close();reset()}
 $root.addEventListener('click',ev=>{
  const clicked=ev.target.closest('button[data-a]');if(!clicked)return;
  const cmd=clicked.dataset.a,[act,id]=cmd.split(':');
@@ -255,5 +263,5 @@ $root.addEventListener('change',ev=>{
 });
 dlg.addEventListener('cancel',()=>{stack.length=0});
 host.openEvent=id=>{if(E.has(id))modal('detail:'+id)};
-originUI();feature();filters();draw()
+originUI();refreshHighlights();filters();draw()
 }
