@@ -262,6 +262,7 @@ $root.addEventListener('change',ev=>{
  limit=36;draw()
 });
 dlg.addEventListener('cancel',()=>{stack.length=0});
+host.openTour=id=>{if(tours.get(id)?.named)modal('tour:'+id)};
 host.openEvent=id=>{if(E.has(id))modal('detail:'+id)};
 originUI();refreshHighlights();filters();draw()
 }

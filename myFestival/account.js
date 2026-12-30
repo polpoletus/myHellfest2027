@@ -760,14 +760,47 @@ async function sync(){
  }catch(e){if(ready&&!closing&&g===authGeneration&&engine===activeEngine&&captureGate())status('Pendiente','Comprueba tu conexión y vuelve a entrar si la sesión ha caducado. Se conserva la cola.')}
  finally{working=false;if(g===authGeneration&&ready&&!closing)setConflictBusy(false);if(g===authGeneration&&ready&&!closing&&rerun){rerun=false;setTimeout(()=>{if(g===authGeneration)void sync()},80)}}
 }
-form.onsubmit=async e=>{
- e.preventDefault();if(form.inert||working||closing||ready)return;
+// Transfer only on an internal document transition. Consume once before
+// any network call. Never carry the password or trust cached identity.
+const transferKey='fb.navigation.'+projectRef;
+let target=null;
+function plan(href){
+ const u=new URL(href,location.href);
+ target=u.origin===location.origin&&u.pathname===location.pathname?u.href:null;
+}
+addEventListener('fb-internal-navigation',e=>plan(e.detail));
+window.navigation?.addEventListener('navigate',e=>{
+ target=null;
+ if(!e.destination.sameDocument&&['push','traverse'].includes(e.navigationType))plan(e.destination.url);
+});
+addEventListener('pagehide',()=>{
+ try{
+  sessionStorage.removeItem(transferKey);
+  if(target&&ready&&!closing&&refresh&&!refreshFlight&&restoreIsCurrent())
+   sessionStorage.setItem(transferKey,JSON.stringify({target,at:Date.now(),credential:refresh,owner:scope.accountId,stamp:reviewStamp()}));
+ }catch{}
+ if(ready){authGeneration++;ready=false;clearAuth();lock()}
+});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+function takeTransfer(){
+ try{
+  const raw=sessionStorage.getItem(transferKey);
+  sessionStorage.removeItem(transferKey);
+  const x=JSON.parse(raw),age=Date.now()-x?.at;
+  if(x?.credential&&x.target===location.href&&age>=0&&age<30000&&x.stamp===reviewStamp())return x;
+ }catch{}
+ return null;
+}
+form.onsubmit=e=>{e.preventDefault();return connect(null)};
+async function connect(transfer){
+ if(form.inert||working||closing||ready)return;
  const g=++authGeneration;clearAuth();rerun=false;
  form.inert=true;form.querySelector('button').disabled=true;status('Conectando…','Conectando…');
  try{
   if(!navigator.onLine)throw Error('offline');
   const address=emailField.value.trim(),pw=form.elements.password,password=pw.value,enabled=saveBox.checked;
-  const auth=await post('auth/v1/token?grant_type=password',{email:address,password},g);
+  const auth=transfer?await post('auth/v1/token?grant_type=refresh_token',{refresh_token:transfer.credential},g):await post('auth/v1/token?grant_type=password',{email:address,password},g);
+  if(transfer&&auth.user?.id!==transfer.owner)throw Error('session');
   remember(auth,g);const owner={projectRef,accountId:auth.user.id};scope=owner;
   store??=await openIndexedDBOutbox({name:'festibolt-private-beta-qa'});
   requireGeneration(g);
@@ -785,7 +818,7 @@ form.onsubmit=async e=>{
   reviewedRestoreStamp=reviewStamp();
   firstReview=localStorage.getItem(firstSyncKey)!==reviewedRestoreStamp;
   q('#exportRestoreArchive').hidden=true;restoreViewKey=null;unlock();ready=true;form.hidden=true;q('div').hidden=false;q('details').open=false;
-  saveChoice(address,password,enabled);pw.value='';
+  if(!transfer)saveChoice(address,password,enabled);pw.value='';
   await sync();
   // Initial inline navigation can precede the deferred ShowRadar script.
   // Mount after profile hydration, but never interrupt a concert editor/draft.
@@ -795,6 +828,8 @@ form.onsubmit=async e=>{
  }
  finally{if(!closing){form.inert=false;form.elements.password.value='';form.querySelector('button').disabled=false}}
 };
+const transfer=takeTransfer();
+if(transfer)void connect(transfer).finally(()=>{transfer.credential=null});
 q('div button').onclick=async()=>{
  if(!ready||closing)return;
  // Stop every old engine/REST response now, before waiting for a send
