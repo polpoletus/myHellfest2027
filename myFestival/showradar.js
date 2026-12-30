@@ -158,11 +158,12 @@ function content(cmd){
  <h3>Conciertos como principal o invitado</h3><div class="list">${rr.map(e=>eventLine(e)).join('')}</div>`];
  }
  if(act==='tour'){
- const t=tours.get(id),rows=t.rows,ct=unique(rows.map(e=>e.country)).sort(),first=rows.find(e=>e.poster),close=[...rows].sort((a,b)=>km(a)-km(b))[0];
- return [t.named?'Gira':'Fechas relacionadas',`<div class="dhead"><div class="grow"><h2>${safe(t.artist)}</h2><p>${safe(t.title)}</p><div class="flex">${tag(total(rows.length,'fecha'),'good')}${tag(ct.length===1?'1 país':ct.length+' países')}${tag(day(rows[0].date)+' – '+long(rows.at(-1).date))}</div></div>${poster(first)}</div>
+ const t=tours.get(id),focus=stack.at(-1)?.focus,rows=focus?.rows||t.rows,ct=unique(rows.map(e=>e.country)).sort(),first=rows.find(e=>e.poster),close=[...rows].sort((a,b)=>km(a)-km(b))[0];
+ return [t.named?'Gira':'Fechas relacionadas',`<div class="dhead"><div class="grow"><h2>${safe(focus?.artist||t.artist)}</h2><p>${focus&&focus.artist!==t.artist?safe(t.artist)+' · ':''}${safe(t.title)}</p><div class="flex">${tag(total(rows.length,'fecha'),'good')}${tag(ct.length===1?'1 país':ct.length+' países')}${tag(day(rows[0].date)+' – '+long(rows.at(-1).date))}</div></div>${poster(first)}</div>
+ ${focus?'<p class="note">Solo próximas fechas con '+safe(focus.artist)+'.</p>'+btn('tour:'+t.id,'Ver gira completa ('+t.rows.length+')','pill'):''}
  <p class="note">${t.named?'Paradas documentadas. El itinerario puede ser parcial y los invitados cambian según la ciudad.':'Selección de conciertos del mismo artista en varias ciudades. No consta un nombre de gira común.'}</p>
  <div class="details">${info('Más cerca de '+place,close.city+' · '+distance(close))}${info('En tu zona',rows.filter(near).length+' de '+rows.length)}</div>
- ${t.artist==='Marillion'?'<p>En Barcelona, un abono da acceso a las dos noches de L’Auditori. En Port Zélande se muestran las tres actuaciones. Faltan los días exactos de Padua y Ciudad de México.</p>':''}
+ ${!focus&&t.artist==='Marillion'?'<p>En Barcelona, un abono da acceso a las dos noches de L’Auditori. En Port Zélande se muestran las tres actuaciones. Faltan los días exactos de Padua y Ciudad de México.</p>':''}
  <div class="flex">${select('tourCountry',[['','Todos los países'],['near','Dentro de mi zona'],...ct.map(c=>[c,country.of(c)])],'','Filtrar países de la gira')}${btn('tdist','Por distancia','link')}</div><div id="tourDates" class="list">${rows.map(e=>eventLine(e,true)).join('')}</div>`]
  }
  if(act==='poster')return ['Cartel original',`<img class="artwork" src="${posters[id]}" alt="${safe(D.posterFiles?.[id]||'Cartel de '+all.find(e=>e.poster===id)?.artist)}"><p>Cartel facilitado. Prevalecen las correcciones de sala y fecha anotadas en cada ficha.${id==='shak'?' Shakra se trasladó a Lennon’s Club y sumó Madrid.':''}</p>`];
@@ -181,10 +182,10 @@ function content(cmd){
  ${btn('review','Revisar discrepancias '+icon('arrow'))}`]
  }
 }
-function modal(cmd,replace=false,top=0){
+function modal(cmd,replace=false,top=0,focus=null){
  refreshSelection();
  if(!replace){if(stack.length){const prior=stack.at(-1);prior.scroll=dlg.scrollTop;
- const f=$('#tourCountry');if(f){prior.country=f.value;prior.mode=f.dataset.sort}}stack.push({cmd,scroll:0})}
+ const f=$('#tourCountry');if(f){prior.country=f.value;prior.mode=f.dataset.sort}}stack.push({cmd,scroll:0,focus})}
  const [label,inside]=content(cmd);
  dlg.innerHTML=`<div class="dtop">${stack.length>1?btn('back',icon('back')+'Volver','link'):'<span class="cap">ShowRadar</span>'}<small class="cut">${label}</small>${btn('close',icon('close'),'square','Cerrar')}</div><div class="dinner">${inside}</div>`;
  if(!dlg.open)dlg.showModal();
@@ -209,7 +210,7 @@ function save(id){
 }
 function drawTour(){
  const e=$('#tourCountry'),key=e.value,t=tours.get(stack.at(-1).cmd.split(':')[1]);
- let rows=t.rows.filter(r=>!key||(key==='near'?near(r):r.country===key));
+ let rows=(stack.at(-1).focus?.rows||t.rows).filter(r=>!key||(key==='near'?near(r):r.country===key));
  if(e.dataset.sort==='km')rows.sort((a,b)=>km(a)-km(b));
  $('#tourDates').innerHTML=rows.map(r=>eventLine(r,true)).join('')||'<p>Sin paradas dentro de la zona seleccionada.</p>';
 }
@@ -262,7 +263,17 @@ $root.addEventListener('change',ev=>{
  limit=36;draw()
 });
 dlg.addEventListener('cancel',()=>{stack.length=0});
-host.openTour=id=>{if(tours.get(id)?.named)modal('tour:'+id)};
+// Library links carry exact event IDs resolved by the artist registry.
+ // Keep this subset on its own dialog stack entry, including on Back.
+host.openTour=(id,selection)=>{
+ const t=tours.get(id);
+ if(!t?.named)return;
+ if(!selection)return modal('tour:'+id);
+ const ids=new Set(selection.ids),rows=t.rows.filter(e=>ids.has(e.id)&&isUpcoming(e)&&e.kind==='concert');
+ if(!rows.length)return;
+ const focus=rows.length!==t.rows.length||selection.artist!==t.artist?{artist:selection.artist,rows}:null;
+ modal('tour:'+id,false,0,focus)
+};
 host.openEvent=id=>{if(E.has(id))modal('detail:'+id)};
 originUI();refreshHighlights();filters();draw()
 }
