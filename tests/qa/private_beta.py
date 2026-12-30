@@ -102,12 +102,40 @@ def run():
         assert len(rows)==2 and not rows[-1]["payload"]["favorite"]
         b=newpage(320)
         b.evaluate('()=>saveGlobal("name:fleetwood mac",{favorite:true})')
+        # Hold only the profile response, after reviewInitial renders its choices.
+        b.evaluate("""()=>{const fetchOriginal=window.fetch;window.fetch=async(...args)=>{
+            const response=await fetchOriginal(...args);
+            if(String(args[0]).endsWith('festibolt_music_profile_get')&&!window.qaFirstReviewReleased){
+                window.qaFirstReviewHeld=true;
+                await new Promise(resolve=>window.qaReleaseFirstReview=()=>{window.qaFirstReviewReleased=true;resolve()});
+            }
+            return response;
+        }}""")
         login(b)
-        b.get_by_role("button",name="Conservar y subir mi cambio").wait_for()
+        local_choice=b.get_by_role("button",name="Conservar y subir mi cambio")
+        cloud_choice=b.get_by_role("button",name="Usar la nube")
+        local_choice.wait_for()
+        b.wait_for_function("window.qaFirstReviewHeld===true")
+        # First-device choices must not promise a click while working=true.
+        assert local_choice.is_disabled() and cloud_choice.is_disabled(), "first review actions enabled during active RPC; click is silently ignored"
+        assert len(rows)==2 and b.evaluate('globalPrefs("name:fleetwood mac").favorite')
+        b.evaluate("window.qaReleaseFirstReview()")
+        b.wait_for_function("document.querySelector('fb-account').shadowRoot.querySelector('aside button').disabled===false")
+        print("PASS first review actions disabled during slow profile and enabled after it",flush=True)
         assert len(rows)==2 and b.evaluate('globalPrefs("name:fleetwood mac").favorite')
         b.get_by_role("button",name="Conservar y subir mi cambio").click()
         ready(b)
         assert len(rows)==3 and rows[-1]["payload"]["favorite"]
+        # The other choice must also be actionable after the wait, and must
+        # not send the device's conflicting value to the cloud.
+        c=newpage(1280)
+        c.evaluate('()=>saveGlobal("name:fleetwood mac",{favorite:false})')
+        login(c)
+        c.get_by_role("button",name="Usar la nube").click()
+        ready(c)
+        assert len(rows)==3 and c.evaluate('globalPrefs("name:fleetwood mac").favorite')
+        print("PASS accepting cloud preserves remote value without write",flush=True)
+        c.close()
         pull(a)
         a.wait_for_function('globalPrefs("name:fleetwood mac").favorite')
         b.context.set_offline(True)
