@@ -100,14 +100,16 @@ small{color:#ffd295;font-size:14px}
 #saveHint{font-size:14px;color:#b9cde2;margin:0 0 12px}
 #saveResult{color:#86f1c7}
 </style><details><summary>Mi cuenta <span role="status">Iniciar sesión</span></summary>
-<section><form method="post" autocomplete="on"><strong><img alt="" src="./festibolt.svg" width="46" height="46">FestiBolt</strong><p>Beta privada · 30.12.3</p><p>Entra con tu cuenta autorizada para sincronizar tus preferencias.</p><label>Correo electrónico<input name="username" type="email" autocapitalize="none" spellcheck="false" placeholder="Correo de FestiBolt" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required></label>
+<section><form method="post" autocomplete="on"><strong><img alt="" src="./festibolt.svg" width="46" height="46">FestiBolt</strong><p>Beta privada · ${document.querySelector('meta[name="festibolt-build"]').content.replace(/^season-\d{4}(\d{2})(\d{2})-(\d+)$/,'$2.$1.$3')}</p><p>Entra con tu cuenta autorizada para sincronizar tus preferencias.</p><label>Correo electrónico<input name="username" type="email" autocapitalize="none" spellcheck="false" placeholder="Correo de FestiBolt" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required></label>
 <label class="remember"><input id="rememberLogin" type="checkbox" aria-describedby="saveHint">Recordar mi correo</label>
 <p id="saveHint">FestiBolt recordará tu correo. Tu navegador gestiona la contraseña. Usa esta opción solo en un dispositivo personal.</p>
 <p>Sincronizamos tu perfil musical (géneros, artistas, ciudad y alcance), favoritos, artistas pendientes, escuchas, valoraciones y prioridades. Tus notas e historial se quedan en este dispositivo.</p>
 <button>Iniciar sesión</button></form>
 <div hidden><p id="saveResult" role="status" hidden></p><p>Los cambios se sincronizan mientras la aplicación está abierta. Si la cierras o recargas, necesitarás conexión para volver a entrar. Al salir, los datos locales se conservan en este navegador.</p><button>Salir de la cuenta</button><button id="exportRestoreArchive" type="button" hidden>Descargar cambios archivados</button></div>
 <small role="alert"></small><aside></aside></section></details>`;
-const q=x=>root.querySelector(x),form=q('form'),status=(title,detail='')=>{q('span').textContent=title;q('small').textContent=detail};
+const q=x=>root.querySelector(x),form=q('form'),status=(title,detail='')=>{
+ if(title==='Sincronizado'&&!navigator.onLine){title='Sin conexión';detail='Se reintentará al recuperar la conexión.'}
+ q('span').textContent=title;q('small').textContent=detail};
 const savedKey='festibolt.login.email.v1',emailField=form.elements.username,saveBox=q('#rememberLogin');
 function restoreChoice(){
  try{const saved=localStorage.getItem(savedKey);saveBox.checked=!!saved;if(saved)emailField.value=saved}catch{}
@@ -770,6 +772,9 @@ function plan(href){
 }
 addEventListener('fb-internal-navigation',e=>plan(e.detail));
 window.navigation?.addEventListener('navigate',e=>{
+ // Explicit language reloads and the in-app refresh keep the session.
+ // Browser reload and restore still require a fresh sign-in.
+ if(target===e.destination.url&&!e.destination.sameDocument)return;
  target=null;
  if(!e.destination.sameDocument&&['push','traverse'].includes(e.navigationType))plan(e.destination.url);
 });
@@ -844,5 +849,8 @@ q('div button').onclick=async()=>{
 // A periodic read is not a new edit. If a slow cycle spans the interval,
 // skip this tick rather than setting rerun and blocking the welcome forever.
 setInterval(()=>{if(!working&&!document.hidden&&navigator.onLine)void sync()},8000);
+addEventListener('offline',()=>{
+ if(ready&&!closing&&q('span').textContent==='Sincronizado')status('Sin conexión','Se reintentará al recuperar la conexión.');
+});
 addEventListener('online',sync);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void sync()});
