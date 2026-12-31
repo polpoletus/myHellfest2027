@@ -92,6 +92,10 @@ p{line-height:1.45;margin:7px 0;color:#cbdbed}small{display:block;padding:6px 0;
 section{padding:18px 22px}
 aside button[data-sync-choice]:disabled{opacity:.55;cursor:progress}
 form button{width:100%;margin-top:16px}
+form button:disabled{background:#374c61;color:#f0f6fc;cursor:not-allowed}
+#loginNetwork{font-weight:600;overflow-wrap:anywhere;color:#86f1c7}
+#loginNetwork:empty{margin:0}
+#loginNetwork[data-offline]{color:#ffd295}
 strong{display:flex;align-items:center;gap:12px;font-size:26px;margin:6px 0 20px}
 label{display:block;font-weight:600;margin-top:14px}
 small{color:#ffd295;font-size:14px}
@@ -104,7 +108,8 @@ small{color:#ffd295;font-size:14px}
 <label class="remember"><input id="rememberLogin" type="checkbox" aria-describedby="saveHint">Recordar mi correo</label>
 <p id="saveHint">FestiBolt recordará tu correo. Tu navegador gestiona la contraseña. Usa esta opción solo en un dispositivo personal.</p>
 <p>Sincronizamos tu perfil musical (géneros, artistas, ciudad y alcance), favoritos, artistas pendientes, escuchas, valoraciones y prioridades. Tus notas e historial se quedan en este dispositivo.</p>
-<button>Iniciar sesión</button></form>
+<p id="loginNetwork" role="status" aria-atomic="true"></p>
+<button aria-describedby="loginNetwork">Iniciar sesión</button></form>
 <div hidden><p id="saveResult" role="status" hidden></p><p>Los cambios se sincronizan mientras la aplicación está abierta. Si la cierras o recargas, necesitarás conexión para volver a entrar. Al salir, los datos locales se conservan en este navegador.</p><button>Salir de la cuenta</button><button id="exportRestoreArchive" type="button" hidden>Descargar cambios archivados</button></div>
 <small role="alert"></small><aside></aside></section></details>`;
 const q=x=>root.querySelector(x),form=q('form'),status=(title,detail='')=>{
@@ -136,7 +141,22 @@ function saveChoice(address,password,enabled){
  }catch{note.textContent+=fallback}
 }
 lock();
-if(!navigator.onLine)status('Sin conexión','Para iniciar sesión necesitas conexión. Si ya tienes FestiBolt abierto, puedes seguir haciendo cambios allí.');
+// Keep connectivity separate from auth errors and logout/revocation warnings.
+const loginNetwork=q('#loginNetwork'),submitLogin=form.querySelector('button');
+function updateLoginNetwork(){
+ const offline=!navigator.onLine,wasOffline=loginNetwork.hasAttribute('data-offline');
+ loginNetwork.toggleAttribute('data-offline',offline);
+ submitLogin.disabled=offline||form.inert||closing;
+ submitLogin.textContent=fbX('Iniciar sesión','Sign in','Se connecter','Inicia la sessió');
+ if(offline){
+  loginNetwork.textContent=fbX('Sin conexión. Para entrar necesitas internet. Si tienes otra pestaña abierta con tu sesión, puedes seguir usándola.','Offline. Sign-in requires internet. You can keep using another tab where you are already signed in.','Hors ligne. Une connexion Internet est nécessaire. Vous pouvez continuer dans un autre onglet déjà connecté.','Sense connexió. Per entrar necessites internet. Si tens una altra pestanya amb la sessió oberta, pots continuar fent-la servir.');
+ }else if(wasOffline&&!form.hidden){
+  loginNetwork.textContent=fbX('Conexión recuperada. Ya puedes iniciar sesión.','Back online. You can sign in now.','Connexion rétablie. Vous pouvez vous connecter.','Connexió recuperada. Ja pots iniciar la sessió.');
+ }
+}
+updateLoginNetwork();
+addEventListener('offline',updateLoginNetwork);
+addEventListener('online',updateLoginNetwork);
 document.getElementById('fb-loading')?.remove();
 // Cloud event IDs refer to the bundled artist. Quarantined or replaced IDs stay local.
 function knownEvent(festivalId,showId){
@@ -430,7 +450,11 @@ function compatibleProfile(marker,local,remote){
 async function syncMusicProfile(rows,aside,blocked){
  let marker;
  try{marker=JSON.parse(localStorage.getItem(profileKey)||'null')}catch{marker=null}
+ // A connection can drop during an earlier pull or the profile read.
+ // Keep local edits and any pending conflict choice until the next online cycle.
+ if(!navigator.onLine)throw Error('offline');
  const local=currentProfile(),remote=await profileRPC('get');
+ if(!navigator.onLine)throw Error('offline');
  if(!sameProfile(currentProfile(),local)){rerun=true;blocked.add('music-profile');return true}
  profileReady=true;
  const save=async(candidate=local)=>{
@@ -732,7 +756,9 @@ async function cycle(g,activeEngine){
  if(!still())return;
  try{await syncMusicProfile(s.remote,aside,blocked);if(still()&&dirty)apply([],new Set())}
  catch(e){
-  if(!still())return;profileReady=false;
+  if(!still())return;
+  if(!navigator.onLine||e.message==='offline'){status('Sin conexión','Se reintentará al recuperar la conexión.');return}
+  profileReady=false;
   // Compatibility with deployments that have not installed the optional profile RPC.
   // Never claim full profile synchronization; keep the local onboarding usable.
   if(e.message==='HTTP 404'){
@@ -808,10 +834,12 @@ function takeTransfer(){
 form.onsubmit=e=>{e.preventDefault();return connect(null)};
 async function connect(transfer){
  if(form.inert||working||closing||ready)return;
+ if(!navigator.onLine){updateLoginNetwork();return}
+ loginNetwork.textContent='';
  const g=++authGeneration;clearAuth();rerun=false;
  form.inert=true;form.querySelector('button').disabled=true;status('Conectando…','Conectando…');
  try{
-  if(!navigator.onLine)throw Error('offline');
+
   const address=emailField.value.trim(),pw=form.elements.password,password=pw.value,enabled=saveBox.checked;
   const auth=transfer?await post('auth/v1/token?grant_type=refresh_token',{refresh_token:transfer.credential},g):await post('auth/v1/token?grant_type=password',{email:address,password},g);
   if(transfer&&auth.user?.id!==transfer.owner)throw Error('session');
@@ -838,9 +866,9 @@ async function connect(transfer){
   // Mount after profile hydration, but never interrupt a concert editor/draft.
   if(g===authGeneration&&ready&&!closing&&area==='concerts'&&typeof mountShowRadar==='function'&&!document.querySelector('#fb-showradar')&&!document.querySelector('#concert-page form')){try{renderConcerts()}catch(err){console.warn('ShowRadar no disponible',err)}}
  }catch(e){
-  if(g===authGeneration&&!closing){authGeneration++;cancelLockWaiters();ready=false;rerun=false;clearAuth();lock();form.hidden=false;q('div').hidden=true;q('aside').replaceChildren();status('Sin conectar',e.message==='offline'?'Necesitas conexión para iniciar sesión.':e.message==='restore'?'Restauración pendiente de revisión.':e.message==='profile'?'Este navegador pertenece a otra cuenta.':'Revisa tus credenciales y el acceso a la beta privada.')}
+  if(g===authGeneration&&!closing){authGeneration++;cancelLockWaiters();ready=false;rerun=false;clearAuth();lock();form.hidden=false;q('div').hidden=true;q('aside').replaceChildren();status('Sin conectar',e.message==='restore'?'Restauración pendiente de revisión.':e.message==='profile'?'Este navegador pertenece a otra cuenta.':'Revisa tus credenciales y el acceso a la beta privada.')}
  }
- finally{if(!closing){form.inert=false;form.elements.password.value='';form.querySelector('button').disabled=false}}
+ finally{if(!closing){form.inert=false;form.elements.password.value='';updateLoginNetwork()}}
 };
 const transfer=takeTransfer();
 if(transfer)void connect(transfer).finally(()=>{transfer.credential=null});
@@ -853,7 +881,7 @@ q('div button').onclick=async()=>{
  lock();form.hidden=false;form.inert=true;form.querySelector('button').disabled=true;q('div').hidden=true;q('aside').replaceChildren();status('Cerrando…','Cerrando sesión…');
  while(working)await new Promise(r=>setTimeout(r,80));
  let ok=true;try{await post('auth/v1/logout?scope=local',{},g)}catch{ok=false}
- clearAuth();form.reset();restoreChoice();closing=false;form.inert=false;form.querySelector('button').disabled=false;form.hidden=false;q('div').hidden=true;q('aside').replaceChildren();status('Iniciar sesión',ok?'Sesión cerrada':'Salida local. Revocación pendiente.');
+ clearAuth();form.reset();restoreChoice();closing=false;form.inert=false;updateLoginNetwork();form.hidden=false;q('div').hidden=true;q('aside').replaceChildren();status('Iniciar sesión',ok?'Sesión cerrada':'Salida local. Revocación pendiente.');
 };
 // A periodic read is not a new edit. If a slow cycle spans the interval,
 // skip this tick rather than setting rerun and blocking the welcome forever.
