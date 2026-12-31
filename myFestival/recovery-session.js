@@ -1,8 +1,23 @@
-// LAB-only orchestration; no production import or automatic network writes.
+// Recovery review is read-only. Never replay a previous epoch automatically.
+import {canonical,recordIdentity} from './backup-import.js';
 import {createRecoveryTransport,discoverRecoveryEpoch,reviewRecoveredQueue} from './recovery-client.js';
 import {createSyncEngine} from './sync-engine.js';
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const must=(v,m)=>{if(!v)throw Error(m)};
+// The queue omits acknowledged writes. Compare the last known server values
+// separately. An absent row is not a tombstone, and neither side wins by revision.
+function compareSnapshots(old,fresh){
+ const byKey=new Map(fresh.remote.map(r=>[recordIdentity(r.kind,r.record_key),r]));
+ const value=r=>r?{revision:r.revision,deleted:r.deleted,payload:structuredClone(r.payload)}:null;
+ const differences=[];
+ for(const previous of old.remote){
+  const {kind,record_key:recordKey}=previous;
+  const restored=byKey.get(recordIdentity(kind,recordKey));
+  if(restored&&previous.deleted===restored.deleted&&canonical(previous.payload)===canonical(restored.payload))continue;
+  differences.push({kind,recordKey,previous:value(previous),restored:value(restored)});
+ }
+ return differences;
+}
 export function createRecoverySession({supabase,store,projectRef,accountId,getActiveScope}){
  must(uuid.test(accountId)&&/^[a-z0-9-]{1,80}$/.test(projectRef)&&typeof store?.transact==='function'&&typeof getActiveScope==='function','RECOVERY_SCOPE_INVALID');
  const key=JSON.stringify(['festibolt-recovery-session-v1',projectRef,accountId]);
@@ -14,8 +29,21 @@ export function createRecoverySession({supabase,store,projectRef,accountId,getAc
  return Object.freeze({status,
   async initialize({confirmed=false}={}){must(confirmed,'RECOVERY_CONFIRMATION_REQUIRED');const s=await status();must(s.status==='uninitialized','RECOVERY_ALREADY_INITIALIZED');await download(engine(s.remote));await active();await meta(m=>{must(m.epoch===null,'RECOVERY_STATE_CHANGED');m.epoch=s.remote;return {next:m,result:null}});return status()},
   async current(){const s=await status();must(s.status==='ready','RECOVERY_REVIEW_REQUIRED');return engine(s.saved)},
-  async preview(){const s=await status();must(s.status==='recovery_required','RECOVERY_NOT_REQUIRED');const old=await engine(s.saved).inspect(),fresh=await download(engine(s.remote));await active();return {oldEpoch:s.saved,newEpoch:s.remote,review:reviewRecoveredQueue(old,fresh)}},
-  async acknowledge({oldEpoch,newEpoch,confirmed=false}={}){must(confirmed,'RECOVERY_CONFIRMATION_REQUIRED');const p=await this.preview();must(p.oldEpoch===oldEpoch&&p.newEpoch===newEpoch,'RECOVERY_STATE_CHANGED');await active();await meta(s=>{must(s.epoch===oldEpoch,'RECOVERY_STATE_CHANGED');s.history.push(oldEpoch);s.epoch=newEpoch;return {next:s,result:null}});return {status:'reviewed',review:p.review}},
+  async preview(){
+   const s=await status();must(s.status==='recovery_required','RECOVERY_NOT_REQUIRED');
+   const old=await engine(s.saved).inspect(),fresh=await download(engine(s.remote));await active();
+   return {oldEpoch:s.saved,newEpoch:s.remote,review:reviewRecoveredQueue(old,fresh),
+    snapshotDifferences:compareSnapshots(old,fresh)};
+  },
+  async acknowledge({oldEpoch,newEpoch,snapshotDifferences=[],confirmed=false}={}){
+   must(confirmed,'RECOVERY_CONFIRMATION_REQUIRED');
+   const reviewed=canonical(snapshotDifferences);
+   const p=await this.preview();
+   must(p.oldEpoch===oldEpoch&&p.newEpoch===newEpoch&&reviewed===canonical(p.snapshotDifferences),'RECOVERY_STATE_CHANGED');
+   await active();
+   await meta(s=>{must(s.epoch===oldEpoch,'RECOVERY_STATE_CHANGED');s.history.push(oldEpoch);s.epoch=newEpoch;return {next:s,result:null}});
+   return {status:'reviewed',review:p.review,snapshotDifferences:p.snapshotDifferences};
+  },
   async archived(epoch){await active();const m=await meta(s=>({next:s,result:s}));must(m.history.includes(epoch),'RECOVERY_ARCHIVE_UNKNOWN');return engine(epoch).inspect()}
  });
 }

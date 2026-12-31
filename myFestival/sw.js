@@ -1,5 +1,5 @@
 /* FestiBolt offline shell. Only same-origin app assets are cached, never maps or tickets. */
-const BUILD="season-20261230-7", ROOT=new URL("./",self.location.href);
+const BUILD="season-20261231-1", ROOT=new URL("./",self.location.href);
 // CacheStorage is origin-wide: isolate versions for each installed path.
 const SCOPE_PREFIX="festibolt-scope:"+encodeURIComponent(ROOT.pathname)+":", LEGACY_PREFIX="festibolt-";
 const CACHE=SCOPE_PREFIX+BUILD;
@@ -24,7 +24,7 @@ const EXPECTED_JS={
   "import-outbox.js": "704fbfd2612b0ed17f8ebc72c1d2c9063ee8815dc125b6b8e7adfa5b78b004e0",
   "account.js": "7138cf2e5e6d96e9883e44c6955335376b9ca9f3cbc66b4caabbe7d13f66dc82",
   "recovery-client.js": "1619d6c7f10a1842486cbf257130685ecebf7ad5368e193a6428c90d605e20a1",
-  "recovery-session.js": "1432939ef13ac98883c74447d4ff389a8db3b9095093836088d2d1022f40456e",
+  "recovery-session.js": "aba00b1e074a895ea33a222cec9430a35f64792b7a136e54a431c0d2aebc0df3",
   "operations-contract.js": "83402bd371c1a065252e838b47c68506996ec2b5a73c884eecf246939fd64d2f",
   "pilot-client.js": "a1d0630edac5ad276bdbddb6c2bfc0893900cdc778641d453cc74ad2c49b8b4b",
   "backup-import.js": "d69bf60cd72b9953f5d6e4dc1226cd7c250d8067a0690c4ca4f1d3f426fd5a37"
