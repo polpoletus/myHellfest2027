@@ -103,4 +103,41 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert len(rows)==count_writes and all(r['kind']=='artist_preference' for r in rows),rows
  assert not errors,errors
  print('PASS backup export, validation and atomic restore; no bookmark cloud writes',flush=True)
+ # An offline bookmark is not a commitment. The calendar exposes each collection independently.
+ h=login(p)  # Atomic restore invalidates the old page until reload.
+ ctx.set_offline(True)
+ p.set_viewport_size(dict(width=320,height=810))
+ fid='fb-070686a3be950b'
+ assert p.evaluate("id=>fbShowRadarSave(id,true)",fid)
+ p.evaluate("goArea('agenda')")
+ agenda=p.locator('#agenda-page')
+ assert not agenda.locator('.ma-event').count()
+ sources=agenda.locator('.ma-sources button')
+ sources.last.click()
+ assert sources.last.get_attribute('aria-pressed')=='true' and sources.last.evaluate('b=>document.activeElement===b')
+ assert agenda.locator('.ma-event').count()==4 and p.evaluate('agendaEvents().length===0 && concerts.length===0')
+ assert not agenda.locator('option[value=confirmed]').count()
+ agenda.locator('.ma-compact-toolbar .ma-compact-switch button').last.click()
+ day=agenda.locator('.ma-day').nth(22)
+ day.focus();p.keyboard.press('Enter')
+ assert day.get_attribute('aria-pressed')=='true' and day.evaluate('b=>document.activeElement===b')
+ show=agenda.locator('.ma-event').filter(has_text='Catalonia Extreme Gathering')
+ assert show.locator('.mh-date strong').inner_text()=='23'
+ assert 'Sætaier' in show.inner_text() and 'Pthumulhu' not in show.inner_text()
+ assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+ agenda.locator('.ma-options-toggle').click()
+ with p.expect_download() as download:agenda.locator('.ma-option-actions button').first.click()
+ ics=download.value.path().read_text()
+ assert 'DTSTART;VALUE=DATE:20270123' in ics and 'DTEND;VALUE=DATE:20270124' in ics
+ assert 'STATUS:TENTATIVE' in ics and 'STATUS:CONFIRMED' not in ics
+ assert 'UID:'+fid+'-dia-2027-01-23@showradar.festibolt' in ics
+ day.click();assert day.get_attribute('aria-pressed')=='false'
+ show.click();assert 'Catalonia Extreme Gathering' in p.locator('#fb-showradar dialog[open]').inner_text()
+ p.keyboard.press('Escape')
+ p.set_viewport_size(dict(width=1280,height=800))
+ p.evaluate("goArea('agenda')")
+ sources.first.click()
+ assert not agenda.locator('.ma-event').count() and len(rows)==count_writes and not errors,errors
+ assert set(p.evaluate('fbShowRadarSaved()'))=={aid,bid,cid,fid}
+ print('PASS offline agenda, independent bookmarks, confirmed artist day, keyboard, day export and return')
  b.close()
