@@ -135,7 +135,18 @@ def run_browser(assets,sql):
         a.locator(".fb-onboard-genres button").filter(has_text="Metal").click()
         a.get_by_role("button",name="Continuar",exact=True).click()
         a.locator(".fb-onboard input[type=search]").fill("Fleetwood Mac")
-        a.locator(".fb-onboard-artist").filter(has_text="Fleetwood Mac").first.click()
+        result=a.locator(".fb-onboard-artist").filter(has_text="Fleetwood Mac").first
+        result.press("Enter")
+        assert result.evaluate("b=>b===document.activeElement && b.ariaPressed==='true'"),a.evaluate("document.activeElement.tagName")
+        pick=a.locator(".fb-onboard-picks button").first
+        assert pick.get_attribute("aria-label")=="Quitar Fleetwood Mac"
+        pick.press("Enter")
+        assert a.locator(".fb-onboard input[type=search]").evaluate("s=>s===document.activeElement")
+        result.press("Space")
+        a.locator(".fb-artist-clear").click()
+        assert a.locator(".fb-onboard input[type=search]").evaluate("s=>s===document.activeElement && s.value===''")
+        assert pick.count()==1
+        print("PASS keyboard focus, removal and search reset preserve artist choice")
         a.get_by_role("button",name="Continuar",exact=True).click()
         a.locator(".fb-onboard input[placeholder='Escribe tu ciudad']").fill("Barcelona")
         a.locator(".fb-city-suggestions button").filter(has_text="Barcelona").first.click()
