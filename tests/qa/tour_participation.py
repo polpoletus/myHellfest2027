@@ -41,6 +41,25 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   p.locator('#band-page .fb-tour').first.click()
  def expected(name):
   return p.evaluate("""n=>fbRadarListings.filter(e=>e.tourId==='tour-terminalviolence'&&[e.artist,...e.guests].includes(n)).map(e=>e.id)""",name)
+ # A touring festival has its own feed and must not inflate the individual concert count.
+ assert p.evaluate("!fbRadarListings.some(e=>e.kind==='festival')")
+ open_artist('Cryptic Shift')
+ assert len(dates())==39
+ host.locator('#tourCountry').select_option('ES')
+ assert len(dates())==4
+ p.keyboard.press('Escape')
+ assert p.evaluate("""()=>{
+  const data=fbRadarDataSource.events, names=['Balmog','Udûn'];
+  const mock={id:'qa-days',kind:'festival',status:'listed',artist:'QA',date:'2027-01-21',end:'2027-01-23',guests:names,artistDays:{Balmog:'2027-01-22'}};
+  data.push(mock);
+  try{
+   const matches=day=>fbArtistDates(day).filter(x=>x.e===mock);
+   const rows=matches('2027-01-22');
+   if(rows.length!==1||rows[0].key!=='name:balmog'||rows[0].day!=='2027-01-22'||matches('2027-01-23').length)return false;
+   mock.status='cancelled';return matches('2027-01-21').length===0
+  }finally{data.pop()}
+ }""")
+ print('PASS touring festival, single confirmed day, no inferred day, past and cancelled slots excluded')
  open_artist('Radity')
  actual=dates()
  print('Radity',len(actual),'expected',len(expected('Radity')),host.locator('dialog .details').inner_text(),flush=True)

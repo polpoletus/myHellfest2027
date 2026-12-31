@@ -269,7 +269,7 @@ host.openTour=(id,selection)=>{
  const t=tours.get(id);
  if(!t?.named)return;
  if(!selection)return modal('tour:'+id);
- const ids=new Set(selection.ids),rows=t.rows.filter(e=>ids.has(e.id)&&isUpcoming(e)&&e.kind==='concert');
+ const ids=new Set(selection.ids),rows=t.rows.filter(e=>ids.has(e.id)&&isUpcoming(e)&&(e.kind==='concert'||e.kind==='festival'));
  if(!rows.length)return;
  const focus=rows.length!==t.rows.length||selection.artist!==t.artist?{artist:selection.artist,rows}:null;
  modal('tour:'+id,false,0,focus)
