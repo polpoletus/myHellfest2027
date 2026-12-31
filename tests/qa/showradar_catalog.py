@@ -108,6 +108,23 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert host.locator('#tourDates .event').count()==4
  click('close')
  print('PASS U.D.O. and Striker, four Spanish shows, doors only')
+ assert p.evaluate("""()=>{
+  const dates=fbArtistDates('2026-12-31');
+  return [
+   ['Derivas','08','Razzmatazz 2','20:30',1],
+   ['Los Zigarros','09','Razzmatazz 1','21:00',1],
+   ['Alison Darwin','15','Razzmatazz 3','20:30',2],
+   ['Mikel Erentxun','15','Gran Teatre del Liceu','20:30',1]
+  ].every(([name,day,venue,start,count])=>{
+   const hits=fbRadarListings.filter(e=>e.city==='Barcelona'&&e.date==='2027-01-'+day&&e.venue===venue);
+   const e=hits[0],razz=venue.startsWith('Razz');
+   return hits.length===1&&e.artist===name&&e.time===start&&(razz?e.doors==='19:30':!e.doors&&e.note.includes('Duncan Dhu'))
+    &&new URL(e.sources[0]).hostname===(razz?'www.salarazzmatazz.com':'www.liceubarcelona.cat')
+    &&e.guests.join()===(count===2?'Linze':'')&&dates.filter(x=>x.e===e).length===count
+    &&[e.artist,...e.guests].every(n=>registry.has(resolveConcertArtist(n))&&fbRadarDataSource.matches[n]===resolveConcertArtist(n))
+  })
+ }""")
+ print('PASS three Razzmatazz rooms and Liceu, preserved IDs and distinct credits')
  print('PASS Apolo concert retains ID, links both acts and exports one calendar entry')
  assert p.evaluate("""()=>{
   const matches=fbRadarDataSource.events.filter(e=>e.artist==='Esmorga Fest 2027');
