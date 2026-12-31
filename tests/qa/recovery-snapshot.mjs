@@ -49,3 +49,25 @@ assert.deepEqual(await session.archived(first.oldEpoch),old);
 assert.equal((await (await session.current()).inspect()).queue.length,0);
 assert.equal(writes,0);
 console.log('PASS restored values, deletions, absent records, stale confirmation, archive, no replay');
+
+// An offline creation has no earlier remote row. A concurrent creation
+// after preview changes only the queue review, not snapshotDifferences.
+const current=await session.current();
+await current.stage({kind:'artist_preference',recordKey:'offline',payload:{rating:7},
+ reviewedRevision:'0'},{confirmed:true});
+const archived=await current.inspect();
+epoch=crypto.randomUUID();
+const pending=await session.preview();
+assert.equal(pending.review[0].status,'local_only');
+assert.deepEqual(pending.snapshotDifferences,[]);
+items.push(item('offline',8,4));
+const conflict=await session.preview();
+assert.equal(conflict.review[0].status,'conflict');
+assert.deepEqual(conflict.snapshotDifferences,[]);
+await assert.rejects(confirm(pending),/RECOVERY_STATE_CHANGED/);
+await assert.rejects(confirm({...conflict,review:[]}),/RECOVERY_STATE_CHANGED/);
+assert.equal((await session.status()).status,'recovery_required');
+assert.deepEqual((await confirm(conflict)).review,conflict.review);
+assert.deepEqual(await session.archived(pending.oldEpoch),archived);
+assert.equal(writes,0);
+console.log('PASS stale and omitted queue reviews rejected, conflict reviewed, original archived');

@@ -35,11 +35,13 @@ export function createRecoverySession({supabase,store,projectRef,accountId,getAc
    return {oldEpoch:s.saved,newEpoch:s.remote,review:reviewRecoveredQueue(old,fresh),
     snapshotDifferences:compareSnapshots(old,fresh)};
   },
-  async acknowledge({oldEpoch,newEpoch,snapshotDifferences=[],confirmed=false}={}){
+  async acknowledge({oldEpoch,newEpoch,review=[],snapshotDifferences=[],confirmed=false}={}){
    must(confirmed,'RECOVERY_CONFIRMATION_REQUIRED');
-   const reviewed=canonical(snapshotDifferences);
+   // New offline records may change from local-only to conflicting
+   // without changing any previously synchronized record.
+   const reviewed=canonical({review,snapshotDifferences});
    const p=await this.preview();
-   must(p.oldEpoch===oldEpoch&&p.newEpoch===newEpoch&&reviewed===canonical(p.snapshotDifferences),'RECOVERY_STATE_CHANGED');
+   must(p.oldEpoch===oldEpoch&&p.newEpoch===newEpoch&&reviewed===canonical({review:p.review,snapshotDifferences:p.snapshotDifferences}),'RECOVERY_STATE_CHANGED');
    await active();
    await meta(s=>{must(s.epoch===oldEpoch,'RECOVERY_STATE_CHANGED');s.history.push(oldEpoch);s.epoch=newEpoch;return {next:s,result:null}});
    return {status:'reviewed',review:p.review,snapshotDifferences:p.snapshotDifferences};
