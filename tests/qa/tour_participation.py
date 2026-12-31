@@ -43,6 +43,26 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   return p.evaluate("""n=>fbRadarListings.filter(e=>e.tourId==='tour-terminalviolence'&&[e.artist,...e.guests].includes(n)).map(e=>e.id)""",name)
  # A touring festival has its own feed and must not inflate the individual concert count.
  assert p.evaluate("!fbRadarListings.some(e=>e.kind==='festival')")
+ assert p.evaluate("""()=>{
+  const entries=fbArtistDates(),shred=entries.filter(x=>x.e.tourId==='tour-obscura');
+  if(shred.length!==195||new Set(shred.map(x=>x.key)).size!==5)return false;
+  const es=shred.filter(x=>x.e.country==='ES');
+  return es.length===20&&es.every(({e})=>e.doors==='17:30'&&!e.time&&new URL(e.sources[0]).hostname==='www.madnesslive.es')
+    && ['Obscura','Pestilence','Cryptic Shift','Thus','DVRK'].every(n=>{
+     const k=resolveConcertArtist(n),a=registry.get(k);
+     return !!a.country&&!!a.genre&&new Set(shred.filter(x=>x.key===k).map(x=>x.e.id)).size===39
+    })
+ }""")
+ p.set_viewport_size(dict(width=320,height=740))
+ for name,day in [('Pthumulhu','22'),('Sætaier','23')]:
+  p.evaluate('n=>{goArea("library");openArtist(resolveConcertArtist(n))}',name)
+  btn=p.locator('#band-page button[data-event="fb-070686a3be950b"]')
+  assert btn.count()==1 and btn.get_attribute('data-day')=='2027-01-'+day and day in btn.inner_text()
+  assert btn.evaluate("b=>b.scrollWidth<=b.clientWidth+1")
+  btn.focus();p.keyboard.press('Enter')
+  assert 'Catalonia Extreme Gathering' in host.locator('dialog[open]').inner_text()
+  p.keyboard.press('Escape')
+ p.set_viewport_size(dict(width=390,height=845))
  open_artist('Cryptic Shift')
  assert len(dates())==39
  host.locator('#tourCountry').select_option('ES')
