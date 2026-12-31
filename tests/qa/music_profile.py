@@ -172,7 +172,24 @@ def run_browser(assets,sql):
         assert b.evaluate("state.fbMusicProfile.genres")==["family:metal"]
         assert b.evaluate("globalPrefs('name:fleetwood mac').favorite")
         print("PASS new independent 320px mobile context inherits completed profile and favorite")
-        b.evaluate("""()=>{let p=fbProfile();return fbProfileSave(p,{...p,city:"Madrid"})}""")
+        # Editing is independent of onboarding. Switching sections never clears data.
+        card=b.locator(".fb-personal-profile")
+        assert "Fleetwood Mac" in card.inner_text() and "Barcelona" in card.inner_text()
+        card.locator(".fb-profile-fields button").nth(1).click()
+        assert b.locator(".fb-onboard-picks button").first.inner_text().startswith("Fleetwood Mac")
+        assert not b.locator(".fb-onboard-progress").count()
+        b.locator(".fb-onboard-picks button").first.click()
+        b.locator(".fb-profile-nav button").first.click()
+        assert b.locator(".fb-onboard-genres [aria-pressed=true]").inner_text()=="Metal"
+        assert b.evaluate("document.querySelector('#fb-dialog').scrollWidth<=document.querySelector('#fb-dialog').clientWidth+1")
+        b.get_by_role("button",name="Cancelar",exact=True).click()
+        assert b.evaluate("fbProfile().artists")==["name:fleetwood mac"]
+        card.locator(".fb-profile-fields button").nth(2).click()
+        b.locator(".fb-onboard input[placeholder='Escribe tu ciudad']").fill("Madrid")
+        b.get_by_role("button",name="Guardar cambios",exact=True).click()
+        assert b.evaluate("fbProfile().genres")==["family:metal"]
+        assert b.evaluate("fbProfile().artists")==["name:fleetwood mac"]
+        print("PASS 320px direct editing, navigation, cancel and single-section save")
         b.wait_for_function("document.querySelector('fb-account').shadowRoot.querySelector('span').textContent==='Sincronizado'")
         assert profile["data"]["city"]=="Madrid"
         pull(a);a.wait_for_function("state.fbMusicProfile.city==='Madrid'")

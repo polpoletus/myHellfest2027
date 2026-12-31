@@ -109,6 +109,11 @@ small{color:#ffd295;font-size:14px}
 <small role="alert"></small><aside></aside></section></details>`;
 const q=x=>root.querySelector(x),form=q('form'),status=(title,detail='')=>{
  if(title==='Sincronizado'&&!navigator.onLine){title='Sin conexión';detail='Se reintentará al recuperar la conexión.'}
+ const profileStatus=({'Perfil local':'local','Perfil pendiente':'pending','Sin conexión':'offline'})[title]||'';
+ if(host.dataset.profileStatus!==profileStatus){
+  host.dataset.profileStatus=profileStatus;
+  if(typeof fbProfileNotice==='function')fbProfileNotice(profileStatus)
+ }
  q('span').textContent=title;q('small').textContent=detail};
 const savedKey='festibolt.login.email.v1',emailField=form.elements.username,saveBox=q('#rememberLogin');
 function restoreChoice(){
