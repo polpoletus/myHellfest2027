@@ -148,6 +148,11 @@ def run_browser(assets,sql):
         assert pick.count()==1
         print("PASS keyboard focus, removal and search reset preserve artist choice")
         a.get_by_role("button",name="Continuar",exact=True).click()
+        a.locator(".fb-onboard input[type=text]").fill("Vila QA")
+        a.get_by_role("button",name="Continuar",exact=True).click()
+        assert a.locator("[data-profile-radius]").evaluate("s=>s===document.activeElement && s.getAttribute('aria-invalid')==='true'")
+        assert a.locator(".fb-area-choices button").count()==1
+        print("PASS unknown onboarding city does not silently select worldwide")
         a.locator(".fb-onboard input[placeholder='Escribe tu ciudad']").fill("Barcelona")
         a.locator(".fb-city-suggestions button").filter(has_text="Barcelona").first.click()
         a.get_by_role("button",name="Continuar",exact=True).click()
@@ -195,6 +200,20 @@ def run_browser(assets,sql):
         assert b.evaluate("document.querySelector('#fb-dialog').scrollWidth<=document.querySelector('#fb-dialog').clientWidth+1")
         b.get_by_role("button",name="Cancelar",exact=True).click()
         assert b.evaluate("fbProfile().artists")==["name:fleetwood mac"]
+        card.locator(".fb-profile-fields button").nth(2).click()
+        original=b.evaluate("fbProfile()")
+        b.locator(".fb-onboard input[type=text]").fill("Vila QA")
+        b.locator("[data-profile-radius]").select_option("50")
+        b.locator(".fb-profile-nav button").first.click()
+        b.get_by_role("button",name="Guardar cambios",exact=True).click()
+        assert b.locator("[data-profile-radius]").input_value()=="50"
+        assert b.evaluate("fbProfile()")==original
+        b.locator(".fb-area-choices button").first.click()
+        assert b.locator("[data-profile-radius]").input_value()=="country"
+        assert b.evaluate("fbProfile()")==original
+        b.get_by_role("button",name="Cancelar",exact=True).click()
+        assert b.evaluate("fbProfile()")==original
+        print("PASS no silent country fallback across tabs, explicit choice stays a draft until save")
         card.locator(".fb-profile-fields button").nth(2).click()
         b.locator(".fb-onboard input[placeholder='Escribe tu ciudad']").fill("Madrid")
         b.get_by_role("button",name="Guardar cambios",exact=True).click()
