@@ -114,7 +114,7 @@ small{color:#ffd295;font-size:14px}
 <small role="alert"></small><aside></aside></section></details>`;
 const q=x=>root.querySelector(x),form=q('form'),status=(title,detail='')=>{
  if(title==='Sincronizado'&&!navigator.onLine){title='Sin conexión';detail='Se reintentará al recuperar la conexión.'}
- const profileStatus=({'Perfil local':'local','Perfil pendiente':'pending','Sin conexión':'offline'})[title]||'';
+ const profileStatus=({'Perfil en edición':'editing','Perfil local':'local','Perfil pendiente':'pending','Sin conexión':'offline'})[title]||'';
  if(host.dataset.profileStatus!==profileStatus){
   host.dataset.profileStatus=profileStatus;
   if(typeof fbProfileNotice==='function')fbProfileNotice(profileStatus)
@@ -413,8 +413,23 @@ async function profileRPC(name,args={}){
  return readProfileReceipt(result,name==='save')
 }
 function rememberProfile(r){localStorage.setItem(profileKey,JSON.stringify({revision:r.revision,data:r.data,stamp:reviewedRestoreStamp}))}
+let deferredProfileGeneration=null;
+function resumeProfileSync(){
+ const generation=deferredProfileGeneration;
+ deferredProfileGeneration=null;
+ // Read again under the normal sync lock. Never replay a buffered response.
+ if(generation===authGeneration&&ready&&!closing&&navigator.onLine)void sync()
+}
 function applyProfile(remote){
  if(sameProfile(currentProfile(),remote))return;
+ // Preserve the editor's base and the last common revision until Save or Cancel.
+ const editor=document.querySelector('#fb-dialog[open] .fb-onboard');
+ if(editor){
+  deferredProfileGeneration=authGeneration;
+  editor.closest('dialog').addEventListener('close',resumeProfileSync,{once:true});
+  fbProfileNotice('editing',editor.querySelector('.fb-edit-notice'));
+  throw Error('PROFILE_EDITING')
+ }
  applying=true;
  try{if(!fbCommit({},[{p:['fbMusicProfile'],v:remote??fbProfileEmpty()}]))throw Error('profile storage');dirty=true}finally{applying=false}
 }
@@ -630,6 +645,8 @@ window.fbCloudJournalCommitted=(journalId,steps,intent)=>{
   catch{captureGate();return}
  }else if(steps.some(({p})=>p[0]==='fbMusicProfile'))status('Guardando…');
  else return;
+ // Saving already schedules a fresh read. Only Cancel needs a close-triggered sync.
+ if(steps.some(({p})=>p[0]==='fbMusicProfile'))deferredProfileGeneration=null;
  void sync();
 };
 // Explicit first-device review of an existing local choice (no new journal edit).
@@ -768,6 +785,9 @@ async function cycle(g,activeEngine){
   if(!still())return;
   if(!navigator.onLine||e.message==='offline'){status('Sin conexión','Se reintentará al recuperar la conexión.');return}
   profileReady=false;
+  if(e.message==='PROFILE_EDITING'){
+   status('Perfil en edición');return
+  }
   if(e.message==='PROFILE_DRAFT'){
    status('Perfil pendiente',fbX('Revisa y guarda tu perfil musical en Inicio.','Review and save your music profile on Home.','Vérifiez et enregistrez votre profil musical dans Accueil.','Revisa i desa el perfil musical a Inici.'));
    return

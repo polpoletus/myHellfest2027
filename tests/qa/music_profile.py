@@ -358,6 +358,58 @@ def run_browser(assets,sql):
         d.get_by_role("button",name="Usar perfil de la nube").click();ready(d)
         assert d.evaluate("fbProfile()")==profile["data"] and profile["revision"]==rev
         print("PASS unfinished profile survives hydration, reload and Escape; review precedes explicit cloud choice")
+        if sql is None:
+            # Delay only the profile response, leaving the rest of the app interactive.
+            for lang,width,cancel in [('es',320,False),('en',1280,True),('fr',390,False),('ca',360,True)]:
+                p=browser.new_page(locale=lang,viewport={'width':width,'height':820})
+                p.context.route('**/*',mock)
+                p.on("pageerror",lambda e: errors.append(str(e)))
+                p.on("dialog",lambda d:(errors.append(d.message),d.dismiss()))
+                p.set_default_timeout(16000)
+                profile.update(revision='1',data=dict(done=True,artists=['name:fleetwood mac'],genres=['family:metal'],city='Barcelona',country='ES',radius='250'))
+                p.add_init_script('localStorage.setItem("festibolt.language.v1","'+lang+'")')
+                p.goto(base,wait_until='domcontentloaded')
+                p.locator('fb-account input').first.fill('tester@example.invalid')
+                p.locator('fb-account input[type=password]').fill('synthetic')
+                p.locator('fb-account form button').click()
+                p.wait_for_function("fbProfile().city==='Barcelona'")
+                p.evaluate("""()=>{
+                 const original=window.fetch;
+                 window.fetch=async(...args)=>{
+                  const response=await original(...args);
+                  if(String(args[0]).endsWith('festibolt_music_profile_get')&&!window.releaseRead)
+                   await new Promise(resolve=>window.releaseRead=resolve);
+                  return response
+                 }
+                }""")
+                profile.update(revision='2',data=dict(profile['data'],genres=['family:rock']))
+                pull(p);p.wait_for_function("typeof window.releaseRead==='function'")
+                p.locator('.fb-profile-fields button').nth(2).press('Enter')
+                city=p.locator('.fb-onboard input[type=text]')
+                city.fill('Madrid')
+                p.evaluate('window.releaseRead()')
+                p.wait_for_function("document.querySelector('fb-account').dataset.profileStatus==='editing'")
+                assert p.evaluate("fbProfile().genres[0]")=="family:metal" and city.input_value()=="Madrid"
+                notice=p.locator('.fb-edit-notice[role=status]').inner_text()
+                assert notice.startswith(dict(es="Hay cambios",en="Cloud changes",fr="Des modifications",ca="Hi ha canvis")[lang]),notice
+                assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                if cancel:profile.update(revision='3',data=dict(profile['data'],genres=['family:pop']))
+                if cancel:p.keyboard.press("Escape")
+                else:p.locator('.fb-onboard-next').click()
+                if cancel:
+                    p.wait_for_function("fbProfile().genres[0]==='family:pop'")
+                    assert profile['data']['city']=='Barcelona'
+                else:
+                    merge=p.locator('fb-account [data-sync-choice=merge]')
+                    merge.wait_for()
+                    assert p.evaluate('fbProfile().city')=='Madrid' and profile['revision']=='2'
+                    merge.click()
+                    p.wait_for_function("fbProfile().genres[0]==='family:rock'")
+                    assert profile['data']['city']=='Madrid'
+                assert p.evaluate('fbProfile()')==profile['data'] and profile['revision']=='3'
+                assert profile['data']['artists']==['name:fleetwood mac']
+                print("PASS delayed cloud read during profile edit",lang,width,"cancel" if cancel else "merge")
+                p.close()
         assert not errors,errors
         browser.close()
         server.shutdown()
