@@ -74,6 +74,23 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  click('close')
  print('PASS Badalona one festival, nine unique library links, conflicting credit withheld',flush=True)
  assert p.evaluate("""()=>{
+  const matches=fbRadarDataSource.events.filter(e=>e.artist==='Esmorga Fest 2027');
+  const e=matches[0],credits=e.guests.map(resolveConcertArtist);
+  const links=fbArtistDates('2027-02-12').filter(x=>x.e===e);
+  return matches.length===1&&e.city==='Sarria'&&e.kind==='festival'&&!e.venue&&!e.time&&
+   e.date==='2027-02-12'&&e.end==='2027-02-13'&&e.guests.length===13&&new Set(credits).size===13&&
+   credits.every((k,i)=>registry.has(k)&&fbRadarDataSource.matches[e.guests[i]]===k)&&
+   links.length===1&&links[0].key==='name:mono'&&links[0].day===e.date&&
+   !fbArtistDates('2027-02-13').some(x=>x.e===e)&&!fbRadarListings.includes(e)&&
+   e.sources.every(url=>new URL(url).protocol==='https:')
+ }""")
+ host.evaluate('el=>el.openEvent("fb-ac8f2ce519f6f0")')
+ assert detail.locator('[data-a^="artist:"]').count()==13
+ assert all(x in detail.inner_text() for x in ('Sarria','Menina','Pálida + Sabela Guevara')) and 'Por verificar' in detail.inner_text()
+ assert not detail.locator('a[href*="google.com/maps"]').count()
+ click('close')
+ print('PASS Esmorga Fest, 13 linked credits and one debut pending identification, one verified artist day, no guessed venue')
+ assert p.evaluate("""()=>{
   const stops=fbRadarListings.filter(e=>e.tourId==="tour-editors");
   const guest=registry.get(resolveConcertArtist('Big Sleep'));
   const gigs=fbRadarListings.filter(e=>e.city==="Barcelona"&&e.artist==="Cala Vento"&&e.date.startsWith("2027-01"));

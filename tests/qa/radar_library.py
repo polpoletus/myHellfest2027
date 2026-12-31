@@ -37,7 +37,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  resolveConcertArtist('Heavensgate')!==resolveConcertArtist("Heaven's Gate"),new Set(['Airbag','Airbag (España)','Airbag (Noruega)'].map(resolveConcertArtist)).size]
  }""")
  print('Audit',audit,flush=True)
- assert audit==[951,1877,567,0,8858,385,206,0,True,3]
+ assert audit==[951,1877,567,0,8868,385,206,0,True,3]
  def event(name):
   p.evaluate("""name=>document.querySelector('#fb-showradar').openEvent(fbRadarListings.find(e=>e.artist===name&&e.city!=='Madrid').id)""",name)
   host.locator("dialog [data-a^='draft:']").click()
