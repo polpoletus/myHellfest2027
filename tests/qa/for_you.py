@@ -34,6 +34,25 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  if(!fbProfileSave(prev,{...prev,done:true,city:'Barcelona',country:'ES',radius:'50',artists:[resolveConcertArtist(e.guests[0])],genres:['family:metal']}))throw Error('profile');
  goArea('home');return e
  }""")
+ assert p.evaluate("""()=>{
+  const profile={...fbProfile(),city:"Mollet del Vallès",country:"ES",radius:"50"};
+  const events=fbRadarListings.filter(e=>e.date>=travelToday());
+  const saved=concerts.length;
+  try{
+   for(const e of events)concerts.push({id:"showradar-"+e.id,city:e.city,venue:e.venue,date:e.date,title:e.artist,artists:[],status:"ticket"});
+   for(const radius of ["50","250","country","europe","world"]){
+    const v={...profile,radius},expected=events.filter(e=>fbProfileLocationMatches(v,e.country,fbProfileDistance(v,e.coords),e.city)).map(e=>"showradar-"+e.id);
+    const actual=fbProfileConcerts(v).map(r=>r.c.id);
+    if(!expected.length||actual.length!==expected.length||expected.some(id=>!actual.includes(id)))return false;
+   }
+   const local=fbProfileConcerts(profile).find(r=>r.c.city==="Viladecans").c;
+   local.city="Madrid";
+   concerts.push({...local,id:"manual",city:"Barcelona"});
+   const ids=fbProfileConcerts(profile).map(r=>r.c.id);
+   return !ids.includes(local.id)&&ids.includes("manual")
+  }finally{concerts.splice(saved)}
+ }""")
+ print('PASS saved concerts match discovery across five scopes and respect city edits',flush=True)
  card=p.locator('.fb-concert-picks');card.wait_for()
  print(card.inner_text(),flush=True)
  assert event['guests'][0] in card.inner_text()
