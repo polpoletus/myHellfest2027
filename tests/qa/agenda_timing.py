@@ -74,6 +74,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
     state.events.qa.b.priority='maybe';
     return !fbAgendaClash(f,'')&&fbShowRadarSaved().length===3
   }""")
+  assert p.evaluate("fbShowRadarSave('fb-1ed0872fce0532',true)")
+  p.evaluate("renderAgenda()")
+  udo=gigs.filter(has=p.locator('.ma-event-copy strong').filter(has_text='U.D.O.')).locator('.ma-timing')
+  assert '19:00' in udo.inner_text() and dict(es='Inicio pendiente',en='Start pending',fr='Début à confirmer',ca='Inici pendent')[lang] in udo.inner_text()
+  assert gigs.count()==3
   print('PASS',lang,width,'separate sessions, personal edits, calendar, overnight, missing times')
   p.close()
  assert not errors,errors

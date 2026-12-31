@@ -91,6 +91,22 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert ics.count('BEGIN:VEVENT')==1 and all(v in ics for v in ('20270108','BAGDAD!','Los Enemigos','Principal 21:00','Sala Apolo'))
  assert detail.locator('[data-a="draft:fb-26ea99309083be"]').is_visible()
  click('close')
+ assert p.evaluate("""()=>{
+  const stops=fbRadarListings.filter(e=>e.tourId==='tour-udo');
+  const tour=fbRadarDataSource.tours.find(t=>t.id==='tour-udo');
+  const dates=fbArtistDates('2026-12-31');
+  return tour.named&&tour.title==='Triple Anniversary Tour 2027'&&stops.length===4
+   &&tour.events.join()===stops.map(e=>e.id).join()&&stops.every((e,i)=>
+    e.city===['Barcelona','Madrid','Villava','Sevilla'][i]&&e.date==='2027-01-'+[23,24,25,27][i]
+    &&e.venue===['Sala Apolo','Revi Live','Totem','Custom'][i]&&e.doors==='19:00'&&!e.time&&!e.mainTime
+    &&e.tour===tour.title&&e.guests.join()==='Striker'&&new URL(e.sources[0]).hostname==='www.madnesslive.es'
+    &&e.sources[1]==='https://www.udo-online.com/tourdates.html'
+    &&dates.filter(d=>d.e===e).map(d=>d.key).join()==='name:u.d.o.,name:striker')
+ }""")
+ click('tour:tour-udo')
+ assert host.locator('#tourDates .event').count()==4
+ click('close')
+ print('PASS U.D.O. and Striker, four Spanish shows, doors only')
  print('PASS Apolo concert retains ID, links both acts and exports one calendar entry')
  assert p.evaluate("""()=>{
   const matches=fbRadarDataSource.events.filter(e=>e.artist==='Esmorga Fest 2027');
