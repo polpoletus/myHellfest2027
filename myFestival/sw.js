@@ -1,5 +1,5 @@
 /* FestiBolt offline shell. Only same-origin app assets are cached, never maps or tickets. */
-const BUILD="season-20261231-10", ROOT=new URL("./",self.location.href);
+const BUILD="season-20261231-11", ROOT=new URL("./",self.location.href);
 // CacheStorage is origin-wide: isolate versions for each installed path.
 const SCOPE_PREFIX="festibolt-scope:"+encodeURIComponent(ROOT.pathname)+":", LEGACY_PREFIX="festibolt-";
 const CACHE=SCOPE_PREFIX+BUILD;
@@ -59,10 +59,10 @@ async function fallback(){
  // Legacy names may contain another scope. Read only entries validated against this ROOT.
  for(const name of others){const c=await complete(name,cacheBuild(name));if(c)return c}return null
 }
-self.addEventListener("install",event=>event.waitUntil((async()=>{
+async function fillShell(){
  // Do not touch the previous shell, or an already complete copy of this build.
  if(!await complete(CACHE,BUILD)){
-  const responses=[];for(const url of FILES){const fresh=new URL(url);fresh.searchParams.set("fb-build",BUILD);const r=await fetch(new Request(fresh,{cache:"no-store"}));if(r.status!==200)throw Error("Recurso de la versión no disponible");if(url.endsWith(".js")&&!/javascript|ecmascript/i.test(r.headers.get("content-type")||""))throw Error("Módulo no disponible");
+  const responses=[];for(const url of FILES){const fresh=new URL(url);fresh.searchParams.set("fb-build",BUILD);const r=await fetch(new Request(fresh,{cache:"no-store"}));if(r.redirected||r.status!==200)throw Error("Recurso de la versión no disponible");if(url.endsWith(".js")&&!/javascript|ecmascript/i.test(r.headers.get("content-type")||""))throw Error("Módulo no disponible");
   const body=await r.arrayBuffer();responses.push(new Response(body,{headers:{"Content-Type":r.headers.get("content-type")||"application/octet-stream"}}))}
   if(responses.some(r=>!r.ok)||await indexBuild(responses[0])!==BUILD)throw Error("La versión aún no está publicada completa");
   if(!await validModules(responses,EXPECTED_JS))throw Error("Módulo incompleto o de otra versión");
@@ -72,6 +72,19 @@ self.addEventListener("install",event=>event.waitUntil((async()=>{
   await c.put(META,new Response(JSON.stringify({build:BUILD,modules:EXPECTED_JS,savedAt:new Date().toISOString()}),{headers:{"Content-Type":"application/json"}}));
   if(!await complete(CACHE,BUILD))throw Error("Copia incompleta");
  }
+}
+let filling=null;
+function ensureShell(){
+ if(!filling)filling=fillShell().finally(()=>{filling=null});
+ return filling
+}
+self.addEventListener("message",event=>{
+ if(event.data?.type!=="FESTIBOLT_REPAIR"||event.data.build!==BUILD||!event.ports[0])return;
+ // An update check alone never reinstalls an unchanged worker.
+ event.waitUntil(ensureShell().then(()=>event.ports[0].postMessage(BUILD),()=>event.ports[0].postMessage(null)))
+});
+self.addEventListener("install",event=>event.waitUntil((async()=>{
+ await ensureShell();
  await self.skipWaiting();
 })()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
