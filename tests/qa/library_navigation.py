@@ -42,6 +42,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  synced()
  p.evaluate('goArea("library")')
  assert p.evaluate("fbActiveTours().has('name:tabu') && !fbActiveTours().has('name:shakra')")
+ assert p.evaluate("resolveConcertArtist('Saetaier')==='name:sætaier'")
+ for spelling in ('Saetaier','Sætaier'):
+  p.locator('.lb-search input').fill(spelling)
+  assert p.locator('.lb-shell').get_by_text('Sætaier',exact=True).count()==1
+ p.locator('.lb-search input').fill('')
  p.locator('.lb-filters select[aria-label="Colección"]').select_option('tour')
  assert p.locator('.lb-tour').count()>0
  p.locator('.lb-search input').fill('Mastodon')

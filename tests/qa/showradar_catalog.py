@@ -55,6 +55,24 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   })
  }""")
  print('PASS official Spain dates and times, unique links and tours, pending Madrid time preserved',flush=True)
+ assert p.evaluate("""()=>{
+  const d=fbRadarDataSource, shows=d.events.filter(e=>e.city==="Badalona"&&e.venue==="Dos Rombos"&&e.date<="2027-01-23"&&(e.end||e.date)>="2027-01-22");
+  const e=shows[0];
+  return shows.length===1 && e.id==="fb-070686a3be950b" && e.kind==="festival" && e.status==="listed"
+   && e.date==="2027-01-22" && e.end==="2027-01-23" && !e.time && e.doors==="19:30"
+   && e.sources.map(s=>new URL(s).hostname).join(",")==="cataloniaextreme.com,dosrombos.club"
+   && e.guests.length===9 && new Set(e.guests.map(resolveConcertArtist)).size===9
+   && e.guests.every(n=>{
+    const k=resolveConcertArtist(n),a=registry.get(k);
+    return d.matches[n]===k && a?.name===n && !!a.country && !!a.genre
+   }) && !e.guests.some(n=>["Between The Frost","Leviathan A.C."].includes(n))
+ }""")
+ host.evaluate('el=>el.openEvent("fb-070686a3be950b")')
+ detail=host.locator('dialog[open]')
+ assert detail.locator('[data-a^="artist:"]').count()==9
+ assert all(x in detail.inner_text() for x in ["Sætaier","Pthumulhu","19:30","45,36","pendiente de contraste"])
+ click('close')
+ print('PASS Badalona one festival, nine unique library links, conflicting credit withheld',flush=True)
  click('tour:tour-ironmaiden')
  assert host.locator('#tourDates .event').count()==16
  assert 'Más cerca de' not in host.locator('dialog .details').inner_text()
