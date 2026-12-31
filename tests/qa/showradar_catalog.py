@@ -32,7 +32,21 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  def click(a):host.locator('[data-a="'+a+'"]').first.click()
  def count():return int(host.locator('#body .meta strong').first.inner_text().split()[0])
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
- click('tab:all');assert count()==961;host.locator('#scope').select_option('city');assert count()==225;click('genre:Pop')
+ click('tab:all');assert count()==962;host.locator('#scope').select_option('city');assert count()==226
+ click('genre:Folk')
+ assert count()==1 and 'Rodrigo Cuevas' in host.locator('#body').inner_text()
+ assert p.evaluate("""()=>{
+  const key='name:rodrigo cuevas',shows=fbRadarListings.filter(e=>resolveConcertArtist(e.artist)===key);
+  const e=shows[0];
+  return shows.length===1&&fbRadarDataSource.matches[e.artist]===key&&registry.get(key)?.name===e.artist&&
+   e.date==='2027-07-01'&&e.city==='Barcelona'&&e.venue==='Poble Espanyol · Plaça Major'&&
+   !e.guests.length&&!e.doors&&e.time==='21:30'&&fbConcertUTC(e)==='20270701T193000Z'&&
+   e.verifiedAt==='2026-12-31'&&e.sources.length===3&&e.sources.every(u=>new URL(u).protocol==='https:')&&
+   e.sources.map(u=>new URL(u).hostname).join()=== 'www.theproject.es,poble-espanyol.com,barts.cat'&&
+   fbArtistDates(e.date).filter(x=>x.e===e&&x.key===key&&x.day===e.date).length===1
+ }""")
+ print('PASS Folk filter, Rodrigo Cuevas existing artist, unique Barcelona date and summer time')
+ click('genre:Pop')
  assert count()==5 and 'Angèle' in host.locator('#body').inner_text()
  assert p.evaluate("""()=>{
   const data=fbRadarDataSource,dates=fbArtistDates('2026-12-31');
@@ -55,7 +69,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  host.locator('#q').fill('Angele')
  assert count()==1
  assert p.evaluate("()=>{const events=fbRadarListings.filter(e=>resolveConcertArtist(e.artist)==='name:angèle'&&e.date==='2027-04-28');\n return registry.has('name:angèle')&&events.length===1&&events[0].venue==='Sant Jordi Club'&&events[0].time==='21:00'&&!events[0].guests.length&&events[0].sources.length===2}")
- host.locator('#q').fill('');click('genre:Metal');assert count()==67;host.locator('#scope').select_option('prov');assert count()==87;print('PASS 961 global, 225 Barcelona, 67 Barcelona metal, 87 provincial metal',flush=True)
+ host.locator('#q').fill('');click('genre:Metal');assert count()==67;host.locator('#scope').select_option('prov');assert count()==87;print('PASS 962 global, 226 Barcelona, 67 Barcelona metal, 87 provincial metal',flush=True)
  click('tab:tour');assert count()==91;click('more')
  assert p.evaluate("""()=>{
   const data=fbRadarDataSource, shows=[
@@ -222,4 +236,4 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  for width in [320,390,800,1280]:
   p.set_viewport_size({'width':width,'height':850});assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
  print('PASS 4 viewport widths',flush=True)
- p.context.set_offline(True);click('tab:all');assert count()==961;click('tab:tour');assert count()==91;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
+ p.context.set_offline(True);click('tab:all');assert count()==962;click('tab:tour');assert count()==91;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
