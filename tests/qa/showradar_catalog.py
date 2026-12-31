@@ -88,6 +88,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert all(x in detail.inner_text() for x in ('BAGDAD!', '19:30', '20:00', '21:00'))
  with p.expect_download() as job:click('ics:fb-26ea99309083be')
  ics=job.value.path().read_text().replace('\n ','')
+ assert 'DTSTART:20270108T190000Z' in ics and 'STATUS:TENTATIVE' in ics and 'TRANSP:TRANSPARENT' in ics
  assert ics.count('BEGIN:VEVENT')==1 and all(v in ics for v in ('20270108','BAGDAD!','Los Enemigos','Principal 21:00','Sala Apolo'))
  assert detail.locator('[data-a="draft:fb-26ea99309083be"]').is_visible()
  click('close')

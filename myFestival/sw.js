@@ -1,5 +1,5 @@
 /* FestiBolt offline shell. Only same-origin app assets are cached, never maps or tickets. */
-const BUILD="season-20261231-13", ROOT=new URL("./",self.location.href);
+const BUILD="season-20261231-14", ROOT=new URL("./",self.location.href);
 // CacheStorage is origin-wide: isolate versions for each installed path.
 const SCOPE_PREFIX="festibolt-scope:"+encodeURIComponent(ROOT.pathname)+":", LEGACY_PREFIX="festibolt-";
 const CACHE=SCOPE_PREFIX+BUILD;
@@ -19,7 +19,7 @@ async function indexBuild(r){
 }
 // Generated from the JS shipped with this worker. Never trust a checksum supplied by a download.
 const EXPECTED_JS={
-  "showradar.js": "ea085f43834eac9083a4c17d225494284575a6fa2c475de788f7f3dea8bc96db",
+  "showradar.js": "598f7ce6da65369d835211d4e5609aefc5d35a8ad08453751ebf04f0e03d4bbb",
   "sync-engine.js": "3c5a9f58e71c43f3e0d80547819d9684530201f8d1793a85dc483facd6e4fd41",
   "import-outbox.js": "704fbfd2612b0ed17f8ebc72c1d2c9063ee8815dc125b6b8e7adfa5b78b004e0",
   "account.js": "7bca75e74767c762fd73488a2a812460abcc183868ef89632642fec69d26b47b",
