@@ -453,7 +453,16 @@ async function syncMusicProfile(rows,aside,blocked){
  // A connection can drop during an earlier pull or the profile read.
  // Keep local edits and any pending conflict choice until the next online cycle.
  if(!navigator.onLine)throw Error('offline');
+ // An unfinished backup is not an empty device. Never send done:false
+ // to the backend or hydrate over it, including during an in-flight read.
+ const checkDraft=()=>{
+  if(fbProfileDraft(fbFreshLocal(key,state).fbMusicProfile)){
+   profileDecision=null;throw Error('PROFILE_DRAFT')
+  }
+ };
+ checkDraft();
  const local=currentProfile(),remote=await profileRPC('get');
+ checkDraft();
  if(!navigator.onLine)throw Error('offline');
  if(!sameProfile(currentProfile(),local)){rerun=true;blocked.add('music-profile');return true}
  profileReady=true;
@@ -759,6 +768,10 @@ async function cycle(g,activeEngine){
   if(!still())return;
   if(!navigator.onLine||e.message==='offline'){status('Sin conexión','Se reintentará al recuperar la conexión.');return}
   profileReady=false;
+  if(e.message==='PROFILE_DRAFT'){
+   status('Perfil pendiente',fbX('Revisa y guarda tu perfil musical en Inicio.','Review and save your music profile on Home.','Vérifiez et enregistrez votre profil musical dans Accueil.','Revisa i desa el perfil musical a Inici.'));
+   return
+  }
   // Compatibility with deployments that have not installed the optional profile RPC.
   // Never claim full profile synchronization; keep the local onboarding usable.
   if(e.message==='HTTP 404'){

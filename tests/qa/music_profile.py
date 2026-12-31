@@ -338,6 +338,26 @@ def run_browser(assets,sql):
         ready(c)
         assert c.evaluate("state.fbMusicProfile.city")=="Bilbao" and profile["revision"]==rev
         print("PASS first device with conflicting pre-existing profile gets explicit choice; no write on cloud choice")
+        # Restored local data can be valid without the completed-onboarding flag.
+        d=newpage(320)
+        assert d.evaluate("""()=>{const p=fbProfile();return fbProfileSave(p,{...p,done:false,city:"París",country:"FR",genres:["family:rock"],artists:["name:fleetwood mac"]})}""")
+        draft=d.evaluate("fbProfile()")
+        d.reload(wait_until="domcontentloaded")
+        login(d)
+        d.locator("fb-account span").filter(has_text="Perfil pendiente").wait_for()
+        assert not d.locator("dialog[open]").count()
+        assert d.evaluate("fbProfile()")==draft and profile["revision"]==rev
+        assert 'Perfil sin terminar' in d.locator('.fb-personal-profile').inner_text()
+        edit=d.locator(".fb-profile-head button")
+        edit.press("Enter");d.keyboard.press("Escape")
+        assert d.evaluate("fbProfile()")==draft and profile["revision"]==rev
+        edit.press("Enter");d.locator(".fb-onboard-next").click()
+        pull(d)
+        d.get_by_role("button",name="Usar perfil de la nube").wait_for()
+        assert d.evaluate("fbProfile()")==dict(draft,done=True) and profile["revision"]==rev
+        d.get_by_role("button",name="Usar perfil de la nube").click();ready(d)
+        assert d.evaluate("fbProfile()")==profile["data"] and profile["revision"]==rev
+        print("PASS unfinished profile survives hydration, reload and Escape; review precedes explicit cloud choice")
         assert not errors,errors
         browser.close()
         server.shutdown()
