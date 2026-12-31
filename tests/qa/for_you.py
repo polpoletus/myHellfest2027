@@ -28,6 +28,16 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  p=b.new_page(viewport={'width':390,'height':845},timezone_id='Europe/Madrid',locale='es-ES'); p.clock.set_fixed_time('2026-12-29T07:00:00Z');p.set_default_timeout(12000);p.on('pageerror',lambda e:errors.append(str(e)));p.context.route('**/*',intercept)
  p.goto(base,wait_until='domcontentloaded');assert not p.locator('main').first.is_visible();p.locator('fb-account form button').wait_for();p.get_by_placeholder('Correo de FestiBolt').fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('fb-account span').filter(has_text='Perfil local').wait_for();
  if p.locator('dialog[open]').count():p.keyboard.press('Escape')
+ assert p.evaluate("""()=>{
+  const events=fbRadarListings.filter(e=>e.artist==="Bulsara"&&e.date>"2026-12-31");
+  const plan={name:"QA",kind:"concert",start:events[0].date,end:events[0].date,status:"ticket"};
+  const pick=(plans,saved=[])=>fbConcertPicks(events,fbProfile(),new Set([resolveConcertArtist("Bulsara")]),new Set(saved),[],()=>true,1,plans)[0].event.id;
+  const [a,b]=events;
+  return pick([])===a.id&&pick([plan])===b.id&&pick([plan],[a.id])===a.id&&
+   pick([{...plan,status:"interested"}])===a.id&&pick([{...plan,status:"ticketPending"}])===a.id&&
+   pick([{...plan,kind:"festival",start:"2027-01-08",end:"2027-01-10"}])===b.id
+ }"""),"free tour date should beat same artist on occupied day"
+ print('PASS free dates within same priority, saved choice, festival and pending days')
  event=p.evaluate("""()=>{
  const e=fbRadarListings.find(e=>e.city==='Barcelona'&&e.guests.length&&e.date>travelToday());
  const prev=fbProfile();
@@ -70,6 +80,23 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert card.count()==0
  p.evaluate("goArea('concerts')")
  assert host.locator('#featured').inner_text()==''
+ p.evaluate("""()=>{
+   const v=fbProfile();
+   if(!fbProfileSave(v,{...v,city:"Barcelona",country:"ES",radius:"50",done:true,artists:[resolveConcertArtist("Alison Darwin")],genres:[]}))throw Error('profile');
+   const e=fbRadarListings.find(e=>e.artist==="Mikel Erentxun"&&e.date==="2027-01-15");
+   concerts=[{id:"mock",date:e.date,title:"QA",artists:[],status:"going"},
+     {id:"showradar-"+e.id,title:e.artist,date:e.date,city:e.city,venue:e.venue,artists:[resolveConcertArtist(e.artist)],status:"ticket"}];
+   goArea("home")
+ }""")
+ p.context.set_offline(True)
+ pick=p.locator('.fb-concert-picks [data-event="fb-b7934e4d931e85"]')
+ assert 'Empieza a la misma hora que Mikel Erentxun' in pick.inner_text() and '20:30' in pick.inner_text()
+ assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+ p.evaluate("concerts[1].venue='otra';renderHome()")
+ assert 'Empieza a la misma hora que' not in pick.inner_text() and 'QA' in pick.inner_text()
+ pick.focus();p.keyboard.press("Enter")
+ assert 'Alison Darwin' in p.locator('#fb-showradar dialog[open]').inner_text()
+ print('PASS simultaneous starts, fallback after edit and offline keyboard navigation')
  assert not errors,errors
  print('PASS support, toggle, deep link, same day, unknown location')
  b.close()

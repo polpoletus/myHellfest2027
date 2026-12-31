@@ -1,5 +1,5 @@
 /* FestiBolt offline shell. Only same-origin app assets are cached, never maps or tickets. */
-const BUILD="season-20261231-14", ROOT=new URL("./",self.location.href);
+const BUILD="season-20261231-15", ROOT=new URL("./",self.location.href);
 // CacheStorage is origin-wide: isolate versions for each installed path.
 const SCOPE_PREFIX="festibolt-scope:"+encodeURIComponent(ROOT.pathname)+":", LEGACY_PREFIX="festibolt-";
 const CACHE=SCOPE_PREFIX+BUILD;
