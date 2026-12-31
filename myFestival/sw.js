@@ -19,7 +19,7 @@ async function indexBuild(r){
 }
 // Generated from the JS shipped with this worker. Never trust a checksum supplied by a download.
 const EXPECTED_JS={
-  "showradar.js": "efa0b0c68e256140ec36791de7ae8001b670813502287ad0d7860810cb612f8c",
+  "showradar.js": "b88155936e36f515ccba654ec52c64c809f3f8e371749ab90a5844f5e3a1f6f3",
   "sync-engine.js": "3c5a9f58e71c43f3e0d80547819d9684530201f8d1793a85dc483facd6e4fd41",
   "import-outbox.js": "704fbfd2612b0ed17f8ebc72c1d2c9063ee8815dc125b6b8e7adfa5b78b004e0",
   "account.js": "1cff4da6f262d262557b41e68260d2d8bd21ed8977166f618906b4fae7e12ca2",

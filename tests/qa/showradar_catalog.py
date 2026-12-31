@@ -39,6 +39,22 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert p.evaluate("()=>{const events=fbRadarListings.filter(e=>resolveConcertArtist(e.artist)==='name:angèle'&&e.date==='2027-04-28');\n return registry.has('name:angèle')&&events.length===1&&events[0].venue==='Sant Jordi Club'&&events[0].time==='21:00'&&!events[0].guests.length&&events[0].sources.length===2}")
  host.locator('#q').fill('');click('genre:Metal');assert count()==67;host.locator('#scope').select_option('prov');assert count()==87;print('PASS 946 global, 220 Barcelona, 67 Barcelona metal, 87 provincial metal',flush=True)
  click('tab:tour');assert count()==88
+ assert p.evaluate("""()=>{
+  const data=fbRadarDataSource, shows=[
+   ['Dead Poet Society','2027-01-23','Madrid','Sala Wagon','20:30','www.livenation.es'],
+   ['Dead Poet Society','2027-01-24','Barcelona','Razzmatazz 2','20:30','www.salarazzmatazz.com'],
+   ['The Warning','2027-03-09','Madrid','Palacio Vistalegre',null,'www.palaciovistalegre.com'],
+   ['The Warning','2027-03-10','Barcelona','Sant Jordi Club','20:30','palausantjordi.barcelona']
+  ];
+  return shows.every(([artist,date,city,venue,time,domain])=>{
+   const hits=fbRadarListings.filter(e=>e.date===date&&e.city===city&&resolveConcertArtist(e.artist)===resolveConcertArtist(artist));
+   const e=hits[0];
+   return hits.length===1 && registry.has(resolveConcertArtist(artist)) && e.venue===venue && (e.time||null)===time
+    && new URL(e.sources[0]).hostname===domain && new Set(e.sources).size===e.sources.length
+    && data.tours.filter(t=>t.events.includes(e.id)).length===1
+  })
+ }""")
+ print('PASS official Spain dates and times, unique links and tours, pending Madrid time preserved',flush=True)
  click('tour:tour-ironmaiden')
  assert host.locator('#tourDates .event').count()==16
  assert 'Más cerca de' not in host.locator('dialog .details').inner_text()
