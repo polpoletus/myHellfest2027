@@ -33,6 +33,22 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  def count():return int(host.locator('#body .meta strong').first.inner_text().split()[0])
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
  click('tab:all');assert count()==962;host.locator('#scope').select_option('city');assert count()==226
+ assert p.evaluate("""()=>{
+  const days=fbArtistDates('2027-01-01');
+  return [
+   ['fb-632f8e30a4c4c7','name:larkin poe','Barcelona','Paral·lel 62','19:00','20270507T183000Z','paral-lel62.cat'],
+   ['fb-cc70df68500f06','name:larkin poe','Girona','Auditori de Girona',undefined,'20270508T180000Z','blackmusicfestival.com,auditoridegirona.koobin.cat'],
+   ['fb-de611fc6a8cbde','name:rod stewart','Tarragona','TarracoArena','19:30','20270708T190000Z','www.tarracoarena.com,tickets.tarracoarena.com']
+  ].every(([id,key,city,venue,doors,utc,hosts])=>{
+   const e=fbRadarListings.find(x=>x.id===id);
+   return e&&e.city===city&&e.venue===venue&&e.doors===doors&&fbConcertUTC(e)===utc&&
+    e.verifiedAt==='2027-01-01'&&e.sources.every(u=>new URL(u).protocol==='https:')&&
+    e.sources.map(u=>new URL(u).hostname).join()===hosts&&registry.get(key)?.name===e.artist&&
+    days.filter(x=>x.key===key&&x.day===e.date&&x.e.city===city).length===1&&
+    resolveConcertArtist(e.artist)===key&&(!key.endsWith("poe")||e.tourId==="tour-larkinpoe")
+  })
+ }""")
+ print('PASS Larkin Poe and Rod Stewart, original IDs, unique days, doors and summer times')
  click('genre:Folk')
  assert count()==1 and 'Rodrigo Cuevas' in host.locator('#body').inner_text()
  assert p.evaluate("""()=>{
