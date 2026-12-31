@@ -110,6 +110,22 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  print('PASS U.D.O. and Striker, four Spanish shows, doors only')
  assert p.evaluate("""()=>{
   const dates=fbArtistDates('2026-12-31');
+  return [['09','Bulsara'],['16','Dulce Castigo'],['22','Arpaviejas','Parabellum']].every(([day,...names])=>{
+   const hits=fbRadarListings.filter(e=>e.venue==='Salamandra'&&e.city==='L’Hospitalet de Llobregat'&&e.date==='2027-01-'+day);
+   const e=hits[0],credits=dates.filter(x=>x.e===e).map(x=>x.key);
+   return hits.length===1&&[e.artist,...e.guests].join()===names.join()&&e.doors==='20:00'&&
+    (day==='22'?!e.time&&!fbConcertUTC(e)&&e.note.includes('pendiente')&&new URL(e.sources[1]).hostname==='entradas.purgatorioproducciones.com':
+      e.time==='21:00'&&fbConcertUTC(e)==='202701'+day+'T200000Z')&&
+    new URL(e.sources[0]).hostname==='www.salamandra.cat'&&e.sources.every(u=>new URL(u).protocol==='https:')&&
+    credits.length===names.length&&names.every(n=>{
+     const k=resolveConcertArtist(n);
+     return credits.includes(k)&&fbRadarDataSource.matches[n]===k&&registry.get(k)?.country==='España'
+    })
+  })
+ }""")
+ print('PASS Salamandra, two tribute acts, shared punk bill and disputed start')
+ assert p.evaluate("""()=>{
+  const dates=fbArtistDates('2026-12-31');
   return [
    ['Derivas','08','Razzmatazz 2','20:30',1],
    ['Los Zigarros','09','Razzmatazz 1','21:00',1],
