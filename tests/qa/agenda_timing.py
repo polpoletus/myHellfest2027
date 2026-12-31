@@ -30,7 +30,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   p=b.new_page(viewport={'width':width,'height':820},locale=lang);p.context.route('**/*',intercept);p.on('pageerror',lambda e:errors.append(str(e)))
   p.set_default_timeout(30000);p.add_init_script('localStorage.setItem("festibolt.language.v1","'+lang+'")')
   p.clock.set_fixed_time("2026-12-31T12:00:00Z");p.goto(base,wait_until='domcontentloaded');p.locator('fb-account input').first.fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('main').first.wait_for()
-  if p.locator('dialog[open]').count():p.keyboard.press('Escape')
+  # Synthetic first login uses the fallback profile. Wait for the delayed
+  # welcome before navigating so it cannot intercept the first keypress.
+  p.locator('#fb-dialog[open] .fb-onboard').wait_for()
+  p.keyboard.press('Escape')
+  p.locator('#fb-dialog[open]').wait_for(state='hidden')
   p.evaluate("""()=>{
     for(const id of ['fb-f1b561b72aaabc','fb-1682a80295fb46','fb-26ea99309083be'])
       if(!fbShowRadarSave(id,true))throw Error('bookmark');
@@ -49,7 +53,19 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   assert '17:30' in gigs.nth(1).inner_text() and '21:00' in gigs.nth(2).inner_text()
   assert agenda.locator('.ma-coincidence').first.inner_text().startswith(dict(es='Misma fecha',ca='Mateixa data',fr='Même date',en='Same date')[lang])
   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
-  agenda.locator('.ma-compact-toolbar .ma-compact-switch button').last.click()
+  mode=agenda.locator('.ma-compact-toolbar .ma-compact-switch button').last
+  mode.press('Enter')
+  assert mode.evaluate('b=>document.activeElement===b')
+  buttons=agenda.locator('.ma-calendar-head button')
+  buttons.nth(1).press('Enter')
+  assert buttons.nth(1).evaluate('b=>document.activeElement===b') and agenda.locator('.ma-day').count()==28
+  agenda.locator('.ma-day').first.press('ArrowLeft')
+  assert agenda.locator('.ma-day').nth(30).evaluate('b=>document.activeElement===b')
+  p.keyboard.press('ArrowUp')
+  assert agenda.locator('.ma-day').nth(23).evaluate('b=>document.activeElement===b')
+  assert agenda.locator('.ma-day[aria-pressed=true]').count()==0
+  assert agenda.locator('.ma-day').nth(22).get_attribute('aria-label').endswith(dict(es='2 eventos',en='2 events',ca='2 esdeveniments',fr='2 événements')[lang])
+  assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
   agenda.locator('.ma-day').nth(22).click()
   assert gigs.count()==2 and agenda.locator('.ma-coincidence').count()==2
   assert p.evaluate("""()=>{

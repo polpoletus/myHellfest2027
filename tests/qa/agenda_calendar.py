@@ -30,7 +30,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   p=b.new_page(viewport={'width':width,'height':820},locale=lang,timezone_id='America/New_York');p.context.route('**/*',intercept);p.on('pageerror',lambda e:errors.append(str(e)))
   p.set_default_timeout(30000);p.add_init_script('localStorage.setItem("festibolt.language.v1","'+lang+'")')
   p.clock.set_fixed_time("2026-12-31T12:00:00Z");p.goto(base,wait_until='domcontentloaded');p.locator('fb-account input').first.fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('main').first.wait_for()
-  if p.locator('dialog[open]').count():p.keyboard.press('Escape')
+  # Synthetic first login uses the fallback profile. Wait for the delayed
+  # welcome before navigating so it cannot intercept the first keypress.
+  p.locator('#fb-dialog[open] .fb-onboard').wait_for()
+  p.keyboard.press('Escape')
+  p.locator('#fb-dialog[open]').wait_for(state='hidden')
   p.evaluate("""()=>{
     for(const id of ['fb-f1b561b72aaabc','fb-1682a80295fb46','fb-26ea99309083be','fb-1ed0872fce0532'])
       if(!fbShowRadarSave(id,true))throw Error('bookmark');
