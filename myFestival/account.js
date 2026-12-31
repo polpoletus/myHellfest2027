@@ -676,8 +676,12 @@ async function cycle(g,activeEngine){
  }
  for(let i=0;i<201;i++){
   if(!still())return;
-  const page=await activeEngine.pullPage();
+  const page=await activeEngine.pullPage(100,(type,key)=>{
+   if(localStorage.getItem(prefix+id(type,key))===null)return false;
+   return type!=='event_preference'||knownEvent(...JSON.parse(key));
+  });
   if(!still())return;
+  if(page.status==='local_pending'){rerun=true;return}
   if(page.status!=='pulled'||i===200)throw Error('pull');
   if(!page.hasMore)break;
  }

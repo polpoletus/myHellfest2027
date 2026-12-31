@@ -75,7 +75,7 @@ export function createSyncEngine({store,transport,projectRef,accountId,getActive
     assert(s.queue.length<cap,"SYNC_LIMIT");const operationId=id();assert(!s.queue.some(r=>r.operationId===operationId));
     return {kind,recordKey:key,operationId,expectedRevision:base.revision,base:clone(base.payload),payload:clone(payload),status:"queued",attemptId:null,attempts:0,receipt:null};
   }
-  async function pullPage(limit=100){
+  async function pullPage(limit=100,deferRecord=null){
     await check();await checkEpoch();assert(Number.isInteger(limit)&&limit>=1&&limit<=200,"INVALID_SYNC_PAGE");
     const start=await tx(s=>({cursor:s.cursor,blocked:busy(s)}));if(start.blocked)return {status:"blocked"};
     const p=await transport.pull(start.cursor,limit);await check();
@@ -84,6 +84,11 @@ export function createSyncEngine({store,transport,projectRef,accountId,getActive
     if(p.has_more)assert(last===BigInt(p.next_cursor),"INVALID_SYNC_CURSOR");
     const result=await tx(s=>{
       if(s.cursor!==start.cursor||busy(s))return {status:"superseded"};
+      // A newer edit can still be in the local journal during a slow pull
+      // or receipt retry. Keep both cursor and comparison base unchanged
+      // until the caller has staged the edit against the revision it saw.
+      if(deferRecord&&p.items.some(row=>deferRecord(row.kind,row.record_key)&&
+        !findRemote(s,row.kind,row.record_key)?.deleted))return {status:"local_pending"};
       for(const row of p.items)upsert(s,row);
       s.cursor=p.next_cursor;if(!p.has_more)s.initialized=true;
       return {status:"pulled",count:p.items.length,cursor:s.cursor,hasMore:p.has_more};
