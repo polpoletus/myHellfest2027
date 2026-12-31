@@ -37,11 +37,17 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  resolveConcertArtist('Heavensgate')!==resolveConcertArtist("Heaven's Gate"),new Set(['Airbag','Airbag (España)','Airbag (Noruega)'].map(resolveConcertArtist)).size]
  }""")
  print('Audit',audit,flush=True)
- assert audit==[945,1868,565,0,8848,385,206,0,True,3]
+ assert audit==[946,1869,566,0,8848,385,206,0,True,3]
  def event(name):
   p.evaluate("""name=>document.querySelector('#fb-showradar').openEvent(fbRadarListings.find(e=>e.artist===name&&e.city!=='Madrid').id)""",name)
   host.locator("dialog [data-a^='draft:']").click()
  f=p.locator('#concert-page form')
+ for attempt in range(2):
+  event('Angèle')
+  assert f.locator('input[type=date]').input_value()=='2027-04-28'
+  f.locator('button[type=submit]').click();host.wait_for()
+ assert p.evaluate("""()=>{const a=concerts.filter(c=>c.title==='Angèle');return a.length===1&&a[0].artists.join('|')==='name:angèle'&&!manualArtists['name:angèle']}""")
+ print('PASS Angèle linked to existing artist on repeated import',flush=True)
  event('Scars Rock')
  assert not f.locator('input[placeholder="País"]').count()
  f.locator('select').first.select_option('going');f.locator('button[type=submit]').click();host.wait_for()

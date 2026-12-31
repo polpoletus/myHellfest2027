@@ -29,8 +29,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  p.goto(base+'?view=concerts',wait_until='domcontentloaded');assert not p.locator('main').first.is_visible();p.locator('fb-account form button').wait_for();p.get_by_placeholder('Correo de FestiBolt').fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('fb-account span').filter(has_text='Sincronizado').wait_for();
  if p.locator('dialog[open]').count():p.keyboard.press('Escape')
  host=p.locator('#fb-showradar');host.wait_for();p.wait_for_function("fbProfile().done && fbProfile().radius==='world'")
- count=int(host.locator('#body .meta strong').first.inner_text().split()[0]); assert count==945,('deep link did not refresh after profile hydration',count)
+ count=int(host.locator('#body .meta strong').first.inner_text().split()[0]); assert count==946,('deep link did not refresh after profile hydration',count)
  print('PASS direct link hydrates ShowRadar from cloud without navigating away',flush=True)
- p.reload(wait_until='domcontentloaded');p.locator('fb-account form button').wait_for();p.get_by_placeholder('Correo de FestiBolt').fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('fb-account span').filter(has_text='Sincronizado').wait_for();host.wait_for();assert int(host.locator('#body .meta strong').first.inner_text().split()[0])==945
+ p.reload(wait_until='domcontentloaded');p.locator('fb-account form button').wait_for();p.get_by_placeholder('Correo de FestiBolt').fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('fb-account span').filter(has_text='Sincronizado').wait_for();host.wait_for();assert int(host.locator('#body .meta strong').first.inner_text().split()[0])==946
  print('PASS reload into Conciertos keeps ShowRadar and profile',flush=True)
  assert not errors,errors; b.close()
