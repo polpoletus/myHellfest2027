@@ -359,6 +359,34 @@ def run_browser(assets,sql):
         assert d.evaluate("fbProfile()")==profile["data"] and profile["revision"]==rev
         print("PASS unfinished profile survives hydration, reload and Escape; review precedes explicit cloud choice")
         if sql is None:
+            for previous in (a,b,c,d):previous.close()
+            # Simulate connectivity returning during the first cloud read.
+            p=newpage(320)
+            profile.update(revision='1',data=dict(done=True,artists=['name:fleetwood mac'],genres=['family:metal'],city='Barcelona',country='ES',radius='250'))
+            p.evaluate("""()=>{
+              const base=fbProfile();
+              fbProfileSave(base,{...base,done:true,city:"París",country:"FR",genres:["family:rock"]});
+              const original=window.fetch;
+              window.qaReadCount=0;window.qaUnlocked=[];
+              window.fetch=async(...args)=>{
+               if(String(args[0]).endsWith('festibolt_music_profile_get')&&++window.qaReadCount===1)
+                window.dispatchEvent(new Event('online'));
+               return original(...args)
+              };
+              const account=document.querySelector('fb-account').shadowRoot;
+              new MutationObserver(()=>{
+                if(account.querySelector('[data-sync-choice=cloud]:enabled'))window.qaUnlocked.push(window.qaReadCount)
+              }).observe(account,{subtree:true,attributes:true,attributeFilter:['disabled']});
+            }""")
+            login(p)
+            p.wait_for_function("window.qaUnlocked.some(count=>count>=2)")
+            print('Enabled after reads',p.evaluate('window.qaUnlocked'))
+            assert 1 not in p.evaluate('window.qaUnlocked')
+            p.locator('fb-account [data-sync-choice=cloud]').click()
+            ready(p)
+            assert p.evaluate("fbProfile()")==profile['data'] and profile['revision']=='1'
+            print("PASS queued sync keeps profile choices disabled until fresh review")
+            p.close()
             # Delay only the profile response, leaving the rest of the app interactive.
             for lang,width,cancel in [('es',320,False),('en',1280,True),('fr',390,False),('ca',360,True)]:
                 p=browser.new_page(locale=lang,viewport={'width':width,'height':820})

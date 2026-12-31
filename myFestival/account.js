@@ -819,16 +819,28 @@ async function cycle(g,activeEngine){
 function setConflictBusy(busy){
  for(const button of q('aside').querySelectorAll('button[data-sync-choice]'))button.disabled=busy;
 }
+let retrySyncTimer;
 async function sync(){
  if(!ready||closing)return;
  if(working){rerun=true;return}
+ clearTimeout(retrySyncTimer);
  const g=authGeneration,activeEngine=engine;
  working=true;setConflictBusy(true);
  try{
   const run=()=>cycle(g,activeEngine);
   if(navigator.locks)await withSyncLock(run,g);else await run();
  }catch(e){if(ready&&!closing&&g===authGeneration&&engine===activeEngine&&captureGate())status('Pendiente','Comprueba tu conexión y vuelve a entrar si la sesión ha caducado. Se conserva la cola.')}
- finally{working=false;if(g===authGeneration&&ready&&!closing)setConflictBusy(false);if(g===authGeneration&&ready&&!closing&&rerun){rerun=false;setTimeout(()=>{if(g===authGeneration)void sync()},80)}}
+ finally{
+  working=false;
+  if(g===authGeneration&&ready&&!closing){
+   // A queued refresh replaces the conflict buttons. Don't let a tap land
+   // on a choice that disappears between pointerdown and click.
+   if(rerun){
+    rerun=false;
+    retrySyncTimer=setTimeout(()=>{if(g===authGeneration)void sync()},80)
+   }else setConflictBusy(false)
+  }
+ }
 }
 // Transfer only on an internal document transition. Consume once before
 // any network call. Never carry the password or trust cached identity.

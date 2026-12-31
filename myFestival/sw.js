@@ -22,7 +22,7 @@ const EXPECTED_JS={
   "showradar.js": "d9da92e5d1c12ccee8133fc9fac5bd3d363c627aecee94fa1a47663f63583e47",
   "sync-engine.js": "3c5a9f58e71c43f3e0d80547819d9684530201f8d1793a85dc483facd6e4fd41",
   "import-outbox.js": "704fbfd2612b0ed17f8ebc72c1d2c9063ee8815dc125b6b8e7adfa5b78b004e0",
-  "account.js": "a6b71164268315732ece888f3442873f6d0baa602065c7161a050a2b430f9db5",
+  "account.js": "9f3b4264190cb871a9366b6c9fa6ff008d515e3b9bf4522172dd855928f18db8",
   "recovery-client.js": "1619d6c7f10a1842486cbf257130685ecebf7ad5368e193a6428c90d605e20a1",
   "recovery-session.js": "94dba259c1ddb9efb1dbf6f845fa2d70295f99a4718d62d9f6c860c4e60d213e",
   "operations-contract.js": "83402bd371c1a065252e838b47c68506996ec2b5a73c884eecf246939fd64d2f",
