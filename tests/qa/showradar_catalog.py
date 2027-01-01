@@ -32,7 +32,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  def click(a):host.locator('[data-a="'+a+'"]').first.click()
  def count():return int(host.locator('#body .meta strong').first.inner_text().split()[0])
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
- click('tab:all');assert count()==964
+ click('tab:all');assert count()==965
  click('genre:Blues / Soul')
  assert count()==1 and 'The Cinelli Brothers' in host.locator('#body').inner_text()
  assert p.evaluate("""()=>{
@@ -45,7 +45,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
    e.sources.map(u=>new URL(u).hostname).join()=== 'lamirona.cat,blackmusicfestival.com'
  }""")
  print('PASS The Cinelli Brothers, Salt, separate doors and local start, alias and sources')
- click('genre:');host.locator('#scope').select_option('city');assert count()==226
+ click('genre:');host.locator('#scope').select_option('city');assert count()==227
  assert p.evaluate("""()=>{
   const days=fbArtistDates('2027-01-01');
   return [
@@ -128,7 +128,19 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  }""")
  print('PASS Folk filter, Rodrigo Cuevas existing artist, unique Barcelona date and summer time')
  click('genre:Pop')
- assert count()==5 and 'Angèle' in host.locator('#body').inner_text()
+ assert count()==6 and all(name in host.locator('#body').inner_text() for name in ('Angèle','Olivia Bay'))
+ assert p.evaluate("""()=>{
+  const key='name:olivia bay',dates=fbArtistDates('2027-01-01').filter(d=>d.key===key),e=dates[0].e;
+  const [puno,mala]=['fb-2898abdbc341c0','fb-7cce3e2ab103d8'].map(id=>fbRadarDataSource.events.find(r=>r.id===id));
+  return dates.length===1&&resolveConcertArtist('Olivia Bay')===key&&fbRadarDataSource.matches[e.artist]===key&&
+   registry.get(key)?.country==='España'&&registry.get(key).name===e.artist&&
+   e.id==='fb-d84f58b5220fd7'&&e.date==='2027-02-04'&&e.city==='Barcelona'&&e.venue==='La (2) de Apolo'&&
+   !e.guests.length&&e.doors==='19:00'&&e.time==='20:00'&&fbConcertUTC(e)==='20270204T190000Z'&&
+   puno.date==='2027-02-18'&&puno.agendaTime==='20:30'&&mala.date==='2027-02-19'&&!mala.note.includes('21:00')&&
+   [puno,mala].every(r=>!r.doors&&!r.time&&!fbConcertUTC(r))&&
+   [e,puno,mala].every(r=>r.verifiedAt==='2027-01-01'&&r.sources.length&&r.sources.every(u=>
+    new URL(u).protocol==='https:'&&['www.sala-apolo.com','sala-apolo.com','empremtes.com'].includes(new URL(u).hostname)));
+ }""")
  assert p.evaluate("""()=>{
   const data=fbRadarDataSource,dates=fbArtistDates('2026-12-31');
   const stops=fbRadarListings.filter(e=>['name:tini','name:aespa'].includes(resolveConcertArtist(e.artist)));
@@ -150,7 +162,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  host.locator('#q').fill('Angele')
  assert count()==1
  assert p.evaluate("()=>{const events=fbRadarListings.filter(e=>resolveConcertArtist(e.artist)==='name:angèle'&&e.date==='2027-04-28');\n return registry.has('name:angèle')&&events.length===1&&events[0].venue==='Sant Jordi Club'&&events[0].time==='21:00'&&!events[0].guests.length&&events[0].sources.length===2}")
- host.locator('#q').fill('');click('genre:Metal');assert count()==66;host.locator('#scope').select_option('prov');assert count()==86;print('PASS 964 global, 226 Barcelona, 66 Barcelona metal, 86 provincial metal',flush=True)
+ host.locator('#q').fill('');click('genre:Metal');assert count()==66;host.locator('#scope').select_option('prov');assert count()==86;print('PASS 965 global, 227 Barcelona, 66 Barcelona metal, 86 provincial metal',flush=True)
  click('tab:tour');assert count()==91;click('more')
  assert p.evaluate("""()=>{
   const data=fbRadarDataSource, shows=[
@@ -317,4 +329,4 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  for width in [320,390,800,1280]:
   p.set_viewport_size({'width':width,'height':850});assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
  print('PASS 4 viewport widths',flush=True)
- p.context.set_offline(True);click('tab:all');assert count()==964;click('tab:tour');assert count()==91;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
+ p.context.set_offline(True);click('tab:all');assert count()==965;click('tab:tour');assert count()==91;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
