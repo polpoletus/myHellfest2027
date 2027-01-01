@@ -34,6 +34,22 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
  click('tab:all');assert count()==987
  assert p.evaluate("""()=>{
+  const keys=['Amorphis','Insomnium','Unto Others'].map(n=>resolveConcertArtist(n));
+  const dates=fbArtistDates('2027-01-01');
+  const stops=['fb-eb70a150360ff4','fb-5f6e72882cbad2','fb-d1578974942557','fb-05a35c2ff7c512']
+   .map(id=>fbRadarListings.find(e=>e.id===id));
+  return new Set(keys).size===3&&stops.every((e,i)=>
+   e.artist==='Amorphis'&&e.tourId==='tour-amorphis'&&e.guests.join()==='Insomnium,Unto Others'&&
+   e.city===['Hamburgo','Leipzig','Berlín','Barcelona'][i]&&e.date==='2027-'+['01-22','01-23','01-24','02-09'][i]&&
+   e.venue===['Große Freiheit 36','Haus Auensee','Huxleys Neue Welt','Sala Apolo'][i]&&
+   fbRadarListings.filter(r=>r.artist===e.artist&&r.date===e.date&&r.venue===e.venue).length===1&&
+   e.verifiedAt==='2027-01-01'&&!e.postponed&&e.sources.every(u=>new URL(u).protocol==='https:')&&
+   dates.filter(d=>d.e.id===e.id).map(d=>d.key).join()===keys.join()&&
+   fbConcertUTC(e)===['20270122T190000Z',null,'20270124T190000Z',null][i]&&
+   e.doors===['19:00',undefined,'19:00','17:30'][i]&&(i%2?!e.time&&!!e.note:e.time==='20:00'))
+ }""")
+ print('PASS Amorphis and both guests, four distinct stops, confirmed starts only')
+ assert p.evaluate("""()=>{
   const dates=fbArtistDates('2027-01-01'),key=resolveConcertArtist('Toto');
   const stops=fbRadarDataSource.events.filter(e=>e.tourId==='tour-toto'&&e.verifiedAt==='2027-01-01');
   const [bcn,bremen,bonn,dalhalla,park]=stops;
