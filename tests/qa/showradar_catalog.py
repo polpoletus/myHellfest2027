@@ -32,7 +32,20 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  def click(a):host.locator('[data-a="'+a+'"]').first.click()
  def count():return int(host.locator('#body .meta strong').first.inner_text().split()[0])
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
- click('tab:all');assert count()==963;host.locator('#scope').select_option('city');assert count()==227
+ click('tab:all');assert count()==964
+ click('genre:Blues / Soul')
+ assert count()==1 and 'The Cinelli Brothers' in host.locator('#body').inner_text()
+ assert p.evaluate("""()=>{
+  const key='name:the cinelli brothers',dates=fbArtistDates('2027-01-01').filter(d=>d.key===key),e=dates[0].e;
+  return dates.length===1&&resolveConcertArtist('Cinelli Brothers')===key&&fbRadarDataSource.matches[e.artist]===key&&
+   registry.get(key)?.country==='Reino Unido'&&registry.get(key).name===e.artist&&
+   e.id==='fb-b63b0c8e37f0ad'&&e.date==='2027-03-06'&&e.city==='Salt'&&e.venue==='La Mirona'&&
+   !e.guests.length&&e.doors==='20:30'&&e.time==='21:00'&&fbConcertUTC(e)==='20270306T200000Z'&&
+   e.verifiedAt==='2027-01-01'&&e.sources.every(u=>new URL(u).protocol==='https:')&&
+   e.sources.map(u=>new URL(u).hostname).join()=== 'lamirona.cat,blackmusicfestival.com'
+ }""")
+ print('PASS The Cinelli Brothers, Salt, separate doors and local start, alias and sources')
+ click('genre:');host.locator('#scope').select_option('city');assert count()==227
  assert p.evaluate("""()=>{
   const days=fbArtistDates('2027-01-01');
   return [
@@ -137,7 +150,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  host.locator('#q').fill('Angele')
  assert count()==1
  assert p.evaluate("()=>{const events=fbRadarListings.filter(e=>resolveConcertArtist(e.artist)==='name:angèle'&&e.date==='2027-04-28');\n return registry.has('name:angèle')&&events.length===1&&events[0].venue==='Sant Jordi Club'&&events[0].time==='21:00'&&!events[0].guests.length&&events[0].sources.length===2}")
- host.locator('#q').fill('');click('genre:Metal');assert count()==67;host.locator('#scope').select_option('prov');assert count()==87;print('PASS 963 global, 227 Barcelona, 67 Barcelona metal, 87 provincial metal',flush=True)
+ host.locator('#q').fill('');click('genre:Metal');assert count()==67;host.locator('#scope').select_option('prov');assert count()==87;print('PASS 964 global, 227 Barcelona, 67 Barcelona metal, 87 provincial metal',flush=True)
  click('tab:tour');assert count()==91;click('more')
  assert p.evaluate("""()=>{
   const data=fbRadarDataSource, shows=[
@@ -304,4 +317,4 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  for width in [320,390,800,1280]:
   p.set_viewport_size({'width':width,'height':850});assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
  print('PASS 4 viewport widths',flush=True)
- p.context.set_offline(True);click('tab:all');assert count()==963;click('tab:tour');assert count()==91;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
+ p.context.set_offline(True);click('tab:all');assert count()==964;click('tab:tour');assert count()==91;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
