@@ -78,6 +78,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert 'septiembre de 2027' in detail.inner_text()
  assert not detail.locator('[data-a^="ics:"],[data-a^="draft:"]').count()
  p.keyboard.press('Escape')
+ p.wait_for_selector('#agenda-page .ma-postponed:focus')
+ h=radar(p)
  assert saved_count(h)==1
  old=h.locator('[data-id="fb-a0b27960297289"]')
  assert 'Aplazado' in old.inner_text()
@@ -216,9 +218,17 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert 'DTSTART;VALUE=DATE:20270123' in ics and 'DTEND;VALUE=DATE:20270124' in ics
  assert 'STATUS:TENTATIVE' in ics and 'STATUS:CONFIRMED' not in ics
  assert 'UID:'+fid+'-dia-2027-01-23@showradar.festibolt' in ics
- day.click();assert day.get_attribute('aria-pressed')=='false'
+ agenda.locator('#ma-options select').first.select_option('festival')
+ day.click()
+ show.evaluate('b=>b.scrollIntoView({block:"center"})');show.focus();before=show.bounding_box()['y']
  show.click();assert 'Catalonia Extreme Gathering' in p.locator('#fb-showradar dialog[open]').inner_text()
  p.keyboard.press('Escape')
+ p.wait_for_selector('#agenda-page .ma-event:focus')
+ assert p.evaluate("area==='agenda' && agendaRadar && agendaSelected==='2027-01-23' && agendaKind==='festival' && agendaOptionsOpen"),p.url
+ assert show.evaluate('b=>document.activeElement===b') and abs(show.bounding_box()['y']-before)<3
+ assert day.get_attribute('aria-pressed')=='true'
+ day.click();assert day.get_attribute('aria-pressed')=='false'
+ agenda.locator('#ma-options select').first.select_option('all')
  # Open a different saved event from a festival comparison while offline.
  assert p.evaluate("fbShowRadarSave('fb-5bd05ce8900de2',true)")
  p.evaluate("goArea('agenda');agendaMode='list';agendaRadar=true;renderAgenda()")
@@ -229,9 +239,19 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert 'Orden Ogan' in p.locator('#fb-showradar dialog[open] h2').first.inner_text()
  assert not p.locator('#fb-dialog[open]').count()
  p.keyboard.press('Escape')
- assert p.evaluate("fbShowRadarSave('fb-5bd05ce8900de2',false)")
+ p.wait_for_selector('#agenda-page .ma-event:focus')
+ assert 'Orden Ogan' in agenda.locator('.ma-event:focus').inner_text()
  p.set_viewport_size(dict(width=1280,height=800))
- p.evaluate("goArea('agenda')")
+ agenda.locator('.ma-event:focus').press('Enter')
+ detail=p.locator('#fb-showradar dialog[open]')
+ detail.locator('[data-a="save:fb-5bd05ce8900de2"]').press('Enter')
+ detail.locator('[data-a=close]').press('Enter')
+ p.wait_for_selector('#agenda-page .ma-event:focus')
+ assert agenda.locator('.ma-event').count()==4 and 'Orden Ogan' not in agenda.inner_text()
+ show.first.press('Enter')
+ p.go_back()
+ p.wait_for_selector('#agenda-page .ma-event:focus')
+ assert show.first.evaluate('b=>document.activeElement===b') and not detail.count()
  sources.first.click()
  assert not agenda.locator('.ma-event').count() and len(rows)==count_writes and not errors,errors
  assert set(p.evaluate('fbShowRadarSaved()'))=={aid,bid,cid,fid}
