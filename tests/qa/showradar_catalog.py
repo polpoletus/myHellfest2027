@@ -34,6 +34,24 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
  click('tab:all');assert count()==987
  assert p.evaluate("""()=>{
+  const dates=fbArtistDates('2027-01-01');
+  const stops=['fb-f20eadbc6d155f','fb-e1da256a224f60','fb-2932e8e8ebfa41'].map(id=>fbRadarListings.find(e=>e.id===id));
+  const [upload,aclam,nau]=stops;
+  return stops.every((e,i)=>{
+   const keys=[e.artist,...e.guests].map(n=>resolveConcertArtist(n));
+   return e.city==='Barcelona'&&e.date==='2027-01-'+['08','24','28'][i]&&
+    e.venue===['Sala Upload','Aclam Club','La Nau'][i]&&e.artist===['Spawn of Disgust','The Young Fresh Fellows','Minibús Intergalàctic'][i]&&
+    fbRadarListings.filter(r=>r.artist===e.artist&&r.date===e.date&&r.venue===e.venue).length===1&&
+    e.verifiedAt==='2027-01-01'&&!e.postponed&&e.sources.every(u=>new URL(u).protocol==='https:')&&
+    new URL(e.sources[0]).hostname===['sala-upload.com','www.aclamclub.cat','lanaubarcelona.es'][i]&&
+    new Set(keys).size===keys.length&&dates.filter(d=>d.e.id===e.id).map(d=>d.key).join()===keys.join()&&
+    fbConcertUTC(e)===[null,'20270124T190000Z',null][i]
+  })&&upload.guests.join()==='Disposal,King of Pain,Pit of Despair,Goliath'&&
+   upload.agendaTime==='20:00'&&!upload.time&&!upload.doors&&aclam.doors==='19:00'&&aclam.time==='20:00'&&
+   nau.doors==='20:00'&&!nau.time&&!nau.agendaTime
+ }""")
+ print('PASS Barcelona venue listings, published slot vs doors vs confirmed start')
+ assert p.evaluate("""()=>{
   const keys=['Amorphis','Insomnium','Unto Others'].map(n=>resolveConcertArtist(n));
   const dates=fbArtistDates('2027-01-01');
   const stops=['fb-eb70a150360ff4','fb-5f6e72882cbad2','fb-d1578974942557','fb-05a35c2ff7c512']
