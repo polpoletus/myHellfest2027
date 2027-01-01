@@ -79,6 +79,25 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
      [key,guest].filter(Boolean).every(k=>registry.has(k)&&days.filter(x=>x.key===k&&x.day===e.date&&x.e?.city===e.city&&x.e.venue===e.venue).length===1)
    })
  }""")
+ assert p.evaluate("""()=>{
+  const days=fbArtistDates('2027-01-01');
+  return [
+   ['3fdd086dde594f','01-24','Spheres|Exessus|Matten','tour-spheres','sala-upload.com|entradium.com'],
+   ['9d269326fbc3d1','01-28','Prince Daddy & The Hyena|Yawners',undefined,'sala-upload.com|www.ticketmaster.es'],
+   ['53128488d411bb','02-23','Samiam|Fragile','tour-samiam','www.hfmncrew.cat|tickets.hfmncrew.com']
+  ].every(([id,date,bill,tour,hosts])=>{
+   const e=fbRadarListings.find(x=>x.id==='fb-'+id);
+   if(!e||e.city!=='Barcelona'||e.date!=='2027-'+date||e.venue!=='Sala Upload'||e.tourId!==tour)return false;
+   const names=[e.artist,...e.guests],keys=names.map(resolveConcertArtist);
+   return !e.time&&!e.doors&&!fbConcertUTC(e)&&e.verifiedAt==='2027-01-01'&&
+    (date==='01-24'?e.agendaTime==='19:00':!e.agendaTime)&&
+    (date!=='01-28'||(e.note.includes('20:00')&&e.note.includes('21:00')))&&
+    names.join('|')===bill&&new Set(keys).size===names.length&&
+    e.sources.every(u=>new URL(u).protocol==='https:')&&e.sources.map(u=>new URL(u).hostname).join('|')===hosts&&
+    keys.every(k=>days.filter(d=>d.key===k&&d.day===e.date&&d.e.venue===e.venue&&d.e.city===e.city).length===1)
+  })
+ }""")
+ print('PASS Upload billing and tour identity, no unconfirmed start in calendar')
  print('PASS Vida and La Nau billing, artist identity, schedules and links')
  assert p.evaluate("""()=>{
   const days=fbArtistDates('2027-01-01');
