@@ -32,7 +32,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  def click(a):host.locator('[data-a="'+a+'"]').first.click()
  def count():return int(host.locator('#body .meta strong').first.inner_text().split()[0])
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
- click('tab:all');assert count()==962;host.locator('#scope').select_option('city');assert count()==226
+ click('tab:all');assert count()==963;host.locator('#scope').select_option('city');assert count()==227
  assert p.evaluate("""()=>{
   const days=fbArtistDates('2027-01-01');
   return [
@@ -49,6 +49,24 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   })
  }""")
  print('PASS Larkin Poe and Rod Stewart, original IDs, unique days, doors and summer times')
+ assert p.evaluate("""()=>{
+  const days=fbArtistDates('2027-01-01');
+  return registry.get('name:axolotes mexicanos')?.country==='España'&&
+   artistProfiles73['name:fuji?'].artistReference==='https://www.vidafestival.com/en/artist/fuji/'&&[
+    ['fb-267632c4ac123a','20270116T203000Z','name:axolotes mexicanos',null,'lanaubarcelona.es,elefant.com'],
+    ['fb-77306c6cae6fda','20270121T183000Z','name:chinese american bear','name:fuji?','www.vidafestival.com,www.ticketmaster.es'],
+    ['fb-ae60c3ae0e5d45','20270218T183000Z','name:axolotes mexicanos','name:balma','www.vidafestival.com,elefant.com,www.ticketmaster.es']
+   ].every(([id,utc,key,guest,hosts])=>{
+    const e=fbRadarListings.find(x=>x.id===id);
+    return e&&e.city==='Barcelona'&&e.verifiedAt==='2027-01-01'&&fbConcertUTC(e)===utc&&
+     e.venue===(guest?'Antigua Fábrica Estrella Damm':'La Nau')&&e.doors===(guest?'19:00':'21:00')&&
+     e.sources.every(u=>new URL(u).protocol==='https:')&&e.sources.map(u=>new URL(u).hostname).join()===hosts&&
+     resolveConcertArtist(e.artist)===key&&e.guests.length===Number(!!guest)&&
+     (!guest||(e.mainTime==='20:30'&&resolveConcertArtist(e.guests[0])===guest))&&
+     [key,guest].filter(Boolean).every(k=>registry.has(k)&&days.filter(x=>x.key===k&&x.day===e.date&&x.e?.city===e.city&&x.e.venue===e.venue).length===1)
+   })
+ }""")
+ print('PASS Vida and La Nau billing, artist identity, schedules and links')
  click('genre:Folk')
  assert count()==1 and 'Rodrigo Cuevas' in host.locator('#body').inner_text()
  assert p.evaluate("""()=>{
@@ -85,7 +103,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  host.locator('#q').fill('Angele')
  assert count()==1
  assert p.evaluate("()=>{const events=fbRadarListings.filter(e=>resolveConcertArtist(e.artist)==='name:angèle'&&e.date==='2027-04-28');\n return registry.has('name:angèle')&&events.length===1&&events[0].venue==='Sant Jordi Club'&&events[0].time==='21:00'&&!events[0].guests.length&&events[0].sources.length===2}")
- host.locator('#q').fill('');click('genre:Metal');assert count()==67;host.locator('#scope').select_option('prov');assert count()==87;print('PASS 962 global, 226 Barcelona, 67 Barcelona metal, 87 provincial metal',flush=True)
+ host.locator('#q').fill('');click('genre:Metal');assert count()==67;host.locator('#scope').select_option('prov');assert count()==87;print('PASS 963 global, 227 Barcelona, 67 Barcelona metal, 87 provincial metal',flush=True)
  click('tab:tour');assert count()==91;click('more')
  assert p.evaluate("""()=>{
   const data=fbRadarDataSource, shows=[
@@ -252,4 +270,4 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  for width in [320,390,800,1280]:
   p.set_viewport_size({'width':width,'height':850});assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
  print('PASS 4 viewport widths',flush=True)
- p.context.set_offline(True);click('tab:all');assert count()==962;click('tab:tour');assert count()==91;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
+ p.context.set_offline(True);click('tab:all');assert count()==963;click('tab:tour');assert count()==91;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
