@@ -37,7 +37,20 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  resolveConcertArtist('Heavensgate')!==resolveConcertArtist("Heaven's Gate"),new Set(['Airbag','Airbag (España)','Airbag (Noruega)'].map(resolveConcertArtist)).size]
  }""")
  print('Audit',audit,flush=True)
- assert audit==[965,1898,578,0,8873,389,208,0,True,3]
+ assert audit==[965,1899,579,0,8874,390,209,0,True,3]
+ assert p.evaluate("""()=>{
+  const dates=fbArtistDates('2027-01-01');
+  const stop=(name,date)=>dates.filter(d=>d.key===resolveConcertArtist(name)&&d.day===date&&d.e.city==='Barcelona');
+  const guests=stop('Roko Banana','2027-01-29'),head=stop('Periferia','2027-01-29'),amor=stop('Amor Líquido','2027-01-23');
+  const e=head[0].e,a=amor[0].e,k=guests[0].key;
+  return guests.length===1&&head.length===1&&amor.length===1&&guests[0].e===e&&k!==head[0].key&&
+    registry.get(k)?.country==='España'&&fbRadarDataSource.matches['Roko Banana']===k&&
+    e.venue==='Razzmatazz 2'&&e.id==='fb-e830e981bcd794'&&e.doors==='19:30'&&fbConcertUTC(e)==='20270129T203000Z'&&
+    a.venue==='Razzmatazz 3'&&a.id==='fb-1ecde3e9432665'&&a.doors==='19:00'&&fbConcertUTC(a)==='20270123T190000Z'&&
+    fbConcertPicks([e],{genres:[]},new Set([k]),new Set(),[],()=>true,1,[],()=>0)[0].followed==='Roko Banana'&&
+    [e,a].every(x=>x.verifiedAt==='2027-01-01'&&x.sources.length===2&&x.sources.every(u=>new URL(u).protocol==='https:'));
+ }""")
+ print('PASS Razzmatazz sessions, UTC, unique support artist and recommendation',flush=True)
  def event(name):
   p.evaluate("""name=>document.querySelector('#fb-showradar').openEvent(fbRadarListings.find(e=>e.artist===name&&e.city!=='Madrid').id)""",name)
   host.locator("dialog [data-a^='draft:']").click()
