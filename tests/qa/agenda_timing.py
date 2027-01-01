@@ -35,6 +35,27 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   p.locator('#fb-dialog[open] .fb-onboard').wait_for()
   p.keyboard.press('Escape')
   p.locator('#fb-dialog[open]').wait_for(state='hidden')
+  warning={'es':'Revisa el desplazamiento','en':'Check travel time','fr':'Vérifiez le trajet','ca':'Revisa el desplaçament'}[lang]
+  simultaneous={'es':'Misma hora de inicio','en':'Same start time','fr':'Même heure de début','ca':"Mateixa hora d’inici"}[lang]
+  names=p.evaluate("""()=>{
+    const a={kind:'concert',city:'Barcelona',country:'ES',start:'2027-01-21',end:'2027-01-21',status:'ticket',name:'AAA',time:'19:30'};
+    const b={...a,name:'BBB',city:'Madrid',time:'22:15',status:'going'};
+    const c={...a,name:'CCC',start:'2027-01-19',end:'2027-01-23',kind:'festival',status:'interested',time:undefined};
+    const d={...a,name:'DDD'};
+    const render=(rows,e,day='')=>{
+      const copy=document.createElement('div'),peer=fbAgendaCoincidences(rows,day).get(e);
+      fbAgendaTiming(copy,e,peer,day,'');
+      return copy.querySelector('.ma-coincidence')?.textContent||''
+    };
+    return [render([a,b,c],a),render([c,b,a],b),render([a,b,c,d],a),render([c,b,a,d],a,'2027-01-21'),
+      render([c,b,a],c,'2027-01-22'),render([c,a],a),render([a,{...b,time:a.time}],a),
+      render([a,{...d,time:undefined,doors:a.time}],a),render([a,...Array.from({length:99},(_,i)=>({...c,name:'QA'+i}))],a)]
+  }""")
+  assert warning in names[0] and 'Madrid' in names[0] and warning in names[1] and 'Barcelona' in names[1],names
+  assert names[2]==names[3] and all(x in names[2] for x in [warning,simultaneous,'BBB','DDD','+1']),names
+  assert not names[4] and warning not in names[5] and all(x in names[6] for x in [simultaneous,warning]),names
+  assert simultaneous not in names[7] and '+98' in names[8] and len(names[8])<120,names
+  print('PASS multiple plans, travel, same start, filters, bounded summary',lang,flush=True)
   result=p.evaluate("""()=>{
     const old=state.festivals,days=state.fbTicketDays;
     try{
@@ -45,7 +66,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
       const plan={name:"QA",kind:"concert",start:e.date,end:e.date,city:e.city,status:"ticket"};
       const pick=(event=e,agenda=agendaEvents())=>fbConcertPicks([event],fbProfile(),new Set(),new Set(),[],()=>true,1,agenda)[0];
       const festival=agendaEvents().find(f=>f.id===id);
-      const note=(a,b)=>{const copy=document.createElement("div");fbAgendaTiming(copy,a,b,"","");return copy.querySelector(".ma-coincidence").textContent};
+      const note=(a,b)=>{const copy=document.createElement("div");fbAgendaTiming(copy,a,fbAgendaCoincidences([a,b],"").get(a),"","");return copy.querySelector(".ma-coincidence").textContent};
       const text=note(plan,festival);
       const other=pick({...e,date:"2027-07-02"}),near=pick({...e,date:catalog.find(f=>f.id===local).startDate});
       state.fbTicketDays={};
