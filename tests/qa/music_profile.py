@@ -80,6 +80,16 @@ def run_browser(assets,sql):
             page.on("pageerror",lambda e: errors.append(str(e)))
             page.set_default_timeout(12000)
             page.context.route("**/*",mock)
+            # Freeze only the periodic trigger during the stale-choice scenario.
+            # Otherwise a Playwright locator may click a *new* comparison after
+            # the other device saves, legitimately accepting its new revision.
+            page.add_init_script("""(()=>{
+                const timer=window.setInterval;
+                window.setInterval=function(callback,ms,...args){
+                    if(ms!==8000)return timer.call(this,callback,ms,...args)
+                    return timer.call(this,()=>{if(!window.qaHoldPoll)callback(...args)},ms)
+                };
+            })()""")
             if os.environ.get("R77_SLOW_POLL"):
                 # Accelerate the eight-second periodic callback at each held
                 # profile read. A real slow cycle crosses this timer while busy.
@@ -244,6 +254,7 @@ def run_browser(assets,sql):
         # Concurrent offline edits to distinct profile sections must be preservable.
         ready(a);ready(b)
         common=copy.deepcopy(profile["data"])
+        b.evaluate("window.qaHoldPoll=true")
         b.context.set_offline(True)
         b.wait_for_function("!navigator.onLine")
         b.evaluate("""()=>{let p=fbProfile();return fbProfileSave(p,{...p,genres:["family:rock"]})}""")
@@ -268,6 +279,7 @@ def run_browser(assets,sql):
         ready(a)
         assert int(profile["revision"])==int(rev)+1 and profile["data"]["radius"]=="world"
         rev=profile["revision"]
+        assert "world" not in b.locator("fb-account aside").inner_text()
         merge.click()
         b.locator("fb-account").get_by_text("Combinación:",exact=False).filter(has_text="world").wait_for()
         assert profile["revision"]==rev
@@ -278,6 +290,7 @@ def run_browser(assets,sql):
         assert profile["revision"]==rev
         merge.click()
         ready(b)
+        b.evaluate("window.qaHoldPoll=false")
         expected={**common,"genres":["family:rock"],"city":"París","country":"FR","radius":"world"}
         assert profile["data"]==expected and int(profile["revision"])==int(rev)+1
         pull(a);a.wait_for_function("state.fbMusicProfile.genres[0]==='family:rock'")
