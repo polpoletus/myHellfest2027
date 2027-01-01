@@ -32,7 +32,24 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  def click(a):host.locator('[data-a="'+a+'"]').first.click()
  def count():return int(host.locator('#body .meta strong').first.inner_text().split()[0])
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
- click('tab:all');assert count()==972
+ click('tab:all');assert count()==974
+ click('genre:Jazz')
+ assert count()==2 and all(n in host.locator('#body').inner_text() for n in ('Moisés P. Sánchez','Irene Reig'))
+ assert p.evaluate("""()=>{
+  const jazz=fbRadarListings.filter(e=>e.family==='Jazz'), dates=fbArtistDates('2027-01-01');
+  const picks=fbConcertPicks(jazz,{genres:['family:jazz']},new Set(),new Set(),[],()=>true,2,[],()=>0);
+  return picks.length===2&&picks.every(x=>x.family==='family:jazz')&&
+   resolveConcertArtist('Moisés P. Sanchez')===resolveConcertArtist('Moisés P. Sánchez')&&
+   jazz.every((e,i)=>{
+    const key=resolveConcertArtist(e.artist);
+    return key===fbRadarDataSource.matches[e.artist]&&registry.get(key)?.genre==='Jazz'&&
+     e.venue===['L’Auditori','L’Auditori · Sala 3 Tete Montoliu'][i]&&e.city==='Barcelona'&&
+     e.verifiedAt==='2027-01-01'&&e.sources.length===1&&e.sources[0]==='https://entrades.auditori.cat/'+['moises_sanchez_14_01_2027','irene_reig_09_04_2027'][i]&&
+     e.time==='20:00'&&!e.doors&&fbConcertUTC(e)===['20270114T190000Z','20270409T180000Z'][i]&&
+     dates.filter(d=>d.key===key&&d.day===e.date&&d.e.city===e.city).length===1
+   })
+ }""")
+ print('PASS Jazz recommendations, artist alias, venue, sources and winter/summer start times')
  click('genre:Hip Hop/Rap')
  assert count()==1 and 'Falsalarma' in host.locator('#body').inner_text()
  click('genre:')
@@ -128,7 +145,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
    e.sources.map(u=>new URL(u).hostname).join()=== 'lamirona.cat,blackmusicfestival.com'
  }""")
  print('PASS The Cinelli Brothers, Salt, separate doors and local start, alias and sources')
- click('genre:');host.locator('#scope').select_option('city');assert count()==228
+ click('genre:');host.locator('#scope').select_option('city');assert count()==230
  assert p.evaluate("""()=>{
   const days=fbArtistDates('2027-01-01');
   return [
@@ -264,7 +281,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  host.locator('#q').fill('Angele')
  assert count()==1
  assert p.evaluate("()=>{const events=fbRadarListings.filter(e=>resolveConcertArtist(e.artist)==='name:angèle'&&e.date==='2027-04-28');\n return registry.has('name:angèle')&&events.length===1&&events[0].venue==='Sant Jordi Club'&&events[0].time==='21:00'&&!events[0].guests.length&&events[0].sources.length===2}")
- host.locator('#q').fill('');click('genre:Metal');assert count()==66;host.locator('#scope').select_option('prov');assert count()==86;print('PASS 972 global, 228 Barcelona, 66 Barcelona metal, 86 provincial metal',flush=True)
+ host.locator('#q').fill('');click('genre:Metal');assert count()==66;host.locator('#scope').select_option('prov');assert count()==86;print('PASS 974 global, 230 Barcelona, 66 Barcelona metal, 86 provincial metal',flush=True)
  click('tab:tour');assert count()==92;click('more')
  assert p.evaluate("""()=>{
   const data=fbRadarDataSource, shows=[
@@ -431,4 +448,4 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  for width in [320,390,800,1280]:
   p.set_viewport_size({'width':width,'height':850});assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
  print('PASS 4 viewport widths',flush=True)
- p.context.set_offline(True);click('tab:all');assert count()==972;click('tab:tour');assert count()==92;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
+ p.context.set_offline(True);click('tab:all');assert count()==974;click('tab:tour');assert count()==92;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
