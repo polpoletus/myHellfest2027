@@ -43,7 +43,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
    e.city===['Barcelona','Bremen','Bonn','Rättvik','Huskvarna'][i]&&
    e.venue===['Poble Espanyol · Plaça Major','Seebühne an der Waterfront','Kunst!Rasen','Dalhalla','Folkets Park'][i]&&
    e.time===['21:30','19:30','19:30','20:00','20:00'][i]&&
-   e.status==='listed'&&!e.postponed&&!fbConcertUTC(e)&&
+   e.status==='listed'&&!e.postponed&&
+   fbConcertUTC(e)===[null,'20270706T173000Z','20270712T173000Z','20270801T180000Z','20270802T180000Z'][i]&&
    !!e.soldOut===[false,true,false,true,true][i]&&
    e.sources.every(u=>new URL(u).protocol==='https:')&&e.sources.includes('https://totoofficial.com/events/')&&
    dates.filter(d=>d.key===key&&d.e.id===e.id).length===1)&&
@@ -51,7 +52,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
    bcn.guests.join()==='Todd Rundgren'&&dalhalla.doors==='17:00'&&park.doors==='17:00'&&
    [bremen,dalhalla,park].every(e=>other(e)[0]===bonn&&!other(e).some(x=>x.soldOut))
  }""")
- print('PASS Toto, five stops, guest, local times, sold-out alternatives and calendar fallback')
+ print('PASS Toto, five stops, guest, local times, sold-out alternatives and venue time zones')
  assert p.evaluate("""()=>{
   const data=fbRadarDataSource,dates=fbArtistDates('2027-01-01'),key=resolveConcertArtist('Crim');
   const stops=fbRadarListings.filter(e=>e.tourId==='tour-crim-bsvc');

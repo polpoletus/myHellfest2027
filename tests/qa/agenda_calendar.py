@@ -64,6 +64,26 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
     [ {time:'25:00'},{time:''},{date:'2027-03-28',time:'02:30'},{date:'2027-10-31',time:'02:30'},
       {city:'Las Palmas'},{country:'US'},{kind:'festival'},{end:'2027-07-15'} ].every(x=>!fbConcertUTC({...base,...x}))
   }""")
+  # The device is in New York. Offsets must follow the venue, including the previous UTC day.
+  assert p.evaluate("""()=>{
+    const base={kind:'concert',date:'2027-01-01',time:'00:30'};
+    return [['DE','Bremen'],['SE','Huskvarna']].every(([country,city])=>{
+      const utc=x=>fbConcertUTC({...base,country,city,...x});
+      return utc({})==='20261231T233000Z'&&utc({date:'2027-03-28',time:'03:00'})==='20270328T010000Z'&&
+        !utc({date:'2027-03-28',time:'02:30'})&&!utc({date:'2027-10-31',time:'02:30'})&&
+        !utc({city:'Madrid'})&&!utc({time:null,doors:'18:00',agendaTime:'19:00'})
+    })
+  }""")
+  with p.expect_download() as foreign:
+   p.evaluate("""()=>{
+     const [a,b]=['fb-0e6db6b71adf28','fb-5d2240b6fde86a'].map(id=>fbRadarListings.find(e=>e.id===id));
+     concerts=[{id:'showradar-'+a.id,title:a.artist,date:a.date,city:a.city,venue:a.venue,artists:[resolveConcertArtist(a.artist)],status:'ticket'}];
+     if(!fbShowRadarSave(b.id,true))throw Error('bookmark');
+     agendaExport([...agendaEvents(),...fbAgendaBookmarks().filter(e=>e.id===b.id)])
+   }""")
+  abroad=read(foreign)
+  assert abroad.count('BEGIN:VEVENT')==2 and 'DTSTART:20270706T173000Z' in abroad and 'DTSTART:20270802T180000Z' in abroad
+  assert 'DTEND' not in abroad and abroad.count('STATUS:CONFIRMED')==1
   with p.expect_download() as personal:
    p.evaluate("""()=>{
     const e=fbRadarListings.find(e=>e.id==='fb-26ea99309083be');

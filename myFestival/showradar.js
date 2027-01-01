@@ -5,14 +5,18 @@ window.fbRadarListings=fbRadarDataSource.events.filter(e=>e.kind==="concert"&&e.
 // venue wall clock independently of the phone's time zone, including DST folds.
 function fbConcertUTC(e){
  const date=e.date||e.start;
- if(e.kind!=="concert"||!date||e.end&&e.end!==date||e.country!=="ES"||
-    !["Barcelona","Madrid","Valdemoro","Badalona","L’Hospitalet de Llobregat","Valencia","San Sebastián","Girona","Salt","Tarragona","Sabadell","Vitoria-Gasteiz","Oviedo","Murcia"].includes(e.city)||
+ if(e.kind!=="concert"||!date||e.end&&e.end!==date||
     !/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time))return null;
+ // Restrict scope to reviewed venue cities. A country can span several zones.
+ const timeZone=e.country==="ES"&&["Barcelona","Madrid","Valdemoro","Badalona","L’Hospitalet de Llobregat","Valencia","San Sebastián","Girona","Salt","Tarragona","Sabadell","Vitoria-Gasteiz","Oviedo","Murcia"].includes(e.city)?"Europe/Madrid":
+  e.country==="DE"&&["Bremen","Bonn","Hamburgo","Berlín"].includes(e.city)?"Europe/Berlin":
+  e.country==="SE"&&["Rättvik","Huskvarna"].includes(e.city)?"Europe/Stockholm":null;
+ if(!timeZone)return null;
  try{
-  const format=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+  const format=new Intl.DateTimeFormat("en-GB",{timeZone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
   const wall=date+"T"+e.time,epoch=Date.parse(wall+":00Z");
   const matches=[];
-  // Modern mainland Spain uses UTC+1 or UTC+2. Verify each candidate by round trip.
+  // These Central European zones use UTC+1 or UTC+2 for current shows. Verify each candidate by round trip.
   for(const hours of [1,2]){
    const instant=new Date(epoch-hours*3600000);
    const p=Object.fromEntries(format.formatToParts(instant).map(x=>[x.type,x.value]));
