@@ -32,7 +32,24 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  def click(a):host.locator('[data-a="'+a+'"]').first.click()
  def count():return int(host.locator('#body .meta strong').first.inner_text().split()[0])
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
- click('tab:all');assert count()==970
+ click('tab:all');assert count()==972
+ click('genre:Hip Hop/Rap')
+ assert count()==1 and 'Falsalarma' in host.locator('#body').inner_text()
+ click('genre:')
+ assert p.evaluate("""()=>{
+  const days=fbArtistDates('2027-01-01');
+  const maloa=fbRadarListings.filter(e=>e.venue==='Maloa Club'&&e.city==='Sabadell');
+  const names=['Los Rebeldes','Pedrá','Falsalarma','O’Funk’illo','Crim','Mazoni'];
+  const picks=fbConcertPicks(maloa,{genres:['family:rap']},new Set(),new Set(),[],()=>true,6,[],()=>0);
+  return picks[0]?.event.artist==='Falsalarma'&&picks[0].family==='family:rap'&&maloa.length===6&&
+   maloa.every((e,i)=>{
+    const k=resolveConcertArtist(e.artist),hits=days.filter(d=>d.key===k&&d.day===e.date&&d.e.city===e.city);
+    return e.artist===names[i]&&registry.has(k)&&hits.length===1&&hits[0].e===e&&
+     e.verifiedAt==='2027-01-01'&&e.sources.length===2&&e.sources.every(u=>new URL(u).protocol==='https:')&&
+     e.doors===(i===3?'20:30':'21:30')&&fbConcertUTC(e)==='2027'+['0108','0115','0122','0129','0226','0312'][i]+(i===3?'T203000Z':'T213000Z')
+   })
+ }""")
+ print('PASS Sabadell shows, Hip Hop/Rap picks, one library entry per artist and separate doors')
  assert p.evaluate("""()=>{
   const days=fbArtistDates('2027-01-01');
   return [['Amble','10','Folk','www.livenation.es'],['Jacob Banks','16','Blues / Soul','houstonpartymusic.com']].every(([name,day,family,host])=>{
@@ -247,7 +264,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  host.locator('#q').fill('Angele')
  assert count()==1
  assert p.evaluate("()=>{const events=fbRadarListings.filter(e=>resolveConcertArtist(e.artist)==='name:angèle'&&e.date==='2027-04-28');\n return registry.has('name:angèle')&&events.length===1&&events[0].venue==='Sant Jordi Club'&&events[0].time==='21:00'&&!events[0].guests.length&&events[0].sources.length===2}")
- host.locator('#q').fill('');click('genre:Metal');assert count()==66;host.locator('#scope').select_option('prov');assert count()==86;print('PASS 970 global, 228 Barcelona, 66 Barcelona metal, 86 provincial metal',flush=True)
+ host.locator('#q').fill('');click('genre:Metal');assert count()==66;host.locator('#scope').select_option('prov');assert count()==86;print('PASS 972 global, 228 Barcelona, 66 Barcelona metal, 86 provincial metal',flush=True)
  click('tab:tour');assert count()==92;click('more')
  assert p.evaluate("""()=>{
   const data=fbRadarDataSource, shows=[
@@ -414,4 +431,4 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  for width in [320,390,800,1280]:
   p.set_viewport_size({'width':width,'height':850});assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
  print('PASS 4 viewport widths',flush=True)
- p.context.set_offline(True);click('tab:all');assert count()==970;click('tab:tour');assert count()==92;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
+ p.context.set_offline(True);click('tab:all');assert count()==972;click('tab:tour');assert count()==92;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
