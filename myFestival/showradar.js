@@ -44,6 +44,14 @@ link:'M14 3h7v7M21 3 10 14M9 5H3v16h16v-6',plus:'M4 12h16M12 4v16',check:'m4 13 
 const btn=(a,t,cl='pill',label='')=>`<button type="button" class="${cl}" data-a="${safe(a)}" ${label?'aria-label="'+safe(label)+'"':''}>${t}</button>`;
 const tag=(t,c='')=>`<span class="tag ${c}">${safe(t)}</span>`;
 const select=(id,opts,val,label)=>`<select aria-label="${safe(label)}" id="${id}">${opts.map(v=>{const [key,text]=Array.isArray(v)?v:[v,v];return `<option value="${safe(key)}" ${String(key)===String(val)?'selected':''}>${safe(text)}</option>`}).join('')}</select>`;
+const localText=typeof fbX==='function'?fbX:es=>es;
+function sourceDate(date){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return '';
+ const value=new Date(date+'T12:00:00Z');
+ if(!Number.isFinite(+value)||value.toISOString().slice(0,10)!==date)return '';
+ const label=value.toLocaleDateString(localText('es-ES','en-GB','fr-FR','ca-ES'),{timeZone:'UTC',dateStyle:'medium'});
+ return `<time datetime="${date}">${safe(label)}</time>`
+}
 const all=D.events,E=new Map(all.map(e=>[e.id,e])),tours=new Map(D.tours.map(t=>[t.id,{...t,rows:t.events.map(i=>E.get(i))}])),isUpcoming=e=>e.status==='listed'&&(e.end||e.date)>=today;
 const upcoming=all.filter(isUpcoming),indiv=upcoming.filter(e=>e.kind==='concert'),byName=new Map(),lookup=new Map(),matched=new Set(Object.keys(D.matches).map(fold)),favArtists=new Set((config.favorites||[]).map(fold));
 const artists=e=>[e.artist,...e.guests];
@@ -76,7 +84,7 @@ function refreshHighlights(){
 $root.innerHTML=`<style>${css}.radar-art{display:flex;width:100%;height:100%;min-height:110px;box-sizing:border-box;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px;gap:8px;border:1px solid #ffffff44;color:white;overflow:hidden}.radar-art strong{font:800 clamp(12px,2.4vw,25px)/1.08 system-ui;overflow-wrap:anywhere}.radar-art span,.radar-art small{font-size:10px;letter-spacing:.08em}</style><div class="${integrated?'compact':''}">
 <div class="top"><div class="brand">${integrated?'':'<img alt="" src="'+logo+'"><span class="name">FestiBolt</span><span class="sep">/</span>'}<span>Show<i>Radar</i></span></div><div id="origin" class="rowEnd"></div></div>
 <div id="featured"></div><nav aria-label="Explorar conciertos"></nav><div class="tool"><div class="search">${icon('search')}<input type="search" id="q" placeholder="Artista, invitado, sala o ciudad" aria-label="Buscar en la biblioteca de conciertos"></div></div>
-<div class="chips" id="styles"></div><div id="saveMsg" class="msg" role="status"></div><div id="body"></div><div class="foot"><strong>Edición 28 dic 2026</strong> · Horarios locales. Distancia en línea recta al centro del municipio. Las salas y los precios pueden cambiar. Comprueba el anuncio antes de comprar.${btn('about','Cómo se cuenta y de dónde sale la información '+icon('chev'),'link')}</div>
+<div class="chips" id="styles"></div><div id="saveMsg" class="msg" role="status"></div><div id="body"></div><div class="foot"><strong>${localText('Catálogo base','Base catalogue','Catalogue initial','Catàleg inicial')} · ${sourceDate(D.asOf)}</strong> · Horarios locales. Distancia en línea recta al centro del municipio. Las salas y los precios pueden cambiar. Comprueba el anuncio antes de comprar.${btn('about','Cómo se cuenta y de dónde sale la información '+icon('chev'),'link')}</div>
 </div><dialog aria-label="Información de ShowRadar"></dialog>`;
 const dlg=$('dialog');
 function originUI(){ $('#origin').innerHTML=btn('place',icon('pin')+'<span class="cut">'+safe(place)+'</span>'+icon('chev'),'pill','Cambiar ubicación. '+place)}
@@ -102,7 +110,6 @@ function filters(){
  $('#q').value=q;
  $('#styles').innerHTML=[['','Todo'],...['Metal','Hard rock','Punk y hardcore','Progresivo','Rock y afines','Pop','Folk','Blues / Soul','Tributos'].map(k=>[k,k])].map(([key,l])=>btn('genre:'+key,l,'chip '+(key===genre?'active':''))).join('')+(main==='bands'?btn('only:new','Sin ficha exacta','chip '+(only==='new'?'active':'')):'')+(integrated?btn('only:fav','★ Favoritos','chip '+(only==='fav'?'active':'')):'')+(!integrated&&main!=='bands'?btn('only:seed','Del Excel','chip '+(only==='seed'?'active':'')):'');
 }
-const localText=typeof fbX==='function'?fbX:es=>es;
 function bookmark(e,detail=false){
  const saved=selected.has(e.id),verb=localText('Guardar','Save','Enregistrer','Desa');
  const context=' · '+[e.artist,e.city,e.venue,e.date,e.session].filter(Boolean).join(' · ');
@@ -170,7 +177,9 @@ function content(cmd){
  ${e.note?'<p class="note">'+safe(e.note)+'</p>':''}${conflict.length?'<p class="note">También tienes ese día · '+safe(conflict.map(x=>x.artist).join(', '))+'. Revisa las horas antes de elegir.</p>':''}
  <div class="flex">${actions}</div>
  ${names.length?'<h3>Artistas</h3><div class="flex">'+names.map(n=>byName.has(fold(n))?btn('artist:'+fold(n),safe(n)+icon('chev'),'chip'):tag(n)).join('')+'</div>':''}
- <h3>Fuentes</h3>${e.sources.map((s,i)=>link(s,new URL(s).hostname.replace(/^www\./,'')+(i===0?' · Ver anuncio':''))).join('')}
+ <h3>${localText('Fuentes','Sources','Sources','Fonts')}</h3>
+ ${sourceDate(e.verifiedAt)?`<p class="sub">${localText('Fuentes consultadas','Sources checked','Sources consultées','Fonts consultades')} · ${sourceDate(e.verifiedAt)}</p>`:''}
+ ${e.sources.map((s,i)=>link(s,new URL(s).hostname.replace(/^www\./,'')+(i===0?' · '+localText('Ver anuncio','View listing','Voir l’annonce','Veure anunci'):''))).join('')}
  ${e.poster?btn('poster:'+e.poster,'Cartel aportado '+icon('chev'),'link'):''}
  ${e.refs?'<p>Agenda aportada · '+safe(e.refs.map(r=>(r[0]==='A'?'Agenda':'Histórico')+' fila '+r.slice(1)).join(', '))+'</p>':''}
  ${e.venue?link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.venue+', '+e.city+', '+e.country),'Buscar el recinto en Maps'):''}
@@ -201,12 +210,12 @@ function content(cmd){
  <div class="flex">${btn('apply',icon('check')+'Aplicar','primary')}${btn('locate',icon('gps')+'Usar mi ubicación')}</div><p>Aplicar cambia la búsqueda a un radio de kilómetros en esta sesión. La configuración de tu perfil no se modifica.</p><p>La posición se usa solo en esta sesión. El navegador puede solicitar permiso. Si no está disponible, elige una ciudad.</p><div id="geoMsg" class="msg" role="status"></div>`];
  if(act==='about'){
  const n=indiv.length,city=indiv.filter(e=>e.area==='Barcelona'),prov=indiv.filter(e=>['Barcelona','Provincia'].includes(e.area));
- return ['Sobre el catálogo',`<h2>Fechas documentadas</h2><p>Datos recopilados el 28 de diciembre de 2026. La selección de próximos usa la fecha del dispositivo. Catálogo estático sin actualización automática.</p>
+ return ['Sobre el catálogo',`<h2>Fechas documentadas</h2><p>Base del ${sourceDate(D.asOf)}. Las fichas revisadas indican cuándo consultamos las fuentes. Los próximos eventos se filtran según la fecha del dispositivo. El catálogo no se actualiza en tiempo real.</p>
  <div class="details">${info('Individuales',n)}${info('Metal · todas las ciudades',indiv.filter(e=>e.family==='Metal').length)}${info('Barcelona ciudad',city.length+' · '+city.filter(e=>e.family==='Metal').length+' metal')}${info('Provincia con la ciudad',prov.length+' · '+prov.filter(e=>e.family==='Metal').length+' metal')}</div>
  <p>Un concierto con tres invitados cuenta una vez. Los pases con entrada y horario distintos se separan. Los festivales, ciclos identificados, aplazamientos sin fecha clara y el histórico quedan fuera del total individual.</p>
  <p>Hay fuentes primarias y carteleras. Las fechas relacionadas agrupan actuaciones del mismo artista. El estilo describe el cartel y es orientativo. En Descubrir, “sin ficha exacta” indica que falta una coincidencia segura por nombre en la base inicial, no que sea una banda debutante.</p>
  <p>La consulta del catálogo no modifica tu cuenta. Usa Añadir a mis conciertos para revisar una ficha antes de guardarla en FestiBolt.</p>
- <p>Los calendarios se exportan como eventos de día completo en la fecha local, con las horas conocidas en la descripción. No se importan en tu calendario sin tu intervención.</p>
+ <p>El calendario usa la hora de inicio cuando se puede verificar la zona horaria del concierto. En los demás casos se exporta la fecha como día completo. La apertura de puertas no se usa como inicio. Tú decides si importas el archivo.</p>
  ${btn('review','Revisar discrepancias '+icon('arrow'))}`]
  }
 }

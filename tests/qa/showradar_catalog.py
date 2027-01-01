@@ -73,6 +73,19 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
    valid(lag)&&lag.date==='2027-02-21'&&!fbConcertUTC(lag)&&!lag.time&&!lag.doors
  }""")
  print('PASS Aiko linked dates and guests, both Liceu performances, no invented Lagwagon time')
+ # The edition date is never substituted for an undocumented source check.
+ assert host.locator('.foot time').get_attribute('datetime')==p.evaluate('fbRadarDataSource.asOf')
+ click('about')
+ assert 'apertura de puertas no se usa como inicio' in host.locator('dialog[open]').inner_text()
+ click('close')
+ unverified=p.evaluate("fbRadarListings.find(e=>!e.verifiedAt).id")
+ for uid,stamp in [('fb-fd0734b355fa65','2027-01-01'),('fb-26ea99309083be','2026-12-31'),(unverified,None)]:
+  host.evaluate('(el,id)=>el.openEvent(id)',uid)
+  times=host.locator('dialog[open] time')
+  assert times.count()==int(bool(stamp))
+  if stamp:assert times.get_attribute('datetime')==stamp
+  click('close')
+ print('PASS dated sources only on checked listings, separate base date and calendar guidance')
  click('genre:Blues / Soul')
  assert count()==1 and 'The Cinelli Brothers' in host.locator('#body').inner_text()
  assert p.evaluate("""()=>{
