@@ -45,6 +45,60 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   click(h,'tab:saved')
   return int(h.locator('#body .meta strong').first.inner_text().split()[0])
  p=ctx.new_page();h=login(p)
+ # An open editor must compare the original ticket, not just its shared draft.
+ other=ctx.new_page();login(other)
+ ctx.set_offline(True)
+ p.set_viewport_size(dict(width=320,height=810))
+ assert p.evaluate("""()=>putConcert({id:'qa-form',title:'Private',status:'planned',date:'2027-01-21',
+  venue:'Test',city:'Barcelona',artists:['name:muse'],rating:null,notes:'Base'})""")
+ def open_form():
+  p.evaluate("renderConcerts(concerts.find(c=>c.id==='qa-form'))")
+  return p.locator('form.concert-form')
+ def saved():
+  return p.evaluate("fbFreshLocal(concertKey,[]).find(c=>c.id==='qa-form')")
+ def remote(status,note):
+  assert other.evaluate("""([status,notes])=>{
+   concerts=readLocal(concertKey,[]);
+   return putConcert({...concerts.find(c=>c.id==='qa-form'),status,notes})
+  }""",[status,note])
+ form=open_form()
+ form.locator('textarea').fill('Local note')
+ remote('ticket','Remote note')
+ form.locator('[type=submit]').click()
+ assert saved()['notes']=='Remote note','editing an older form silently replaced the newer note'
+ assert form.locator('textarea').input_value()=='Local note'
+ assert p.evaluate("fbFreshLocal(key,state).fbConcertDrafts['qa-form'].notes")== 'Local note'
+ review=form.locator('.concert-review[role=alert]')
+ assert review.is_visible() and review.evaluate('e=>document.activeElement===e')
+ assert all(t in review.inner_text() for t in ['Remote note','Local note'])
+ # Reopening an offline draft keeps its original comparison.
+ p.evaluate("concerts=readLocal(concertKey,[]);renderConcerts()")
+ form=open_form()
+ form.locator('[type=submit]').click()
+ assert review.is_visible() and saved()['notes']=='Remote note'
+ remote('going','Third note')
+ review.locator('button').first.press('Enter')
+ assert 'Third note' in review.inner_text() and saved()['notes']=='Third note'
+ review.locator('button').last.click()
+ assert form.locator('textarea').evaluate('e=>document.activeElement===e')
+ form.locator('[type=submit]').click()
+ review.locator('button').first.click()
+ assert saved()['notes']=='Local note' and saved()['status']=='going'
+ assert not p.evaluate("!!fbFreshLocal(key,state).fbConcertDrafts?.['qa-form']")
+ form=open_form()
+ form.locator('textarea').fill('Independent')
+ remote('ticket','Local note')
+ form.locator('[type=submit]').click()
+ assert saved()['status']=='ticket' and saved()['notes']=='Independent'
+ form=open_form()
+ form.locator('textarea').fill('Retain draft')
+ assert other.evaluate("concerts=readLocal(concertKey,[]);writeLocal(concertKey,[])")
+ form.locator('[type=submit]').click()
+ assert not saved() and review.is_visible() and form.locator('textarea').input_value()=='Retain draft'
+ assert p.evaluate("fbFreshLocal(key,state).fbConcertDrafts['qa-form'].notes")== 'Retain draft'
+ p.evaluate("fbDraftSave('qa-form',null);concerts=readLocal(concertKey,[]);renderConcerts()")
+ other.close();ctx.set_offline(False)
+ print('PASS open editor conflict, offline resume, stale approval, independent status and deleted ticket')
  # A renamed imported ticket still belongs to the exact performance.
  # A second tab changes notes and attendance after this one rendered the row.
  p.set_viewport_size(dict(width=320,height=810))
