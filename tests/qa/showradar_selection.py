@@ -45,6 +45,37 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   click(h,'tab:saved')
   return int(h.locator('#body .meta strong').first.inner_text().split()[0])
  p=ctx.new_page();h=login(p)
+ # Old selection plus an imported ticket must not keep a cancelled show in the calendar.
+ cancelled='fb-d9816bd7a3e6fd'
+ assert p.evaluate("""id=>{
+  const e=fbRadarDataSource.events.find(r=>r.id===id),original=concerts;
+  const c={id:'showradar-'+id,title:e.artist,date:e.date,venue:e.venue,city:e.city,
+   artists:[resolveConcertArtist(e.artist)],status:'ticket',notes:'private'};
+  const before=JSON.stringify(c);
+  try{
+   concerts=[c];
+   if(agendaEvents().length||nextPersonalEvent()?.id===c.id||JSON.stringify(c)!==before)return false;
+   concerts=[{...c,venue:'Another venue'},{...c,id:'manual'}];
+   if(agendaEvents().length!==2)return false
+  }finally{concerts=original}
+  return e.status==='cancelled'&&e.date==='2027-02-09'&&e.guests.join()==='Tori Sparks'&&
+   e.sources.map(s=>new URL(s).hostname).join()==='www.salarazzmatazz.com,www.funhouseproductions.eu'&&
+   e.verifiedAt==='2027-01-01'&&!fbRadarListings.includes(e)&&
+   [e.artist,...e.guests].every(name=>registry.has(resolveConcertArtist(name)))&&
+   fbShowRadarSave(id,true)&&!fbAgendaBookmarks().length
+ }""",cancelled)
+ p.evaluate("goArea('agenda')")
+ notice=p.locator('#agenda-page .ma-postponed')
+ assert 'Cancelado' in notice.inner_text() and 'The Steepwater Band' in notice.inner_text()
+ notice.press('Enter')
+ detail=h.locator('dialog[open]')
+ assert 'Cancelado' in detail.inner_text() and not detail.locator('[data-a^="ics:"],[data-a^="draft:"]').count()
+ detail.locator('[data-a="save:'+cancelled+'"]').press('Enter')
+ detail.locator('[data-a=close]').press('Enter')
+ p.wait_for_selector('#agenda-page .ma-options-toggle:focus')
+ assert not notice.count() and not p.evaluate('fbShowRadarSaved()')
+ print('PASS cancelled date preserved as a removable notice, unrelated plans retained')
+ h=radar(p)
  # Preserve old IDs and private notes, but never schedule the superseded date.
  assert p.evaluate("""()=>{
   const id='fb-a0b27960297289',old=fbRadarDataSource.events.find(e=>e.id===id);
