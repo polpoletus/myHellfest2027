@@ -462,6 +462,9 @@ function compatibleProfile(marker,local,remote){
   return sameProfile(candidate,local)||sameProfile(candidate,remote.data)?null:candidate;
  }catch{return null}
 }
+// Do not put profile values in DOM attributes. The same action can refer to
+// different local edits or a newer cloud revision after a background refresh.
+const profileReviews=new WeakMap();
 async function syncMusicProfile(rows,aside,blocked){
  let marker;
  try{marker=JSON.parse(localStorage.getItem(profileKey)||'null')}catch{marker=null}
@@ -511,12 +514,14 @@ async function syncMusicProfile(rows,aside,blocked){
  }
  if(marker?.stamp===reviewedRestoreStamp&&sameProfile(marker.data,local)){applyProfile(remote.data);rememberProfile(remote);return false}
  if(marker?.stamp===reviewedRestoreStamp&&marker.revision===remote.revision&&sameProfile(marker.data,remote.data)&&local){if(await save())return false}
+ const review=JSON.stringify([remote.revision,local,remote.data,merged]);
  const title=document.createElement('small');title.textContent='Tu perfil musical difiere entre dispositivos. Elige cuál conservar.';aside.append(title);
  for(const [label,p] of [['Aquí',local],['Nube',remote.data],...(merged?[['Combinación',merged]]:[])]){const summary=document.createElement('p');summary.textContent=label+': '+(p?[p.genres.map(k=>FB_GENRE_LABELS.get(k)||k).join(', '),p.artists.map(k=>registry.get(k)?.name||k).join(', '),p.city,p.country,p.radius].filter(Boolean).join(' · '):'Sin perfil');aside.append(summary)}
  for(const choice of merged?['merge','cloud','local']:['cloud','local']){
   if(choice==='local'&&!local)continue;
   const b=document.createElement('button');b.textContent=choice==='merge'?'Combinar cambios del perfil':choice==='cloud'?'Usar perfil de la nube':'Conservar y subir mi perfil';
   b.dataset.syncChoice=choice;b.disabled=working;
+  profileReviews.set(b,review);
   b.onclick=()=>{if(!ready||working||!b.isConnected||!restoreIsCurrent()||!captureGate())return;profileDecision={choice,revision:remote.revision,local,remote:remote.data,merged};void sync()};aside.append(b)
  }
  blocked.add('music-profile');q('details').open=true;return true;
@@ -825,6 +830,15 @@ async function sync(){
  if(working){rerun=true;return}
  clearTimeout(retrySyncTimer);
  const g=authGeneration,activeEngine=engine;
+ // Disabling the focused button blurs it. Restore only an unchanged
+ // review, and never take focus back after the user moves elsewhere.
+ const prior=root.activeElement,review=profileReviews.get(prior);
+ const watch=review?new AbortController():null;
+ if(review){
+  for(const type of ['focusin','pointerdown','keydown']){
+   document.addEventListener(type,()=>watch.abort(),{capture:true,signal:watch.signal})
+  }
+ }
  working=true;setConflictBusy(true);
  try{
   const run=()=>cycle(g,activeEngine);
@@ -838,8 +852,16 @@ async function sync(){
    if(rerun){
     rerun=false;
     retrySyncTimer=setTimeout(()=>{if(g===authGeneration)void sync()},80)
-   }else setConflictBusy(false)
+   }else{
+    setConflictBusy(false);
+    if(review&&!watch.signal.aborted&&document.activeElement===document.body&&q('details').open){
+     const next=[...q('aside').querySelectorAll('button[data-sync-choice]')].find(
+      b=>b.dataset.syncChoice===prior.dataset.syncChoice&&profileReviews.get(b)===review);
+     next?.focus({preventScroll:true})
+    }
+   }
   }
+  watch?.abort();
  }
 }
 // Transfer only on an internal document transition. Consume once before

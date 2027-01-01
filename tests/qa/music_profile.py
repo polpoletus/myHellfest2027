@@ -382,9 +382,32 @@ def run_browser(assets,sql):
             p.wait_for_function("window.qaUnlocked.some(count=>count>=2)")
             print('Enabled after reads',p.evaluate('window.qaUnlocked'))
             assert 1 not in p.evaluate('window.qaUnlocked')
-            p.locator('fb-account [data-sync-choice=cloud]').click()
+            # Background sync rebuilds the review. Keyboard users must not
+            # lose the selected action or accept a different revision by Enter.
+            choice=p.locator('fb-account [data-sync-choice=cloud]')
+            def refresh_review(move=False):
+                count=p.evaluate("window.qaReadCount")
+                choice.focus()
+                if move:
+                    p.evaluate('''()=>{
+                      window.dispatchEvent(new Event('online'));
+                      document.querySelector('fb-account').shadowRoot.querySelector('summary').focus()
+                    }''')
+                else:pull(p)
+                p.wait_for_function("n=>window.qaUnlocked.some(count=>count>n)",arg=count)
+                return choice.evaluate("b=>b.getRootNode().activeElement===b")
+            assert refresh_review(), "unchanged profile review lost keyboard focus"
+            assert p.evaluate("fbProfile().city")=="París" and profile["revision"]=="1"
+            assert not refresh_review(move=True)
+            assert p.evaluate("document.querySelector('fb-account').shadowRoot.activeElement?.matches('summary')")
+            profile.update(revision="2",data={**profile["data"],"city":"Madrid"})
+            assert not refresh_review(), "stale choice must not regain focus"
+            p.keyboard.press("Enter")
+            assert p.evaluate("fbProfile().city")=="París" and profile["revision"]=="2"
+            print("PASS focus retained only for an identical profile decision")
+            choice.press("Enter")
             ready(p)
-            assert p.evaluate("fbProfile()")==profile['data'] and profile['revision']=='1'
+            assert p.evaluate("fbProfile()")==profile['data'] and profile['revision']=='2'
             print("PASS queued sync keeps profile choices disabled until fresh review")
             p.close()
             # Delay only the profile response, leaving the rest of the app interactive.
