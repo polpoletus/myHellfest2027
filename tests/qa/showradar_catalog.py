@@ -34,6 +34,25 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
  click('tab:all');assert count()==987
  assert p.evaluate("""()=>{
+  const dates=fbArtistDates('2027-01-01'),key=resolveConcertArtist('Toto');
+  const stops=fbRadarDataSource.events.filter(e=>e.tourId==='tour-toto'&&e.verifiedAt==='2027-01-01');
+  const [bcn,bremen,bonn,dalhalla,park]=stops;
+  const other=e=>fbOtherConcerts(e,fbRadarListings,'2027-01-01',resolveConcertArtist,()=>Infinity);
+  return stops.length===5&&key==='name:toto'&&stops.every((e,i)=>
+   e.date==='2027-'+['06-30','07-06','07-12','08-01','08-02'][i]&&
+   e.city===['Barcelona','Bremen','Bonn','Rättvik','Huskvarna'][i]&&
+   e.venue===['Poble Espanyol · Plaça Major','Seebühne an der Waterfront','Kunst!Rasen','Dalhalla','Folkets Park'][i]&&
+   e.time===['21:30','19:30','19:30','20:00','20:00'][i]&&
+   e.status==='listed'&&!e.postponed&&!fbConcertUTC(e)&&
+   !!e.soldOut===[false,true,false,true,true][i]&&
+   e.sources.every(u=>new URL(u).protocol==='https:')&&e.sources.includes('https://totoofficial.com/events/')&&
+   dates.filter(d=>d.key===key&&d.e.id===e.id).length===1)&&
+   dates.filter(d=>d.e.id===bcn.id&&d.key===resolveConcertArtist('Todd Rundgren')).length===1&&
+   bcn.guests.join()==='Todd Rundgren'&&dalhalla.doors==='17:00'&&park.doors==='17:00'&&
+   [bremen,dalhalla,park].every(e=>other(e)[0]===bonn&&!other(e).some(x=>x.soldOut))
+ }""")
+ print('PASS Toto, five stops, guest, local times, sold-out alternatives and calendar fallback')
+ assert p.evaluate("""()=>{
   const data=fbRadarDataSource,dates=fbArtistDates('2027-01-01'),key=resolveConcertArtist('Crim');
   const stops=fbRadarListings.filter(e=>e.tourId==='tour-crim-bsvc');
   const tour=fbActiveTours(dates).get(key)?.get('tour-crim-bsvc');
