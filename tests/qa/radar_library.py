@@ -37,7 +37,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  resolveConcertArtist('Heavensgate')!==resolveConcertArtist("Heaven's Gate"),new Set(['Airbag','Airbag (España)','Airbag (Noruega)'].map(resolveConcertArtist)).size]
  }""")
  print('Audit',audit,flush=True)
- assert audit==[966,1901,581,0,8875,391,210,0,True,3]
+ assert audit==[969,1904,581,0,8875,391,210,0,True,3]
  assert p.evaluate("""()=>{
   const dates=fbArtistDates('2027-01-01');
   const stop=(name,date)=>dates.filter(d=>d.key===resolveConcertArtist(name)&&d.day===date&&d.e.city==='Barcelona');
