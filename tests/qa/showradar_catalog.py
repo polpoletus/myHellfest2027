@@ -32,7 +32,29 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  def click(a):host.locator('[data-a="'+a+'"]').first.click()
  def count():return int(host.locator('#body .meta strong').first.inner_text().split()[0])
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
- click('tab:all');assert count()==981
+ click('tab:all');assert count()==987
+ assert p.evaluate("""()=>{
+  const data=fbRadarDataSource,dates=fbArtistDates('2027-01-01'),key=resolveConcertArtist('Crim');
+  const stops=fbRadarListings.filter(e=>e.tourId==='tour-crim-bsvc');
+  const tour=fbActiveTours(dates).get(key)?.get('tour-crim-bsvc');
+  const other=e=>fbOtherConcerts(e,fbRadarListings,'2027-01-01',resolveConcertArtist,()=>Infinity);
+  const ed=fbRadarListings.filter(e=>e.artist==='Editors');
+  const summer=ed.find(e=>e.city==='Murcia');
+  return tour?.events.length===7&&stops.length===7&&data.matches.Crim===key&&
+   stops.every((e,i)=>tour.events[i]===e.id&&e.date==='2027-01-'+[21,22,23,23,28,29,30][i]&&
+    e.city===['Tarragona','Tarragona','Barcelona','Barcelona','Lleida','Lleida','Sarrià de Ter'][i]&&
+    e.venue===['Sala Zero','Sala Zero','Sala Upload','Sala Upload','La Boîte','La Boîte','ATV'][i]&&
+    !!e.soldOut===[false,true,true,true,false,true,true][i]&&
+    e.verifiedAt==='2027-01-01'&&new URL(e.sources[0]).hostname==='tickets.hfmncrew.com'&&
+    e.sources.every(u=>new URL(u).protocol==='https:')&&dates.filter(d=>d.key===key&&d.e.id===e.id).length===1&&
+    fbConcertUTC(e)===[null,null,'20270123T163000Z','20270123T200000Z',null,null,null][i])&&
+   stops[2].id==='fb-f1b561b72aaabc'&&stops[3].id==='fb-1682a80295fb46'&&
+   other(stops[1])[0]===stops[0]&&other(stops[5])[0]===stops[4]&&other(stops[2]).length===3&&
+   ed.length===4&&ed.filter(e=>e.soldOut&&other(e)[0]===summer).length===3&&
+   !summer.tourId&&!summer.guests.length&&summer.venue==='Mamba Garden'&&summer.doors==='20:00'&&
+   fbConcertUTC(summer)==='20270722T193000Z'&&dates.filter(d=>d.e===summer&&d.key===data.matches.Editors).length===1
+ }""")
+ print('PASS Crim 7 shows, stable two sessions, 5 sold out, Editors summer date distinct from January tour')
  assert p.evaluate("""()=>{
   const dates=fbArtistDates('2027-01-01'),data=fbRadarDataSource;
   const rows=['3c024efdb468b9','11075f5ece7ba3','e3ac3084062d3b','6ecf7a4e143663'].map(id=>fbRadarListings.find(e=>e.id==='fb-'+id));
@@ -334,8 +356,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  host.locator('#q').fill('Angele')
  assert count()==1
  assert p.evaluate("()=>{const events=fbRadarListings.filter(e=>resolveConcertArtist(e.artist)==='name:angèle'&&e.date==='2027-04-28');\n return registry.has('name:angèle')&&events.length===1&&events[0].venue==='Sant Jordi Club'&&events[0].time==='21:00'&&!events[0].guests.length&&events[0].sources.length===2}")
- host.locator('#q').fill('');click('genre:Metal');assert count()==66;host.locator('#scope').select_option('prov');assert count()==86;print('PASS 981 global, 231 Barcelona, 66 Barcelona metal, 86 provincial metal',flush=True)
- click('tab:tour');assert count()==93;click('more')
+ host.locator('#q').fill('');click('genre:Metal');assert count()==66;host.locator('#scope').select_option('prov');assert count()==86;print('PASS 987 global, 231 Barcelona, 66 Barcelona metal, 86 provincial metal',flush=True)
+ click('tab:tour');assert count()==94;click('more')
  assert p.evaluate("""()=>{
   const data=fbRadarDataSource, shows=[
    ['Dead Poet Society','2027-01-23','Madrid','Sala Wagon','20:30','www.livenation.es'],
@@ -494,11 +516,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  print('PASS Iron Maiden 14 concerts with both guests, 2 separate festival appearances, Canada filter',flush=True)
  for artist,sp in [('oasis',2),('u2',5),('marillion',2),('manowar',3),('stratovarius',5),('master',8)]:
   click('tour:tour-'+artist);host.locator('#tourCountry').select_option('ES');assert host.locator('#tourDates .event').count()==sp;click('close')
- print('PASS 93 upcoming itineraries and six country-filtered tours',flush=True)
+ print('PASS 94 upcoming itineraries and six country-filtered tours',flush=True)
  click('tab:all');host.locator('#scope').select_option('prov');host.locator('#q').fill('Manowar');host.locator('.event .fav').first.click();host.locator('.event .line').first.click();host.locator('dialog [data-a^=draft]').click(); f=p.locator('#concert-page form');assert f.locator('input[type=date]').input_value()=='2027-03-20';assert 'Manowar' in f.locator('input').first.input_value();f.locator('button').first.click();host.wait_for();assert p.evaluate("concerts.filter(c=>c.id.startsWith('showradar-')&&c.title==='Manowar').length")==1
  p.get_by_text('Mis conciertos',exact=True).first.click();assert not host.is_visible();assert p.get_by_role('heading',name='Manowar',exact=True).is_visible();p.get_by_text('Volver a ShowRadar',exact=True).first.click();assert host.is_visible();click('tab:all');host.locator('#scope').select_option('prov');host.locator('#q').fill('Manowar');host.locator('.event .line').first.click();host.locator('dialog [data-a^=draft]').click();f.locator('button').first.click();host.wait_for();assert p.evaluate("concerts.filter(c=>c.id.startsWith('showradar-')&&c.title==='Manowar').length")==1
  print('PASS personal concert preserved; save twice without duplicate',flush=True)
  for width in [320,390,800,1280]:
   p.set_viewport_size({'width':width,'height':850});assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
  print('PASS 4 viewport widths',flush=True)
- p.context.set_offline(True);click('tab:all');assert count()==981;click('tab:tour');assert count()==93;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
+ p.context.set_offline(True);click('tab:all');assert count()==987;click('tab:tour');assert count()==94;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
