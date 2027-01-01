@@ -67,6 +67,25 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
    })
  }""")
  print('PASS Vida and La Nau billing, artist identity, schedules and links')
+ assert p.evaluate("""()=>{
+  const days=fbArtistDates('2027-01-01');
+  return [
+   ['389dffb50e0200','08','La Nau','EZEZEZ','21:30',null,'lanaubarcelona.es'],
+   ['1a0903e74929f3','14','Sala Upload','Guadalupe Plata','20:30',null,'sala-upload.com'],
+   ['c50379d1fbd271','15','La Nau','Astray Valley,Heleven,Kubika','19:30',null,'lanaubarcelona.es'],
+   ['f1ac9949e03f52','16','Sala Upload','Trobar de Morte',undefined,null,'sala-upload.com'],
+   ['e5ed6aeb7916bf','22','Sala Apolo','Mujeres','19:00','20270122T193000Z','www.cruillaconcerts.cat'],
+   ['ddd4478018e42f','23','Almo2bar','La Cifra Negra,Barrena',undefined,'20270123T193000Z','grupalmodobar.com']
+  ].every(([id,day,venue,bill,doors,utc,host])=>{
+   const e=fbRadarListings.find(x=>x.id==='fb-'+id);
+   if(!e||e.city!=='Barcelona'||e.date!=='2027-01-'+day||e.venue!==venue||e.verifiedAt!=='2027-01-01')return false;
+   const keys=[e.artist,...e.guests].map(resolveConcertArtist);
+   return [e.artist,...e.guests].join()===bill&&e.doors===doors&&fbConcertUTC(e)===utc&&!!e.time===!!utc&&
+    new URL(e.sources[0]).hostname===host&&e.sources.every(u=>new URL(u).protocol==='https:')&&
+    keys.every(k=>registry.has(k)&&days.filter(d=>d.key===k&&d.day===e.date&&d.e?.city===e.city&&d.e.venue===venue).length===1)
+  })
+ }""")
+ print('PASS six January Barcelona bills, guests, unique library links, doors versus actual starts')
  click('genre:Folk')
  assert count()==1 and 'Rodrigo Cuevas' in host.locator('#body').inner_text()
  assert p.evaluate("""()=>{
