@@ -84,6 +84,40 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   abroad=read(foreign)
   assert abroad.count('BEGIN:VEVENT')==2 and 'DTSTART:20270706T173000Z' in abroad and 'DTSTART:20270802T180000Z' in abroad
   assert 'DTEND' not in abroad and abroad.count('STATUS:CONFIRMED')==1
+  estimate=dict(es='Hora orientativa',en='Estimated time',ca='Hora orientativa',fr='Heure indicative')[lang]
+  pending=dict(es='Inicio pendiente',en='Start pending',ca='Inici pendent',fr='Début à confirmer')[lang]
+  with p.expect_download() as provisional:
+   p.evaluate("""()=>{
+     const e=fbRadarListings.find(e=>e.id==='fb-3fdd086dde594f');
+     if(!fbShowRadarSave(e.id,true))throw Error('bookmark');
+     agendaExport(fbAgendaBookmarks().filter(x=>x.id===e.id));
+     concerts=[{id:'showradar-'+e.id,title:e.artist,date:e.date,city:e.city,venue:e.venue,artists:[resolveConcertArtist(e.artist)],status:'ticket',notes:'PRIVATE'}];
+     agendaMode='list';agendaSelected=agendaMonth='';agendaRadar=false;renderAgenda()
+   }""")
+  entry=read(provisional)
+  assert 'DTSTART;VALUE=DATE:20270124' in entry and 'DTSTART:' not in entry and estimate+' 19:00' in entry and pending in entry
+  row=agenda.locator('.ma-event').filter(has_text='Spheres')
+  assert estimate+' 19:00' in row.inner_text() and pending in row.inner_text()
+  link=agenda.locator('a.ma-source')
+  assert link.count()==1 and link.get_attribute('href')=='https://sala-upload.com/en/conciertos/spheres-exessus-matten/'
+  assert 'Spheres' in link.get_attribute('aria-label') and 'noreferrer' in link.get_attribute('rel')
+  assert link.bounding_box()['height']>=44 and p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  row.focus();p.keyboard.press('Tab')
+  assert link.evaluate('a=>a===document.activeElement')
+  row.press('Enter')
+  detail=p.locator('#help-dialog[open] #help-content')
+  assert estimate+' 19:00' in detail.inner_text() and 'PRIVATE' in detail.inner_text() and detail.locator('a.ma-source').count()==1
+  p.keyboard.press('Escape')
+  assert p.evaluate("""()=>{
+   const div=document.createElement('div');
+   for(const scheduleSource of ['http://example.invalid','https://user@example.invalid','javascript:void(0)'])
+    fbAgendaSource(div,{kind:'concert',scheduleSource});
+   concerts[0].venue='Edit';renderAgenda();
+   const edited=agendaEvents()[0];
+   return !div.children.length&&!edited.agendaTime&&!edited.scheduleSource&&!('scheduleSource' in concerts[0])
+  }""")
+  assert link.count()==0 and estimate not in row.inner_text() and pending in row.inner_text()
+  print('PASS provisional time, source, offline export and personal edits',lang,width)
   with p.expect_download() as personal:
    p.evaluate("""()=>{
     const e=fbRadarListings.find(e=>e.id==='fb-26ea99309083be');
