@@ -45,6 +45,67 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   click(h,'tab:saved')
   return int(h.locator('#body .meta strong').first.inner_text().split()[0])
  p=ctx.new_page();h=login(p)
+ # A renamed imported ticket still belongs to the exact performance.
+ # A second tab changes notes and attendance after this one rendered the row.
+ p.set_viewport_size(dict(width=320,height=810))
+ assert p.evaluate("""()=>{
+  const e=fbScheduleChanges.get('fb-d9816bd7a3e6fd');
+  return putConcert({id:'showradar-'+e.id,title:'Private label',status:'planned',date:e.date,
+   venue:e.venue,city:e.city,artists:[resolveConcertArtist(e.artist)],rating:null,notes:'First'})
+ }""")
+ def personal():
+  radar(p)
+  p.locator('#concert-page .concert-heading button').filter(has_text='Mis conciertos').first.click()
+  return p.locator('.concert-card').filter(has_text='Private label')
+ card=personal()
+ other=ctx.new_page();login(other)
+ ctx.set_offline(True)
+ def accept(dialog):dialog.accept()
+ p.on('dialog',accept)
+ def latest():
+  return p.evaluate("fbFreshLocal(concertKey,[]).find(c=>c.title==='Private label')")
+ assert other.evaluate("putConcert({...concerts.find(c=>c.title==='Private label'),notes:'Keep this note',status:'ticket'})")
+ before=latest()
+ assert before['status']=='ticket' and before['notes']=='Keep this note'
+ assert not p.evaluate('agendaEvents().some(e=>e.id===concerts[0].id)')
+ card.locator('.concert-delete').press('Enter')
+ assert latest()==before,'stale delete erased a newer ticket'
+ alert=p.locator('.concert-list [role=alert]')
+ assert alert.is_visible() and alert.evaluate('e=>document.activeElement===e')
+ assert card.locator('.concert-quick-status').input_value()=='ticket'
+ assert 'Cancelado' in card.inner_text()
+ assert other.evaluate("putConcert({...concerts.find(c=>c.title==='Private label'),notes:'Second update',status:'going'})")
+ before=latest()
+ card.locator('.concert-quick-status').select_option('discarded')
+ assert latest()==before and alert.is_visible(),'stale status overwrote a newer choice'
+ assert p.evaluate("""()=>{
+  const c=concerts[0], e=fbScheduleChange(c);
+  return e?.status==='cancelled'&&!agendaEvents().some(x=>x.id===c.id)&&
+   !fbScheduleChange({...c,id:'manual'})&&!fbScheduleChange({...c,status:'attended'})&&
+   !fbScheduleChange({...c,city:'Madrid'})&&!fbScheduleChange({...c,date:'2027-02-10'})&&
+   !fbScheduleChange({...c,artists:['name:other']})&&
+   ![...fbHistPanel(c.artists[0]).querySelectorAll('button')].some(b=>b.textContent==='Registrar')
+ }""")
+ p.evaluate("goArea('agenda')")
+ notice=p.locator('#agenda-page .ma-postponed')
+ assert notice.count()==1 and 'Cancelado' in notice.inner_text() and 'Second update' not in notice.inner_text()
+ assert latest()==before
+ card=personal()
+ card.locator('.concert-quick-status').select_option('ticket')
+ assert latest()==dict(before,status='ticket')
+ # The displayed row can also change while the confirmation is open.
+ p.evaluate("""()=>{window.savedConfirm=confirm;window.confirm=()=>{
+   writeLocal(concertKey,[{...concerts[0],notes:'Late update'}]);return true
+ }}""")
+ card.locator('.concert-delete').press('Enter')
+ assert latest()==dict(before,status='ticket',notes='Late update') and alert.is_visible()
+ p.evaluate('window.confirm=window.savedConfirm')
+ card.locator('.concert-delete').press('Enter')
+ assert latest() is None
+ ctx.set_offline(False);other.close()
+ p.remove_listener('dialog',accept);p.set_viewport_size(dict(width=390,height=845))
+ print('PASS offline stale delete and status rejected, fresh actions work, renamed cancellation excluded')
+ h=radar(p)
  # Old selection plus an imported ticket must not keep a cancelled show in the calendar.
  cancelled='fb-d9816bd7a3e6fd'
  assert p.evaluate("""id=>{
