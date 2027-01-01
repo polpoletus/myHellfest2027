@@ -214,7 +214,11 @@ function modal(cmd,replace=false,top=0,focus=null){
  if(sel&&m&&replace){sel.value=m.country||'';sel.dataset.sort=m.mode||'date';$('[data-a=tdist]').textContent=m.mode==='km'?'Por fecha':'Por distancia';drawTour()}
  dlg.scrollTop=top;
 }
-function close(){stack.length=0;dlg.close()}
+// Only dismissing a recommendation returns to Home. Draft and artist actions
+// own their navigation and must not also trigger browser Back.
+let onDismiss=null;
+function close(){onDismiss=null;stack.length=0;dlg.close()}
+function dismiss(){const back=onDismiss;close();back?.()}
 function save(id){
  const wanted=!selected.has(id);
  if(durable){
@@ -252,7 +256,7 @@ $root.addEventListener('click',ev=>{
  const clicked=ev.target.closest('button[data-a]');if(!clicked)return;
  const cmd=clicked.dataset.a,[act,id]=cmd.split(':');
  if(['detail','artist','tour','poster','place','about'].includes(act))return modal(cmd);
- if(act==='close')return close();
+ if(act==='close')return dismiss();
  if(act==='back'){stack.pop();return modal(stack.at(-1).cmd,true,stack.at(-1).scroll)}
  if(act==='save')return save(id);
  if(act==='tdist'){const e=$('#tourCountry');e.dataset.sort=e.dataset.sort==='km'?'date':'km';clicked.textContent=e.dataset.sort==='km'?'Por fecha':'Por distancia';return drawTour()}
@@ -284,7 +288,7 @@ $root.addEventListener('change',ev=>{
  else if(id==='kind')kind=v;else if(id==='month')month=v;else return;
  limit=36;draw()
 });
-dlg.addEventListener('cancel',()=>{stack.length=0});
+dlg.addEventListener('cancel',ev=>{ev.preventDefault();dismiss()});
 // Library links carry exact event IDs resolved by the artist registry.
  // Keep this subset on its own dialog stack entry, including on Back.
 host.openTour=(id,selection)=>{
@@ -296,6 +300,6 @@ host.openTour=(id,selection)=>{
  const focus=rows.length!==t.rows.length||selection.artist!==t.artist?{artist:selection.artist,rows}:null;
  modal('tour:'+id,false,0,focus)
 };
-host.openEvent=id=>{if(E.has(id))modal('detail:'+id)};
+host.openEvent=(id,back=null)=>{if(E.has(id)){onDismiss=back;modal('detail:'+id)}};
 originUI();refreshHighlights();filters();draw()
 }

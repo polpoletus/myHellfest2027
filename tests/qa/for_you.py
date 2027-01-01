@@ -89,6 +89,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert event['artist'] in host.locator('dialog[open]').inner_text()
  assert event['artist'] in host.locator('#featured').inner_text()
  host.locator('[data-a=close]').first.click()
+ card.wait_for(timeout=5000)
  p.evaluate("""e=>{goArea('home');const c={id:'mock',date:e.date,title:'Mi otro concierto',status:'ticket',city:'Madrid',artists:[]};concerts.push(c);renderHome()}""",event)
  assert 'Mi otro concierto' in card.inner_text()
  assert 'Revisa el desplazamiento' in card.inner_text() and 'Madrid' in card.inner_text()
@@ -156,5 +157,30 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   assert near.get_attribute('aria-pressed')=='false' and card.locator('[aria-pressed]').count()==1
   assert not errors,errors
   print('PASS local filter before limit, ticket conflict, offline keyboard, empty reset, unchanged profile',lang,width,flush=True)
+  # Real date IDs, deterministic selection. Check the fifth recommendation
+  # after crossing the collapsed limit and coming back from ShowRadar.
+  p.evaluate("""()=>{
+    window.fbRadarListings=fbRadarDataSource.events.filter(e=>e.status==='listed'&&e.kind==='concert');
+    const v=fbProfile();
+    fbProfileSave(v,{...v,genres:['family:metal'],artists:[]});
+    renderHome()
+  }""")
+  near.press('Enter')
+  card.locator('[aria-expanded]').press('Enter')
+  target=card.locator('[data-event]').nth(4)
+  eid=target.get_attribute('data-event')
+  target.evaluate("b=>b.scrollIntoView({block:'center'})")
+  top=target.bounding_box()['y']
+  target.press('Enter')
+  dlg=p.locator('#fb-showradar dialog[open]');dlg.wait_for()
+  if lang=='es':p.go_back()
+  elif lang=='fr':p.keyboard.press('Escape')
+  else:dlg.locator('[data-a=close]').press('Enter')
+  card.wait_for(timeout=5000)
+  assert near.get_attribute('aria-pressed')=='true' and card.locator('[aria-expanded]').get_attribute('aria-expanded')=='true'
+  assert not dlg.count() and target.get_attribute('data-event')==eid
+  p.wait_for_function("id=>document.activeElement?.dataset.event===id",arg=eid)
+  assert abs(target.bounding_box()['y']-top)<5
+  print('PASS return to filtered recommendations, position and focus',lang,width,flush=True)
   p.context.close()
  b.close()
