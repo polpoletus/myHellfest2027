@@ -89,6 +89,7 @@ header .festival-switch{margin:8px 0 0;padding:16px 20px;display:flex;align-item
 .ma-list .ma-compare{display:block;min-height:44px;margin:0 0 .75rem auto;padding:.45rem .8rem;color:var(--accent);font-weight:600;white-space:normal}
 .ma-detail{display:grid;gap:.3rem;overflow-wrap:anywhere;line-height:1.45;padding:.85rem 0;border-bottom:1px solid var(--border)}
 .ma-detail:first-child,.ma-detail .ma-coincidence{color:var(--accent)}
+.ma-detail .ma-open-plan{justify-self:start;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .ma-detail h3{margin:0;font-size:1rem}
 .ma-event-copy .ma-coincidence{color:var(--accent)}
 .ma-event-copy .ma-overlap{color:var(--text);font-weight:800}.ma-event-copy strong,.ma-event-copy small{display:block;overflow-wrap:anywhere}.ma-event-copy strong{font-size:1rem;margin:4px 0}.ma-event-copy small{font-size:.76rem}.ma-event-copy small:first-child{color:var(--accent);font-size:.65rem;letter-spacing:.08em}.ma-badge{font-size:.72rem;border-radius:999px;padding:5px 8px;background:#203950;color:var(--muted)}.ma-badge[data-status=ticket],.ma-badge[data-status=going]{background:#143f37;color:#a3f0d7}.ma-badge[data-status=interested],.ma-badge[data-status=planned]{background:#453b24;color:#f5d992}@media(max-width:720px){.mh-board{grid-template-columns:1fr;gap:14px}.mh-panel{padding:15px}.mh-shortcut .ui-icon:last-child{display:none}.ma-metrics>div{padding:10px}.ma-metrics small{font-size:.69rem}.ma-event{gap:8px;padding:10px}.ma-event .ui-icon{display:none}.ma-badge{font-size:.65rem;max-width:85px;text-align:center}}@media(prefers-reduced-motion:reduce){.mh-shortcut,.mh-agenda-row,.mh-follow-row,.ma-event{transition:none}}
@@ -2221,6 +2222,18 @@ function fbAgendaCompare(title,event,visible,day,month,labels){
    if(!fbAgendaHours(e).length&&e.kind==="concert")card.append(el("small",fbX("Inicio pendiente","Start pending","Début à confirmer","Inici pendent")));
    const pair=e===event?null:fbAgendaCoincidences([event,e],day,month).get(e);
    fbAgendaTiming(card,e,pair,day,month);
+   const label=e.radar?fbX("Abrir en ShowRadar","Open in ShowRadar","Ouvrir dans ShowRadar","Obre a ShowRadar"):
+    e.kind==="festival"?fbX("Abrir festival","Open festival","Ouvrir le festival","Obre el festival"):
+    fbX("Abrir concierto","Open concert","Ouvrir le concert","Obre el concert");
+   const open=fbButton(label,()=>{
+    // Festival navigation may be blocked offline. Keep the comparison open then.
+    if(!e.radar&&e.kind==="festival"){agendaOpen(e);return}
+    if(!fbFlushDrafts())return;
+    d.close();agendaOpen(e)
+   },"ma-open-plan");
+   open.setAttribute("aria-label",[label,e.name,span,e.time,e.place].filter(Boolean).join(" · "));
+   if(e.radar||e.kind==="concert")open.setAttribute("aria-haspopup","dialog");
+   card.append(open);
    box.append(card)
   }
  })

@@ -176,6 +176,31 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
    p.keyboard.press('Escape')
    dialog.wait_for(state='hidden')
    assert action.evaluate('n=>n===document.activeElement')
+   action.press('Enter')
+   assert details.locator('.ma-open-plan').count()==5
+   pair=details.filter(has_text='Crim')
+   names=pair.locator('h3').all_text_contents()
+   assert len(set(names))==2
+   select=pair.last.locator('button')
+   assert names[-1] in select.get_attribute('aria-label')
+   assert select.inner_text()==dict(es='Abrir concierto',en='Open concert',ca='Obre el concert',fr='Ouvrir le concert')[lang]
+   assert select.bounding_box()['height']>=44
+   select.press('Enter')
+   assert not dialog.count() and p.locator('#help-dialog[open] #help-content h3').inner_text()==names[-1]
+   p.keyboard.press('Escape')
+   assert action.evaluate('n=>n===document.activeElement')
+   assert p.evaluate("agendaMode") == mode
+  # The festival route needs a new document. A rejected offline navigation
+  # must keep the original comparison usable.
+  messages=[]
+  p.once('dialog',lambda msg:(messages.append(msg.message),msg.dismiss()))
+  p.evaluate("""()=>{
+    const f={id:'cruilla-2027',kind:'festival',name:'QA Festival',status:'ticket',start:'2027-01-23',end:'2027-01-24'};
+    fbAgendaCompare('QA',f,[f,agendaEvents().find(e=>e.name==='Muse')],'','',{ticket:'Entrada comprada'})
+  }""")
+  details.first.locator('button').press('Enter')
+  assert messages and dialog.is_visible() and details.count()==2
+  p.keyboard.press('Escape')
   print('PASS',lang,width,'offline comparison, keyboard and focus in list and calendar')
   if lang=='es':
    p.context.set_offline(False)

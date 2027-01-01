@@ -173,6 +173,17 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  day.click();assert day.get_attribute('aria-pressed')=='false'
  show.click();assert 'Catalonia Extreme Gathering' in p.locator('#fb-showradar dialog[open]').inner_text()
  p.keyboard.press('Escape')
+ # Open a different saved event from a festival comparison while offline.
+ assert p.evaluate("fbShowRadarSave('fb-5bd05ce8900de2',true)")
+ p.evaluate("goArea('agenda');agendaMode='list';agendaRadar=true;renderAgenda()")
+ show.first.locator('xpath=following-sibling::*[1][contains(@class,"ma-compare")]').press('Enter')
+ plan=p.locator('#fb-dialog[open] .ma-detail').filter(has_text='Orden Ogan').last
+ assert plan.locator('button').inner_text()=='Abrir en ShowRadar'
+ plan.locator('button').press('Enter')
+ assert 'Orden Ogan' in p.locator('#fb-showradar dialog[open] h2').first.inner_text()
+ assert not p.locator('#fb-dialog[open]').count()
+ p.keyboard.press('Escape')
+ assert p.evaluate("fbShowRadarSave('fb-5bd05ce8900de2',false)")
  p.set_viewport_size(dict(width=1280,height=800))
  p.evaluate("goArea('agenda')")
  sources.first.click()
