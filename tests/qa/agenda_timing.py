@@ -141,6 +141,42 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   assert '19:00' in udo.inner_text() and dict(es='Inicio pendiente',en='Start pending',fr='Début à confirmer',ca='Inici pendent')[lang] in udo.inner_text()
   assert gigs.count()==3
   print('PASS',lang,width,'separate sessions, personal edits, calendar, overnight, missing times')
+  p.context.set_offline(True)
+  p.evaluate("""()=>{
+    const sample=fbRadarListings.filter(e=>e.date==='2027-01-23'&&['La Cifra Negra','Dead Poet Society','Muse','Crim'].includes(e.artist));
+    concerts=sample.map(e=>({id:'showradar-'+e.id,title:e.artist+(e.session?' · Pase '+e.session:''),city:e.city,venue:e.venue,artists:[resolveConcertArtist(e.artist)],status:e.artist==='Muse'?'interested':'ticket',date:e.date}));
+    if(concerts.length!==5)throw Error('5 events including both Crim sessions expected');agendaMode='list';agendaSelected=agendaMonth='';agendaRadar=false;agendaKind='all';agendaPeriod='upcoming';goArea('agenda');renderAgenda()
+  }""")
+  page=p.locator('#agenda-page')
+  for mode in ('list','calendar'):
+   if mode=='calendar':
+    page.locator('.ma-compact-toolbar .ma-compact-switch button').last.press('Enter')
+    page.locator('.ma-day').nth(22).press('Enter')
+   row=page.locator('.ma-event').filter(has=p.locator('.ma-event-copy strong').filter(has_text='La Cifra Negra')).first
+   notice=row.locator('.ma-coincidence').inner_text(timeout=5000)
+   print(lang,mode,width,notice)
+   assert all(x in notice for x in [simultaneous,warning,'Madrid','Dead Poet Society','+3']),notice
+   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+   assert row.locator('.ma-coincidence').evaluate('n=>n.scrollWidth<=n.clientWidth+1 && n.scrollHeight<=n.clientHeight+1')
+   action=row.locator('xpath=following-sibling::*[1][contains(@class,"ma-compare")]')
+   caption=dict(es='Comparar planes',en='Compare plans',fr='Comparer les sorties',ca='Compara els plans')[lang]
+   assert action.count()==1 and action.inner_text().startswith(caption)
+   assert action.get_attribute('aria-haspopup')=='dialog' and 'La Cifra Negra' in action.get_attribute('aria-label')
+   action.press('Enter')
+   dialog=p.locator('#fb-dialog[open]')
+   assert dialog.get_attribute('aria-label')==caption
+   details=dialog.locator('.ma-detail')
+   assert details.count()==5 and 'La Cifra Negra' in details.first.inner_text()
+   assert details.filter(has_text='Crim').count()==2
+   assert all(x in details.filter(has_text='Dead Poet Society').inner_text() for x in [simultaneous,warning,'Madrid'])
+   pending=details.filter(has_text='Muse').inner_text()
+   assert warning not in pending and simultaneous not in pending
+   assert dict(es='Inicio pendiente',en='Start pending',fr='Début à confirmer',ca='Inici pendent')[lang] in pending
+   assert dialog.evaluate('d=>d.scrollWidth<=d.clientWidth+1 && [...d.querySelectorAll(".ma-detail")].every(n=>n.scrollWidth<=n.clientWidth+1)')
+   p.keyboard.press('Escape')
+   dialog.wait_for(state='hidden')
+   assert action.evaluate('n=>n===document.activeElement')
+  print('PASS',lang,width,'offline comparison, keyboard and focus in list and calendar')
   p.close()
  assert not errors,errors
  b.close()
