@@ -32,7 +32,24 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  def click(a):host.locator('[data-a="'+a+'"]').first.click()
  def count():return int(host.locator('#body .meta strong').first.inner_text().split()[0])
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
- click('tab:all');assert count()==975
+ click('tab:all');assert count()==981
+ assert p.evaluate("""()=>{
+  const data=fbRadarDataSource,dates=fbArtistDates('2027-01-01');
+  const stops=fbRadarListings.filter(e=>e.artist==='Dynamite Shakers');
+  const tours=data.tours.filter(t=>t.artist==='Dynamite Shakers');
+  return stops.length===7&&stops[3].id==='fb-e40ff7bff61be3'&&tours.length===1&&tours[0].events.length===7&&
+   stops.every((e,i)=>e.date==='2027-01-'+[17,19,20,21,22,23,24][i]&&e.id===tours[0].events[i]&&e.tourId===tours[0].id&&
+    e.venue===['Dominics Sport Bar (Hotel Poseidón Palace)','El Sol','Loco Club','Razzmatazz 3','Hell Dorado','Almacenes Kuivi','Psilocybenea'][i]&&
+    e.city===['Benidorm','Madrid','Valencia','Barcelona','Vitoria-Gasteiz','Oviedo','Hondarribia'][i]&&
+    e.guests.join('|')===['','','','','Kinki Boys','Dear Joanne|Pelazo',''][i]&&
+    e.verifiedAt==='2027-01-01'&&e.sources.length>=2&&e.sources.every(url=>new URL(url).protocol==='https:')&&
+    fbConcertUTC(e)===[null,null,'20270120T200000Z',null,'20270122T203000Z','20270123T190000Z',null][i]&&
+    [e.artist,...e.guests].every(n=>{
+     const k=resolveConcertArtist(n);
+     return k===data.matches[n]&&registry.has(k)&&dates.filter(d=>d.key===k&&d.day===e.date&&d.e.city===e.city).length===1
+    }))
+ }""")
+ print('PASS Dynamite Shakers, 7 stops, 3 local guests and 3 confirmed start times')
  click('genre:Electrónica')
  assert count()==1 and '1111' in host.locator('#body').inner_text()
  assert p.evaluate("""()=>{
@@ -298,8 +315,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  host.locator('#q').fill('Angele')
  assert count()==1
  assert p.evaluate("()=>{const events=fbRadarListings.filter(e=>resolveConcertArtist(e.artist)==='name:angèle'&&e.date==='2027-04-28');\n return registry.has('name:angèle')&&events.length===1&&events[0].venue==='Sant Jordi Club'&&events[0].time==='21:00'&&!events[0].guests.length&&events[0].sources.length===2}")
- host.locator('#q').fill('');click('genre:Metal');assert count()==66;host.locator('#scope').select_option('prov');assert count()==86;print('PASS 975 global, 231 Barcelona, 66 Barcelona metal, 86 provincial metal',flush=True)
- click('tab:tour');assert count()==92;click('more')
+ host.locator('#q').fill('');click('genre:Metal');assert count()==66;host.locator('#scope').select_option('prov');assert count()==86;print('PASS 981 global, 231 Barcelona, 66 Barcelona metal, 86 provincial metal',flush=True)
+ click('tab:tour');assert count()==93;click('more')
  assert p.evaluate("""()=>{
   const data=fbRadarDataSource, shows=[
    ['Dead Poet Society','2027-01-23','Madrid','Sala Wagon','20:30','www.livenation.es'],
@@ -458,11 +475,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  print('PASS Iron Maiden 14 concerts with both guests, 2 separate festival appearances, Canada filter',flush=True)
  for artist,sp in [('oasis',2),('u2',5),('marillion',2),('manowar',3),('stratovarius',5),('master',8)]:
   click('tour:tour-'+artist);host.locator('#tourCountry').select_option('ES');assert host.locator('#tourDates .event').count()==sp;click('close')
- print('PASS 92 upcoming itineraries and six country-filtered tours',flush=True)
+ print('PASS 93 upcoming itineraries and six country-filtered tours',flush=True)
  click('tab:all');host.locator('#scope').select_option('prov');host.locator('#q').fill('Manowar');host.locator('.event .fav').first.click();host.locator('.event .line').first.click();host.locator('dialog [data-a^=draft]').click(); f=p.locator('#concert-page form');assert f.locator('input[type=date]').input_value()=='2027-03-20';assert 'Manowar' in f.locator('input').first.input_value();f.locator('button').first.click();host.wait_for();assert p.evaluate("concerts.filter(c=>c.id.startsWith('showradar-')&&c.title==='Manowar').length")==1
  p.get_by_text('Mis conciertos',exact=True).first.click();assert not host.is_visible();assert p.get_by_role('heading',name='Manowar',exact=True).is_visible();p.get_by_text('Volver a ShowRadar',exact=True).first.click();assert host.is_visible();click('tab:all');host.locator('#scope').select_option('prov');host.locator('#q').fill('Manowar');host.locator('.event .line').first.click();host.locator('dialog [data-a^=draft]').click();f.locator('button').first.click();host.wait_for();assert p.evaluate("concerts.filter(c=>c.id.startsWith('showradar-')&&c.title==='Manowar').length")==1
  print('PASS personal concert preserved; save twice without duplicate',flush=True)
  for width in [320,390,800,1280]:
   p.set_viewport_size({'width':width,'height':850});assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
  print('PASS 4 viewport widths',flush=True)
- p.context.set_offline(True);click('tab:all');assert count()==975;click('tab:tour');assert count()==92;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
+ p.context.set_offline(True);click('tab:all');assert count()==981;click('tab:tour');assert count()==93;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()

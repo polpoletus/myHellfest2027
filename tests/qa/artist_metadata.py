@@ -32,7 +32,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  artists=p.evaluate('libraryArtists()')
  by_key={a['artistKey']:a for a in artists}
  new=[by_key[k] for k in p.evaluate("fbBillNames.map(resolveConcertArtist)")]
- assert len(artists)==len(by_key)==8879 and len(new)==395
+ assert len(artists)==len(by_key)==8882 and len(new)==398
  for group in (artists,new):
   print(len(group),*[sum(not x.get(f) for x in group) for f in ('country','genre')],flush=True)
  for key,patch in p.evaluate('artistProfiles73').items():
