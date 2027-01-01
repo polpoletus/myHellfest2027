@@ -252,7 +252,7 @@ function modal(cmd,replace=false,top=0,focus=null,opener=null){
  if(sel&&m&&replace){sel.value=m.country||'';sel.dataset.sort=m.mode||'date';$('[data-a=tdist]').textContent=m.mode==='km'?'Por fecha':'Por distancia';drawTour()}
  dlg.scrollTop=top;
 }
-// Only dismissing a recommendation returns to Home. Draft and artist actions
+// Dismissal may return to a recommendation, agenda or artist. Draft and artist actions
 // own their navigation and must not also trigger browser Back.
 let onDismiss=null;
 function close(){onDismiss=null;stack.length=0;dlg.close()}
@@ -358,13 +358,14 @@ $root.addEventListener('change',ev=>{
 dlg.addEventListener('cancel',ev=>{ev.preventDefault();dismiss()});
 // Library links carry exact event IDs resolved by the artist registry.
  // Keep this subset on its own dialog stack entry, including on Back.
-host.openTour=(id,selection)=>{
+host.openTour=(id,selection,back=null)=>{
  const t=tours.get(id);
  if(!t?.named)return;
  if(!selection)return modal('tour:'+id);
  const ids=new Set(selection.ids),rows=t.rows.filter(e=>ids.has(e.id)&&isUpcoming(e)&&(e.kind==='concert'||e.kind==='festival'));
  if(!rows.length)return;
  const focus=rows.length!==t.rows.length||selection.artist!==t.artist?{artist:selection.artist,rows}:null;
+ onDismiss=back;
  modal('tour:'+id,false,0,focus)
 };
 host.openEvent=(id,back=null)=>{if(E.has(id)){onDismiss=back;modal('detail:'+id)}};

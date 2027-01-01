@@ -33,6 +33,36 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  p.goto(base+'?view=concerts',wait_until='domcontentloaded');assert not p.locator('main').first.is_visible();p.locator('fb-account form button').wait_for();p.get_by_placeholder('Correo de FestiBolt').fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('fb-account span').filter(has_text='Sincronizado').wait_for();
  if p.locator('dialog[open]').count():p.keyboard.press('Escape')
  host=p.locator('#fb-showradar')
+ # Library > tour > date. Dismissal must restore the exact artist control.
+ p.context.set_offline(True)
+ for width,action in [(320,'escape'),(1280,'native'),(390,'close')]:
+  p.set_viewport_size(dict(width=width,height=820))
+  p.evaluate('goArea("library")')
+  p.locator('.lb-search input').fill('Cryptic Shift')
+  p.locator('.lb-tour').first.click()
+  tour=p.locator('#band-page .fb-tour').first
+  tour.wait_for()
+  url=p.url
+  target=tour if action!='close' else p.locator('#band-page button[data-event]').first
+  target.evaluate("b=>b.scrollIntoView({block:'center'})");target.focus()
+  y=target.bounding_box()['y']
+  target.press('Enter')
+  host.locator('dialog[open]').wait_for()
+  if action!='close':
+   host.locator('#tourCountry').select_option('ES')
+   host.locator('#tourDates .line').first.click()
+  if action=='escape':p.keyboard.press('Escape')
+  elif action=='native':p.go_back()
+  else:host.locator('dialog [data-a="close"]').press('Enter')
+  p.wait_for_function("url=>location.href===url&&document.querySelector('#band-page')?.offsetWidth>0",arg=url,timeout=5000)
+  p.wait_for_function("document.activeElement?.matches('#band-page .fb-tour,#band-page [data-event]')",timeout=5000)
+  assert target.evaluate("b=>document.activeElement===b") and abs(target.bounding_box()['y']-y)<5
+  assert p.evaluate("area==='library'&&!document.querySelector('#fb-showradar').shadowRoot.querySelector('dialog').open")
+  p.locator('#band-page > button').first.click()
+  p.locator('.lb-search input').wait_for()
+  assert p.locator('.lb-search input').input_value()=='Cryptic Shift'
+  print('PASS offline artist return',width,action)
+ p.context.set_offline(False)
  def dates():
   host.locator('#tourCountry').wait_for()
   return host.locator('#tourDates .event').evaluate_all('(rows)=>rows.map(e=>e.dataset.id)')
