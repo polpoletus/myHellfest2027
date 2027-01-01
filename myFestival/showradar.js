@@ -68,7 +68,7 @@ const scopeDescription=()=>geographic?'Zona del perfil: '+scopeLabel():coordOK(c
 const moods=['#2f6462','#5a4a8f','#5f405d','#3a5785','#734455','#4d6054','#2e596a'],tone=x=>moods[[...x].reduce((s,c)=>s+c.charCodeAt(0),0)%moods.length];
 let shows=[];
 function refreshHighlights(){
- const picks=config.picks?.(indiv,near);
+ const picks=config.picks?.(indiv,near,km);
  shows=picks?picks.map(m=>m.event):indiv.filter(near).slice(0,4);
  slide=0;feature()
 }

@@ -29,6 +29,21 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  p.goto(base,wait_until='domcontentloaded');assert not p.locator('main').first.is_visible();p.locator('fb-account form button').wait_for();p.get_by_placeholder('Correo de FestiBolt').fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('fb-account span').filter(has_text='Perfil local').wait_for();
  if p.locator('dialog[open]').count():p.keyboard.press('Escape')
  assert p.evaluate("""()=>{
+  const profile={...fbProfile(),done:true,city:"Barcelona",country:"ES",radius:"country"};
+  const events=fbRadarListings.filter(e=>e.artist==="Tini");
+  const pick=(agenda=[],saved=[],distance)=>fbConcertPicks(events,profile,new Set([resolveConcertArtist("Tini")]),new Set(saved),[],()=>true,1,agenda,distance)[0];
+  const bcn=events.find(e=>e.city==="Barcelona"),first=events[0];
+  const plans=events.map(e=>({name:"QA",kind:"concert",start:e.date,end:e.date,city:e.city,country:"ES",status:"ticket",time:"20:00"}));
+  const other=plans.map(e=>({...e,city:"Bilbao",time:"18:00"}));
+  const same=other.map(e=>e.start===first.date?{...e,city:first.city}:e);
+  return pick().event===bcn&&pick([],[],e=>e.city==="Madrid"?0:500).event.city==="Madrid"&&
+   pick([],[],()=>Infinity).event===first&&pick(plans,[first.id]).event===first&&
+   pick([...plans.filter(e=>e.start!==first.date)]).event===first&&
+   pick(other).travel.city==="Bilbao"&&pick(same).event===first&&pick(plans).simultaneous.name==="QA"&&
+   pick([...plans.filter(e=>e.start!==first.date),other[0]]).event===first
+ }"""),"prioritise a nearby stop without losing explicit saves or dates with fewer conflicts"
+ print('PASS tour distance, temporary origin, no location, other cities, exact starts and saved stops')
+ assert p.evaluate("""()=>{
   const events=fbRadarListings.filter(e=>e.artist==="Bulsara"&&e.date>"2026-12-31");
   const plan={name:"QA",kind:"concert",start:events[0].date,end:events[0].date,status:"ticket"};
   const pick=(plans,saved=[])=>fbConcertPicks(events,fbProfile(),new Set([resolveConcertArtist("Bulsara")]),new Set(saved),[],()=>true,1,plans)[0].event.id;
@@ -76,6 +91,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  host.locator('[data-a=close]').first.click()
  p.evaluate("""e=>{goArea('home');const c={id:'mock',date:e.date,title:'Mi otro concierto',status:'ticket',city:'Madrid',artists:[]};concerts.push(c);renderHome()}""",event)
  assert 'Mi otro concierto' in card.inner_text()
+ assert 'Revisa el desplazamiento' in card.inner_text() and 'Madrid' in card.inner_text()
  p.evaluate("""()=>{concerts.pop();const prev=fbProfile();fbProfileSave(prev,{...prev,city:'Inexistente QA'});renderHome()}""")
  assert card.count()==0
  p.evaluate("goArea('concerts')")
