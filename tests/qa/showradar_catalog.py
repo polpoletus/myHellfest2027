@@ -86,6 +86,21 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   })
  }""")
  print('PASS six January Barcelona bills, guests, unique library links, doors versus actual starts')
+ assert p.evaluate("""()=>{
+  const t=fbRadarDataSource.tours.find(t=>t.id==='tour-muse'),days=fbArtistDates('2027-01-01');
+  const key=resolveConcertArtist('Marmozets'),links=days.filter(d=>d.key===key);
+  return t.named&&t.title==='The Wow! Signal Europa Tour'&&links.length===4&&
+   key==='name:marmozets'&&resolveConcertArtist('The Marmozets')===key&&
+   registry.get(key)?.country==='Reino Unido'&&fbActiveTours(days).get(key)?.get(t.id)===t&&
+   t.events.join()==='fb-5898b3ccbe3d75,fb-ab64b3216dd448,fb-8168efdaaf0e44,fb-edf45d096afebe'&&
+   links.every(({e,day},i)=>e.id===t.events[i]&&e.artist==='Muse'&&e.tour===t.title&&e.guests.join()==='Marmozets'&&
+    e.date===day&&day==='2027-01-'+[19,20,23,24][i]&&e.city===(i<2?'Madrid':'Valencia')&&
+    e.venue===(i<2?'Movistar Arena':'Roig Arena')&&e.verifiedAt==='2027-01-01'&&
+    !e.time&&!e.mainTime&&!e.doors&&!fbConcertUTC(e)&&e.note.includes('20:30')&&e.note.includes('21:00')&&
+    e.sources.every(u=>new URL(u).protocol==='https:')&&new URL(e.sources[0]).hostname===(i<2?'www.movistararena.es':'entradas.roigarena.com')&&
+    days.filter(d=>d.e===e).map(d=>d.key).join()==='name:muse,name:marmozets')
+ }""")
+ print('PASS Muse and Marmozets, four distinct dates, one guest profile and no speculative start')
  click('genre:Folk')
  assert count()==1 and 'Rodrigo Cuevas' in host.locator('#body').inner_text()
  assert p.evaluate("""()=>{
