@@ -28,6 +28,17 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  p=b.new_page(viewport={'width':390,'height':845},timezone_id='Europe/Madrid',locale='es-ES'); p.clock.set_fixed_time('2026-12-29T07:00:00Z');p.set_default_timeout(12000);p.on('pageerror',lambda e:errors.append(str(e)));p.context.route('**/*',intercept)
  p.goto(base,wait_until='domcontentloaded');assert not p.locator('main').first.is_visible();p.locator('fb-account form button').wait_for();p.get_by_placeholder('Correo de FestiBolt').fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('fb-account span').filter(has_text='Perfil local').wait_for();
  if p.locator('dialog[open]').count():p.keyboard.press('Escape')
+ assert p.evaluate("""()=>{
+  const base={artist:'QA',country:'ES',city:'Barcelona',date:'2027-01-21',kind:'concert',status:'listed',
+   verifiedAt:'2027-01-01',sources:['https://example.invalid/']};
+  const source={...base,id:'a',soldOut:true};
+  const others=[{artist:'QA (other)'},{postponed:true},{soldOut:true},{kind:'festival'},{date:'2026-12-31'},
+   {status:'review'},{status:'cancelled'},{verifiedAt:null},{sources:[]},{artist:'other',guests:['QA']}];
+  const events=[source,...others.map((x,i)=>({...base,id:'bad'+i,...x})),
+   {...base,id:'b',city:'Madrid'},{...base,id:'c',artist:'alias',date:'2027-01-24'}];
+  const pick=(event,key)=>fbOtherConcerts(event,events,'2027-01-01',key,()=>Infinity).map(e=>e.id).join();
+  return pick(source,n=>n==='alias'?'QA':n)==='c,b'&&!pick(source,()=>null)&&!pick(base,n=>n)
+ }""")
  # Discovery ranks the eligible bills before truncation, including support slots.
  assert p.evaluate("""()=>{
   const profile={...fbProfile(),done:true,genres:['family:metal']};
@@ -199,5 +210,31 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   p.wait_for_function("id=>document.activeElement?.dataset.event===id",arg=eid)
   assert abs(target.bounding_box()['y']-top)<5
   print('PASS return to filtered recommendations, position and focus',lang,width,flush=True)
+  # A second date outside a named tour. Browsing does not move the original save.
+  p.evaluate("goArea('concerts')")
+  host=p.locator('#fb-showradar')
+  host.locator('#q').fill('Dame Area')
+  original='fb-e3ac3084062d3b'
+  other='fb-6ecf7a4e143663'
+  host.locator('#body [data-a="detail:'+original+'"]').press('Enter')
+  save=dlg.locator('[data-a="save:'+original+'"]')
+  save.press('Enter')
+  assert save.get_attribute('aria-pressed')=='true'
+  before=p.evaluate('[fbShowRadarSaved(),concerts,fbProfile()]')
+  assert original in before[0] and other not in before[0]
+  alternative=dlg.locator('.alternatives button')
+  assert alternative.count()==1 and alternative.get_attribute('data-a')=='detail:'+other
+  assert dict(es='Otras fechas',ca='Altres dates',fr='Autres dates',en='Other dates')[lang] in dlg.locator('.alternatives').inner_text()
+  assert '19:30' in alternative.inner_text() and 'Sala Upload' in alternative.inner_text()
+  assert dlg.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+  alternative.press('Enter')
+  back=dlg.locator('[data-a=back]')
+  assert back.evaluate('e=>e.getRootNode().activeElement===e')
+  assert 'Caramuerto' in dlg.inner_text() and not alternative.count()
+  back.press('Enter')
+  assert alternative.evaluate('e=>e.getRootNode().activeElement===e')
+  assert p.evaluate('[fbShowRadarSaved(),concerts,fbProfile()]')==before
+  assert not errors,errors
+  print('PASS offline second date and focus without moving saved plan',lang,width,flush=True)
   p.context.close()
  b.close()
