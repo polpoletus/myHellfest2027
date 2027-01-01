@@ -28,6 +28,17 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  p=b.new_page(viewport={'width':390,'height':845},timezone_id='Europe/Madrid',locale='es-ES'); p.clock.set_fixed_time('2026-12-29T07:00:00Z');p.set_default_timeout(12000);p.on('pageerror',lambda e:errors.append(str(e)));p.context.route('**/*',intercept)
  p.goto(base,wait_until='domcontentloaded');assert not p.locator('main').first.is_visible();p.locator('fb-account form button').wait_for();p.get_by_placeholder('Correo de FestiBolt').fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('fb-account span').filter(has_text='Perfil local').wait_for();
  if p.locator('dialog[open]').count():p.keyboard.press('Escape')
+ # Discovery ranks the eligible bills before truncation, including support slots.
+ assert p.evaluate("""()=>{
+  const profile={...fbProfile(),done:true,genres:['family:metal']};
+  const event=(id,artist,guest='Whitechapel')=>({id,artist,guests:[guest],date:'2027-01-05',city:'Barcelona'});
+  const events=Array.from({length:13},(_,i)=>event('qa'+i,'QA '+i,'Muse'));
+  events.push(event('plan','QA plan'),event('saved','QA saved','Muse'),event('again','QA saved'),event('new','QA new'),event('repeat','QA new'));
+  const picks=on=>fbConcertPicks(events,profile,new Set([resolveConcertArtist('Muse')]),new Set(['saved']),
+   [{artists:[resolveConcertArtist('QA plan')]}],()=>true,12,[],()=>0,on);
+  const old=picks(false),fresh=picks(true);
+  return old.length===12&&old.every(m=>m.score>1)&&fresh.length===1&&fresh[0].event.id==='new'&&fresh[0].matched==='Whitechapel'
+ }""")
  assert p.evaluate("""()=>{
   const profile={...fbProfile(),done:true,city:"Barcelona",country:"ES",radius:"country"};
   const events=fbRadarListings.filter(e=>e.artist==="Tini");
@@ -165,6 +176,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
     fbProfileSave(v,{...v,genres:['family:metal'],artists:[]});
     renderHome()
   }""")
+  discover=card.get_by_role('button',name={'es':'Por descubrir','en':'Discover artists','fr':'À découvrir','ca':'Per descobrir'}[lang])
+  profile=p.evaluate('fbProfile()')
+  discover.press('Enter')
+  assert discover.get_attribute('aria-pressed')=='true' and discover.evaluate('b=>document.activeElement===b')
+  assert card.get_by_role('status').inner_text() and p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   near.press('Enter')
   card.locator('[aria-expanded]').press('Enter')
   target=card.locator('[data-event]').nth(4)
@@ -178,6 +194,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   else:dlg.locator('[data-a=close]').press('Enter')
   card.wait_for(timeout=5000)
   assert near.get_attribute('aria-pressed')=='true' and card.locator('[aria-expanded]').get_attribute('aria-expanded')=='true'
+  assert discover.get_attribute('aria-pressed')=='true' and p.evaluate('fbProfile()')==profile
   assert not dlg.count() and target.get_attribute('data-event')==eid
   p.wait_for_function("id=>document.activeElement?.dataset.event===id",arg=eid)
   assert abs(target.bounding_box()['y']-top)<5
