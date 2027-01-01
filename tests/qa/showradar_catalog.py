@@ -34,6 +34,25 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
  click('tab:all');assert count()==981
  assert p.evaluate("""()=>{
+  const dates=fbArtistDates('2027-01-01'),data=fbRadarDataSource;
+  const rows=['3c024efdb468b9','11075f5ece7ba3','e3ac3084062d3b','6ecf7a4e143663'].map(id=>fbRadarListings.find(e=>e.id==='fb-'+id));
+  const picks=saved=>fbConcertPicks(rows.slice(2),{genres:[]},new Set([resolveConcertArtist('Dame Area')]),new Set(saved),[],()=>true,12,[],()=>0);
+  return rows.every((e,i)=>e.city==='Barcelona'&&e.date==='2027-02-0'+(i===3?7:6)&&
+   e.artist===['Niña Polaca','Diagnóstico Binario','Dame Area','Dame Area'][i]&&
+   e.venue===['Razzmatazz 1','Razzmatazz 3','Sala Upload','Sala Upload'][i]&&
+   e.guests.join('|')===['','','Bound by Endogamy|Iannis Anisakis','Bound by Endogamy|Caramuerto'][i]&&
+   e.doors===['19:30','20:30',undefined,undefined][i]&&e.verifiedAt==='2027-01-01'&&
+   fbConcertUTC(e)===['20270206T200000Z','20270206T203000Z',null,'20270207T183000Z'][i]&&
+   new URL(e.sources[0]).hostname===(i<2?'www.salarazzmatazz.com':'sala-upload.com')&&
+   e.sources.length>=2&&e.sources.every(u=>new URL(u).protocol==='https:')&&
+   [e.artist,...e.guests].every(n=>{
+    const k=resolveConcertArtist(n);
+    return k===data.matches[n]&&registry.has(k)&&dates.filter(d=>d.key===k&&d.day===e.date&&d.e.city===e.city).length===1
+   }))&&rows[2].soldOut&&!rows[3].soldOut&&rows[2].agendaTime==='20:30'&&
+   picks([]).length===1&&picks([])[0].event===rows[3]&&picks([rows[2].id])[0].event===rows[2]
+ }""")
+ print('PASS Razzmatazz rooms, Upload guest change, sold-out selection, unique dates and UTC')
+ assert p.evaluate("""()=>{
   const data=fbRadarDataSource,dates=fbArtistDates('2027-01-01');
   const stops=fbRadarListings.filter(e=>e.artist==='Dynamite Shakers');
   const tours=data.tours.filter(t=>t.artist==='Dynamite Shakers');
