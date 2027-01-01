@@ -45,7 +45,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
    e.sources.map(u=>new URL(u).hostname).join()=== 'lamirona.cat,blackmusicfestival.com'
  }""")
  print('PASS The Cinelli Brothers, Salt, separate doors and local start, alias and sources')
- click('genre:');host.locator('#scope').select_option('city');assert count()==227
+ click('genre:');host.locator('#scope').select_option('city');assert count()==226
  assert p.evaluate("""()=>{
   const days=fbArtistDates('2027-01-01');
   return [
@@ -150,7 +150,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  host.locator('#q').fill('Angele')
  assert count()==1
  assert p.evaluate("()=>{const events=fbRadarListings.filter(e=>resolveConcertArtist(e.artist)==='name:angèle'&&e.date==='2027-04-28');\n return registry.has('name:angèle')&&events.length===1&&events[0].venue==='Sant Jordi Club'&&events[0].time==='21:00'&&!events[0].guests.length&&events[0].sources.length===2}")
- host.locator('#q').fill('');click('genre:Metal');assert count()==67;host.locator('#scope').select_option('prov');assert count()==87;print('PASS 964 global, 227 Barcelona, 67 Barcelona metal, 87 provincial metal',flush=True)
+ host.locator('#q').fill('');click('genre:Metal');assert count()==66;host.locator('#scope').select_option('prov');assert count()==86;print('PASS 964 global, 226 Barcelona, 66 Barcelona metal, 86 provincial metal',flush=True)
  click('tab:tour');assert count()==91;click('more')
  assert p.evaluate("""()=>{
   const data=fbRadarDataSource, shows=[

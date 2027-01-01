@@ -45,6 +45,45 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   click(h,'tab:saved')
   return int(h.locator('#body .meta strong').first.inner_text().split()[0])
  p=ctx.new_page();h=login(p)
+ # Preserve old IDs and private notes, but never schedule the superseded date.
+ assert p.evaluate("""()=>{
+  const id='fb-a0b27960297289',old=fbRadarDataSource.events.find(e=>e.id===id);
+  const key=resolveConcertArtist('Dünedain'),links=fbArtistDates('2027-01-01').filter(d=>d.key===key);
+  const next=links[0]?.e;
+  if(!old.postponed||old.status!=='review'||old.date!=='2027-01-09'||old.city!=='Barcelona'||
+    old.sources[0]!=='https://www.dunedain.es/erase/conciertos'||fbRadarListings.includes(old)||
+    links.length!==1||!registry.has(key)||resolveConcertArtist(old.artist)!==key||key!=='name:dunedain'||
+    fbRadarDataSource.origins.Valdemoro.join()!==next.coords.join()||!fbRadarDataSource.origins.Salt||
+    next.city!=='Valdemoro'||next.venue!=='The New Valdemoro El Restón'||next.time!=='22:00'||
+    next.date!=='2027-02-05'||fbConcertUTC(next)!=='20270205T210000Z'||next.sources[0]!==old.sources[0]||
+    new URL(next.sources[1]).hostname!=='woutick.com')return false;
+  const c={id:'showradar-'+id,title:old.artist,date:old.date,venue:old.venue,city:old.city,
+   artists:[key],status:'ticket',notes:'private test',rating:null};
+  const before=JSON.stringify(c),original=concerts;
+  try{
+   concerts=[c];
+   if(agendaEvents().some(e=>e.id===c.id)||nextPersonalEvent()?.id===c.id||JSON.stringify(c)!==before)return false;
+   concerts=[{...c,date:'2027-01-10'}];
+   if(!agendaEvents().some(e=>e.id===c.id))return false;
+   concerts=[{...c,id:'manual'}];
+   if(!agendaEvents().some(e=>e.id==='manual'))return false
+  }finally{concerts=original}
+  return fbShowRadarSave(id,true)&&fbShowRadarSaved().includes(id)&&!fbAgendaBookmarks().some(e=>e.id===id)
+ }""")
+ p.evaluate("goArea('agenda')")
+ notice=p.locator('#agenda-page .ma-postponed')
+ assert 'Aplazado' in notice.inner_text()
+ notice.press('Enter')
+ detail=h.locator('dialog[open]')
+ assert 'septiembre de 2027' in detail.inner_text()
+ assert not detail.locator('[data-a^="ics:"],[data-a^="draft:"]').count()
+ p.keyboard.press('Escape')
+ assert saved_count(h)==1
+ old=h.locator('[data-id="fb-a0b27960297289"]')
+ assert 'Aplazado' in old.inner_text()
+ old.locator('.fav').click()
+ assert saved_count(h)==0 and not p.evaluate('fbShowRadarSaved()')
+ print('PASS postponed Barcelona survives as a removable bookmark, Valdemoro is independent')
  a=event(h,'Mastodon');aid=a.get_attribute('data-id');a.locator('.fav').click();assert saved_count(h)==1
  # Same tab, leave and return after a normal preference commit (which replaces state).
  p.evaluate("saveGlobal('name:fleetwood mac',{favorite:true})")
