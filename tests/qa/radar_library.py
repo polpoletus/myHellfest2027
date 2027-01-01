@@ -29,6 +29,38 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  p.goto(base+'?view=concerts',wait_until='domcontentloaded');assert not p.locator('main').first.is_visible();p.locator('fb-account form button').wait_for();p.get_by_placeholder('Correo de FestiBolt').fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('fb-account span').filter(has_text='Sincronizado').wait_for();
  if p.locator('dialog[open]').count():p.keyboard.press('Escape')
  host=p.locator('#fb-showradar');host.wait_for()
+ # Open a support act from a filtered event, then return without losing context.
+ p.context.set_offline(True)
+ for width,native in [(320,False),(1280,True)]:
+  p.set_viewport_size(dict(width=width,height=820))
+  host.locator('[data-a="tab:all"]').click()
+  host.locator('#scope').select_option('city')
+  host.locator('#month').select_option('2027-01')
+  host.locator('[data-a="genre:Hard rock"]').click()
+  host.locator('#q').fill('Tabü')
+  line=host.locator('#body [data-a="detail:fb-4256d0aa883cd1"]')
+  line.evaluate("b=>b.scrollIntoView({block:'center'})");line.focus()
+  y=line.bounding_box()['y']
+  line.press('Enter')
+  host.locator('dialog [data-a="artist:tabu"]').press('Enter')
+  host.locator('dialog [data-a="library:tabu"]').press('Enter')
+  back=p.locator('#band-page > button').first
+  back.wait_for()
+  assert back.evaluate('b=>document.activeElement===b')
+  assert p.evaluate("decodeURIComponent(location.hash).endsWith('name:tabu')")
+  if native:p.go_back()
+  else:back.press('Enter')
+  host.wait_for()
+  assert host.locator('#q').input_value()=='Tabü','ShowRadar lost query'
+  assert host.locator('#scope').input_value()=='city' and host.locator('#month').input_value()=='2027-01'
+  assert host.locator('[data-a="genre:Hard rock"].active').count()==1
+  p.wait_for_function("document.querySelector('#fb-showradar').shadowRoot.activeElement?.dataset.a==='detail:fb-4256d0aa883cd1'")
+  assert abs(line.bounding_box()['y']-y)<4 and p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  print('PASS offline filtered artist return',width,native,flush=True)
+ p.context.set_offline(False)
+ p.set_viewport_size(dict(width=390,height=845))
+ p.evaluate("goArea('home');goArea('concerts')")
+ assert host.locator('#q').input_value()==''
  audit=p.evaluate("""()=>{
  const all=fbRadarListings.flatMap(e=>[e.artist,...e.guests]), keys=all.map(resolveConcertArtist);
  const fresh=new Set(fbBillNames.map(n=>resolveConcertArtist(n))),main=new Set(fbRadarListings.map(e=>resolveConcertArtist(e.artist)));

@@ -191,7 +191,7 @@ function content(cmd){
  const a=byName.get(id);const rr=[...a.rows].sort((a,b)=>a.date.localeCompare(b.date));const key=lookup.get(id);
  return ['Explorar artista',`<div class="cap">${key?'Ficha vinculada en Biblioteca':'Sin ficha exacta en la base de referencia'}</div><h2>${safe(a.name)}</h2>
  <p>${total(rr.length,'fecha')} · ${total(unique(rr.map(e=>e.city)).length,'ciudad').replace('ciudads','ciudades')} · ${rr.filter(near).length} dentro del radio</p>
- ${integrated&&key?btn('library:'+id,icon('music')+'Abrir ficha en Biblioteca','primary'):''}
+ ${integrated&&key?btn('library:'+id,icon('music')+localText('Abrir ficha en Biblioteca','Open in Library','Ouvrir dans la bibliothèque','Obre a la biblioteca'),'primary'):''}
  ${[...tours.values()].filter(t=>fold(t.artist)===id).map(t=>btn('tour:'+t.id,safe(t.title)+' '+icon('arrow'))).join('')}
  <h3>Conciertos como principal o invitado</h3><div class="list">${rr.map(e=>eventLine(e)).join('')}</div>`];
  }
@@ -244,7 +244,7 @@ function returnPoint(button){
 function modal(cmd,replace=false,top=0,focus=null,opener=null){
  refreshSelection();
  if(!replace){if(stack.length){const prior=stack.at(-1);prior.scroll=dlg.scrollTop;
- const f=$('#tourCountry');if(f){prior.country=f.value;prior.mode=f.dataset.sort}}stack.push({cmd,scroll:0,focus,restore:opener&&returnPoint(opener)})}
+ const f=$('#tourCountry');if(f){prior.country=f.value;prior.mode=f.dataset.sort}}stack.push({cmd,scroll:0,focus,anchor:opener&&{action:opener.dataset.a,top:opener.getBoundingClientRect().top},restore:opener&&returnPoint(opener)})}
  const [label,inside]=content(cmd);
  dlg.innerHTML=`<div class="dtop">${stack.length>1?btn('back',icon('back')+'Volver','link'):'<span class="cap">ShowRadar</span>'}<small class="cut">${label}</small>${btn('close',icon('close'),'square','Cerrar')}</div><div class="dinner">${inside}</div><div class="msg" role="status" aria-atomic="true"></div>`;
  if(!dlg.open)dlg.showModal();
@@ -307,7 +307,8 @@ function exportICS(rows){
  lines.push('END:VCALENDAR');const enc=new TextEncoder(),foldLine=s=>{let out='',n=0;for(const c of s){const len=enc.encode(c).length;if(n+len>73){out+='\r\n ';n=1}out+=c;n+=len}return out};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.map(foldLine).join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));a.download='FestiBolt-'+(rows.length===1?fold(rows[0].artist)+'-'+rows[0].date:'seleccion')+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
-function changePlace(city,xy,km){place=city;coords=xy;radius=km;geographic=null;originUI();refreshHighlights();main='near';close();reset()}
+let customPlace=false;
+function changePlace(city,xy,km){customPlace=true;place=city;coords=xy;radius=km;geographic=null;originUI();refreshHighlights();main='near';close();reset()}
 $root.addEventListener('click',ev=>{
  const clicked=ev.target.closest('button[data-a]');if(!clicked)return;
  const cmd=clicked.dataset.a,[act,id]=cmd.split(':');
@@ -324,7 +325,13 @@ $root.addEventListener('click',ev=>{
  if(act==='ics'&&isUpcoming(E.get(id)))return exportICS([E.get(id)]);
  if(act==='export'){let rows=all.filter(e=>baseMatch(e)&&nameMatch(e)&&isUpcoming(e));if(rows.length)exportICS(rows);return}
  if(act==='draft'&&isUpcoming(E.get(id))){const e=E.get(id);close();config.draft(e);return}
- if(act==='library'){close();config.profile(lookup.get(id));return}
+ if(act==='library'){
+  // Keep only transient view state. Favorites, selections and recommendations
+  // are recomputed from the current profile when the artist page closes.
+  const snapshot={main,q,scope,genre,kind,month,limit,only,mode,anchor:stack[0]?.anchor};
+  if(customPlace)snapshot.override={place,coords,radius};
+  close();config.profile(lookup.get(id),snapshot);return
+ }
  if(act==='apply'){const c=$('#citySel').value;return changePlace(c,c==='Mi ubicación'||c===place?coords:D.origins[c],Number($('#radius').value))}
  if(act==='locate'){const msg=$('#geoMsg'),r=Number($('#radius').value);msg.textContent='Buscando posición…';const fail=()=>{msg.textContent='Posición no disponible. Elige una ciudad para continuar.'};
  if(!navigator.geolocation)return fail();
@@ -361,5 +368,23 @@ host.openTour=(id,selection)=>{
  modal('tour:'+id,false,0,focus)
 };
 host.openEvent=(id,back=null)=>{if(E.has(id)){onDismiss=back;modal('detail:'+id)}};
-originUI();refreshHighlights();filters();draw()
+const resume=config.resume;
+if(resume){
+ ({main,q,scope,genre,kind,month,limit,only,mode}=resume);
+ if(resume.override){
+  customPlace=true;geographic=null;
+  ({place,coords,radius}=resume.override)
+ }
+}
+originUI();refreshHighlights();filters();draw();
+if(resume)requestAnimationFrame(()=>{
+ if(!host.isConnected||!host.getClientRects().length||dlg.open)return;
+ const anchor=resume.anchor;
+ const row=anchor&&$$('#body button[data-a]').find(b=>b.dataset.a===anchor.action);
+ const target=row||$('#q');
+ target.focus({preventScroll:true});
+ if(row&&anchor.top>=0&&anchor.top+row.offsetHeight<=innerHeight)
+  window.scrollBy({top:row.getBoundingClientRect().top-anchor.top,behavior:'instant'});
+ else target.scrollIntoView({block:'center',behavior:'instant'})
+})
 }
