@@ -210,10 +210,31 @@ function content(cmd){
  ${btn('review','Revisar discrepancias '+icon('arrow'))}`]
  }
 }
-function modal(cmd,replace=false,top=0,focus=null){
+// Redrawing bookmarks replaces the native dialog opener. Keep one return
+// point per navigation level, including the row offset for filtered lists.
+function returnPoint(button){
+ const scope=button.closest('dialog,#body');
+ if(!scope)return null;
+ const action=button.dataset.a;
+ const index=[...scope.querySelectorAll('.event .line')].indexOf(button);
+ const top=button.getBoundingClientRect().top;
+ return ()=>{
+  if(!scope.isConnected)return;
+  const exact=[...scope.querySelectorAll('button[data-a]')].find(b=>b.dataset.a===action);
+  const rows=scope.querySelectorAll('.event .line');
+  const next=exact||(index>=0&&rows[Math.min(index,rows.length-1)])||scope.querySelector('[data-a=widen],[data-a=close]');
+  if(!next)return;
+  next.focus({preventScroll:true});
+  if(scope===dlg)return;
+  if(top>=0&&top+next.offsetHeight<=innerHeight){
+   window.scrollBy({top:next.getBoundingClientRect().top-top,behavior:'instant'})
+  }else next.scrollIntoView({block:'nearest',behavior:'instant'})
+ }
+}
+function modal(cmd,replace=false,top=0,focus=null,opener=null){
  refreshSelection();
  if(!replace){if(stack.length){const prior=stack.at(-1);prior.scroll=dlg.scrollTop;
- const f=$('#tourCountry');if(f){prior.country=f.value;prior.mode=f.dataset.sort}}stack.push({cmd,scroll:0,focus})}
+ const f=$('#tourCountry');if(f){prior.country=f.value;prior.mode=f.dataset.sort}}stack.push({cmd,scroll:0,focus,restore:opener&&returnPoint(opener)})}
  const [label,inside]=content(cmd);
  dlg.innerHTML=`<div class="dtop">${stack.length>1?btn('back',icon('back')+'Volver','link'):'<span class="cap">ShowRadar</span>'}<small class="cut">${label}</small>${btn('close',icon('close'),'square','Cerrar')}</div><div class="dinner">${inside}</div><div class="msg" role="status" aria-atomic="true"></div>`;
  if(!dlg.open)dlg.showModal();
@@ -225,7 +246,7 @@ function modal(cmd,replace=false,top=0,focus=null){
 // own their navigation and must not also trigger browser Back.
 let onDismiss=null;
 function close(){onDismiss=null;stack.length=0;dlg.close()}
-function dismiss(){const back=onDismiss;close();back?.()}
+function dismiss(){const back=onDismiss||stack[0]?.restore;close();back?.()}
 function save(id,clicked){
  const wanted=!selected.has(id),scope=dlg.open?dlg:$('#body');
  const buttons=()=>[...scope.querySelectorAll('button[data-a^="save:"]')];
@@ -280,9 +301,13 @@ function changePlace(city,xy,km){place=city;coords=xy;radius=km;geographic=null;
 $root.addEventListener('click',ev=>{
  const clicked=ev.target.closest('button[data-a]');if(!clicked)return;
  const cmd=clicked.dataset.a,[act,id]=cmd.split(':');
- if(['detail','artist','tour','poster','place','about'].includes(act))return modal(cmd);
+ if(['detail','artist','tour','poster','place','about'].includes(act))return modal(cmd,false,0,null,clicked);
  if(act==='close')return dismiss();
- if(act==='back'){stack.pop();return modal(stack.at(-1).cmd,true,stack.at(-1).scroll)}
+ if(act==='back'){
+  const child=stack.pop(),parent=stack.at(-1);
+  modal(parent.cmd,true,parent.scroll);
+  return child.restore?.()
+ }
  if(act==='save')return save(id,clicked);
  if(act==='tdist'){const e=$('#tourCountry');e.dataset.sort=e.dataset.sort==='km'?'date':'km';clicked.textContent=e.dataset.sort==='km'?'Por fecha':'Por distancia';return drawTour()}
  if(act==='slide'){slide=Number(id);return feature()}

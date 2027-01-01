@@ -94,7 +94,10 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  fav.press('Space')
  assert focused(fav) and fav.get_attribute('aria-pressed')=='false'
  ctx.set_offline(True)
- a.locator('.line').press('Enter')
+ origin=a.locator('.line')
+ origin.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+ y=origin.bounding_box()['y']
+ origin.press('Enter')
  toggle=detail.locator('[data-a="save:'+aid+'"]')
  status=detail.locator('[role=status]').first
  for key,state,msg in [('Space','true','Guardado en este dispositivo'),('Enter','false','Eliminado de guardados')]:
@@ -107,7 +110,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  for key,state in [('Enter','true'),('Space','false')]:
   stop.press(key)
   assert focused(stop) and stop.get_attribute('aria-pressed')==state
+ detail.locator('[data-a=back]').press('Enter')
+ assert focused(detail.locator('[data-a^="tour:"]').first)
  p.keyboard.press('Escape')
+ assert focused(origin) and abs(origin.bounding_box()['y']-y)<5
+ assert h.locator('#q').input_value()=='Mastodon' and h.locator('#scope').input_value()=='city'
  ctx.set_offline(False)
  print('PASS keyboard bookmark feedback offline in list, event and tour',flush=True)
  a=event(h,'Mastodon');aid=a.get_attribute('data-id');a.locator('.fav').click();assert saved_count(h)==1
@@ -129,7 +136,15 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert saved_count(h)==3 and saved_count(h2)==3
  assert set(p.evaluate("fbShowRadarSaved()"))=={aid,bid,cid}
  # Remove only one ID from a stale tab; other IDs are not deleted.
- h.locator('[data-a="save:'+aid+'"]').click()
+ # Removing a saved date from its dialog returns to the nearest result.
+ lines=h.locator('#body .event .line')
+ idx=lines.evaluate_all("(els,id)=>els.findIndex(e=>e.dataset.a==='detail:'+id)",aid)
+ assert idx>=0
+ lines.nth(idx).press('Enter')
+ toggle.press('Enter')
+ detail.locator('[data-a=close]').press('Enter')
+ assert focused(lines.nth(min(idx,1)))
+ print('PASS return to nearest saved date after removal')
  assert saved_count(h2)==2 and set(q.evaluate("fbShowRadarSaved()"))=={bid,cid}
  print('PASS stale tabs add different IDs and remove one without dropping others',flush=True)
  # A journal quota failure must not display success or change the durable state.
