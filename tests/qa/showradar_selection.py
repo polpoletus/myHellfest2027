@@ -81,9 +81,35 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  assert saved_count(h)==1
  old=h.locator('[data-id="fb-a0b27960297289"]')
  assert 'Aplazado' in old.inner_text()
- old.locator('.fav').click()
+ def focused(b):
+  return b.evaluate("e=>e.getRootNode().activeElement===e")
+ old.locator('.fav').press('Enter')
+ assert focused(h.locator('[data-a=widen]'))
  assert saved_count(h)==0 and not p.evaluate('fbShowRadarSaved()')
  print('PASS postponed Barcelona survives as a removable bookmark, Valdemoro is independent')
+ a=event(h,'Mastodon');aid=a.get_attribute('data-id')
+ fav=a.locator('.fav')
+ fav.press('Enter')
+ assert focused(fav) and fav.get_attribute('aria-pressed')=='true'
+ fav.press('Space')
+ assert focused(fav) and fav.get_attribute('aria-pressed')=='false'
+ ctx.set_offline(True)
+ a.locator('.line').press('Enter')
+ toggle=detail.locator('[data-a="save:'+aid+'"]')
+ status=detail.locator('[role=status]').first
+ for key,state,msg in [('Space','true','Guardado en este dispositivo'),('Enter','false','Eliminado de guardados')]:
+  toggle.press(key)
+  assert focused(toggle) and toggle.get_attribute('aria-pressed')==state
+  assert msg in status.inner_text()
+  assert detail.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+ detail.locator('[data-a^="tour:"]').first.click()
+ stop=detail.locator('[data-a="save:'+aid+'"]')
+ for key,state in [('Enter','true'),('Space','false')]:
+  stop.press(key)
+  assert focused(stop) and stop.get_attribute('aria-pressed')==state
+ p.keyboard.press('Escape')
+ ctx.set_offline(False)
+ print('PASS keyboard bookmark feedback offline in list, event and tour',flush=True)
  a=event(h,'Mastodon');aid=a.get_attribute('data-id');a.locator('.fav').click();assert saved_count(h)==1
  # Same tab, leave and return after a normal preference commit (which replaces state).
  p.evaluate("saveGlobal('name:fleetwood mac',{favorite:true})")
@@ -110,7 +136,12 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  p.evaluate("""()=>{window.originalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){
   if(k.startsWith(fbJournalPrefix(key))&&v.includes('fbShowRadarSaved'))throw new DOMException('synthetic quota','QuotaExceededError');
   return originalSetItem.call(this,k,v)}}""")
- e=event(h,'Mastodon');e.locator('.fav').click()
+ e=event(h,'Mastodon')
+ e.locator('.line').click();toggle.press('Enter')
+ assert 'No se pudo confirmar' in status.inner_text() and focused(toggle)
+ assert toggle.get_attribute('aria-pressed')=='false'
+ p.keyboard.press('Escape')
+ e.locator('.fav').click()
  assert 'No se pudo confirmar' in h.locator('#saveMsg').inner_text()
  assert saved_count(h)==2
  p.evaluate("()=>{Storage.prototype.setItem=window.originalSetItem}")
