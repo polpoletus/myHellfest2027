@@ -272,6 +272,10 @@ def run_browser(assets,sql):
         b.locator("fb-account").get_by_text("Combinación:",exact=False).filter(has_text="world").wait_for()
         assert profile["revision"]==rev
         assert b.evaluate("state.fbMusicProfile.genres")==["family:rock"]
+        # A refreshed comparison is visible before the engine releases the
+        # sync lock. Wait for the actionable control on that exact revision.
+        b.locator("fb-account [data-sync-choice=merge]:enabled").wait_for()
+        assert profile["revision"]==rev
         merge.click()
         ready(b)
         expected={**common,"genres":["family:rock"],"city":"París","country":"FR","radius":"world"}

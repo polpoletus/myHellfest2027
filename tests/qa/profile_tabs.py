@@ -61,6 +61,9 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   panel.locator('button').first.press('Enter')
   assert city.input_value()=='Barcelona'
   p.locator('.fb-onboard-next').click()
+  # The previous review is hidden until the asynchronous lock is acquired.
+  # Press Space only on the newly rendered conflict, never on a hidden radio.
+  panel.wait_for(state='visible')
   panel.locator('input[value=draft]').press('Space')
   assert panel.locator('input[value=draft]').is_checked() and confirm.is_enabled()
   q.evaluate('()=>{const v=fbProfile();fbProfileSave(v,{...v,city:"Valencia"})}')
