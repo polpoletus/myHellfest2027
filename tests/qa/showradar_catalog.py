@@ -32,7 +32,25 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  def click(a):host.locator('[data-a="'+a+'"]').first.click()
  def count():return int(host.locator('#body .meta strong').first.inner_text().split()[0])
  assert count()>0;print('PASS visible nearby concerts',count(),flush=True)
- click('tab:all');assert count()==965
+ click('tab:all');assert count()==966
+ assert p.evaluate("""()=>{
+  const days=fbArtistDates('2027-01-01');
+  return registry.get('name:medalla')?.country==='España'&&[
+    ['fb-09928880df3888','2027-01-30','Show Me the Body','Medalla','20270130T193000Z','www.letsfestival.cat,www.salamandra.cat'],
+    ['fb-bde9d787c17e17','2027-02-20','She Past Away','Malefixxio','20270220T200000Z','www.salamandra.cat,mutick.com']
+  ].every(([id,date,head,guest,utc,hosts])=>{
+   const hits=fbRadarDataSource.events.filter(e=>e.venue==='Salamandra'&&e.date===date&&e.status==='listed');
+   const e=hits[0];
+   return hits.length===1&&e.id===id&&e.city==='L’Hospitalet de Llobregat'&&e.kind==='concert'&&
+    e.doors==='20:00'&&fbConcertUTC(e)===utc&&e.verifiedAt==='2027-01-01'&&
+    e.sources.every(u=>new URL(u).protocol==='https:')&&e.sources.map(u=>new URL(u).hostname).join()===hosts&&
+    e.artist===head&&e.guests.length===1&&e.guests[0]===guest&&[head,guest].every(name=>{
+     const key=resolveConcertArtist(name),rows=days.filter(r=>r.day===date&&r.key===key&&r.e.city===e.city);
+     return registry.has(key)&&rows.length===1&&rows[0].e===e
+    })
+  })
+ }""")
+ print('PASS Salamandra concert dates and guest discovery, doors distinct from start')
  click('genre:Blues / Soul')
  assert count()==1 and 'The Cinelli Brothers' in host.locator('#body').inner_text()
  assert p.evaluate("""()=>{
@@ -181,7 +199,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  host.locator('#q').fill('Angele')
  assert count()==1
  assert p.evaluate("()=>{const events=fbRadarListings.filter(e=>resolveConcertArtist(e.artist)==='name:angèle'&&e.date==='2027-04-28');\n return registry.has('name:angèle')&&events.length===1&&events[0].venue==='Sant Jordi Club'&&events[0].time==='21:00'&&!events[0].guests.length&&events[0].sources.length===2}")
- host.locator('#q').fill('');click('genre:Metal');assert count()==66;host.locator('#scope').select_option('prov');assert count()==86;print('PASS 965 global, 227 Barcelona, 66 Barcelona metal, 86 provincial metal',flush=True)
+ host.locator('#q').fill('');click('genre:Metal');assert count()==66;host.locator('#scope').select_option('prov');assert count()==86;print('PASS 966 global, 227 Barcelona, 66 Barcelona metal, 86 provincial metal',flush=True)
  click('tab:tour');assert count()==91;click('more')
  assert p.evaluate("""()=>{
   const data=fbRadarDataSource, shows=[
@@ -348,4 +366,4 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  for width in [320,390,800,1280]:
   p.set_viewport_size({'width':width,'height':850});assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
  print('PASS 4 viewport widths',flush=True)
- p.context.set_offline(True);click('tab:all');assert count()==965;click('tab:tour');assert count()==91;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
+ p.context.set_offline(True);click('tab:all');assert count()==966;click('tab:tour');assert count()==91;assert not errors,errors;print('PASS catalogue and tours work offline in an already opened authenticated session',flush=True);b.close()
