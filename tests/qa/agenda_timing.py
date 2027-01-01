@@ -27,7 +27,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  b=w.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--no-proxy-server'])
 
  for lang,width in [('es',320),('en',1280),('ca',360),('fr',390)]:
-  p=b.new_page(viewport={'width':width,'height':820},locale=lang);p.context.route('**/*',intercept);p.on('pageerror',lambda e:errors.append(str(e)))
+  ctx=b.new_context(viewport={'width':width,'height':820},locale=lang);p=ctx.new_page();p.context.route('**/*',intercept);p.on('pageerror',lambda e:errors.append(str(e)))
   p.set_default_timeout(30000);p.add_init_script('localStorage.setItem("festibolt.language.v1","'+lang+'")')
   p.clock.set_fixed_time("2026-12-31T12:00:00Z");p.goto(base,wait_until='domcontentloaded');p.locator('fb-account input').first.fill('qa@example.invalid');p.locator('fb-account input[type=password]').fill('synthetic');p.locator('fb-account form button').click();p.locator('main').first.wait_for()
   # Synthetic first login uses the fallback profile. Wait for the delayed
@@ -177,6 +177,39 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
    dialog.wait_for(state='hidden')
    assert action.evaluate('n=>n===document.activeElement')
   print('PASS',lang,width,'offline comparison, keyboard and focus in list and calendar')
-  p.close()
+  if lang=='es':
+   p.context.set_offline(False)
+   p.evaluate("concerts=readLocal(concertKey,[]);agendaMode='list';agendaRadar=false;agendaSelected=agendaMonth=''")
+   # Both pages read the same initial record. The detail dialog stays open
+   # while the second tab changes attendance and a private note.
+   assert p.evaluate("""()=>putConcert({id:'qa-status',title:'QA Live',status:'planned',date:'2027-01-19',
+     venue:'QA',city:'Barcelona',artists:[],notes:'before',rating:null})""")
+   p.evaluate("goArea('agenda')")
+   other=p.context.new_page()
+   other.goto(base,wait_until='domcontentloaded')
+   other.wait_for_function("typeof putConcert==='function'")
+   actions=p.locator('#help-dialog[open] .ma-actions button')
+   p.locator('.ma-event').filter(has_text='QA Live').press('Enter')
+   assert other.evaluate("""()=>putConcert({...concerts.find(x=>x.id==='qa-status'),status:'ticket',notes:'other tab'})""")
+   actions.first.press('Enter')
+   saved=p.evaluate("fbFreshLocal(concertKey,[]).find(x=>x.id==='qa-status')")
+   assert (saved['status'],saved['notes'])==('ticket','other tab'),saved
+   p.locator('#help-dialog[open] [role=alert]').wait_for()
+   p.keyboard.press('Escape')
+   p.locator('.ma-event').filter(has_text='QA Live').press('Enter')
+   assert 'other tab' in p.locator('#help-content').inner_text()
+   actions.first.press('Enter')
+   saved=other.evaluate("fbFreshLocal(concertKey,[]).find(x=>x.id==='qa-status')")
+   assert (saved['status'],saved['notes'])==('going','other tab'),saved
+   p.locator('.ma-event').filter(has_text='QA Live').press('Enter')
+   assert other.evaluate("writeLocal(concertKey,concerts.filter(c=>c.id!=='qa-status'))")
+   actions.nth(1).press('Enter')
+   p.locator('#help-dialog[open] [role=alert]').wait_for()
+   assert not p.evaluate("fbFreshLocal(concertKey,[]).some(x=>x.id==='qa-status')")
+   p.keyboard.press('Escape')
+   assert not p.locator('.ma-event').filter(has_text='QA Live').count()
+   other.close()
+   print('PASS stale status blocked, deliberate fresh choice kept the note')
+  ctx.close()
  assert not errors,errors
  b.close()
