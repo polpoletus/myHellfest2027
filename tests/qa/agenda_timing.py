@@ -96,6 +96,10 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   assert gigs.first.locator('.ma-coincidence').count()==0
   assert agenda.locator('.ma-coincidence').count()==2
   assert '17:30' in gigs.nth(1).inner_text() and '21:00' in gigs.nth(2).inner_text()
+  sold=dict(es='Entradas agotadas',en='Sold out',fr='Complet',ca='Entrades exhaurides')[lang]
+  assert gigs.locator('.ma-sale').all_inner_texts()==[sold,sold]
+  dates=p.evaluate("""()=>Object.fromEntries([...fbBillDates(resolveConcertArtist('Dame Area')).querySelectorAll('.library-event')].map(b=>[b.dataset.event,b.textContent]))""")
+  assert sold in dates['fb-e3ac3084062d3b'] and sold not in dates['fb-6ecf7a4e143663'],dates
   assert agenda.locator('.ma-coincidence').first.inner_text().startswith(dict(es='Misma fecha',ca='Mateixa data',fr='Même date',en='Same date')[lang])
   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
   mode=agenda.locator('.ma-compact-toolbar .ma-compact-switch button').last
@@ -147,6 +151,13 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
     concerts=sample.map(e=>({id:'showradar-'+e.id,title:e.artist+(e.session?' · Pase '+e.session:''),city:e.city,venue:e.venue,artists:[resolveConcertArtist(e.artist)],status:e.artist==='Muse'?'interested':'ticket',date:e.date}));
     if(concerts.length!==5)throw Error('5 events including both Crim sessions expected');agendaMode='list';agendaSelected=agendaMonth='';agendaRadar=false;agendaKind='all';agendaPeriod='upcoming';goArea('agenda');renderAgenda()
   }""")
+  assert p.evaluate("""()=>{
+    const c=concerts.find(x=>x.title.startsWith('Crim')),venue=c.venue;
+    const notice=()=>fbSaleNotice(agendaEvents().find(x=>x.id===c.id));
+    if(!notice())return false;
+    c.venue='edited';const hidden=!notice();c.venue=venue;
+    return hidden&&c.status==='ticket'&&!('soldOut' in c)&&!fbSaleNotice({soldOut:true,date:'2000-01-01'})
+  }""")
   page=p.locator('#agenda-page')
   for mode in ('list','calendar'):
    if mode=='calendar':
@@ -168,6 +179,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
    details=dialog.locator('.ma-detail')
    assert details.count()==5 and 'La Cifra Negra' in details.first.inner_text()
    assert details.filter(has_text='Crim').count()==2
+   notices=details.filter(has_text='Crim').locator('.ma-sale').all_inner_texts()
+   assert len(notices)==2 and all(x.startswith(sold+' · ') for x in notices),notices
    assert all(x in details.filter(has_text='Dead Poet Society').inner_text() for x in [simultaneous,warning,'Madrid'])
    pending=details.filter(has_text='Muse').inner_text()
    assert warning not in pending and simultaneous not in pending
