@@ -115,4 +115,46 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
  print('PASS simultaneous starts, fallback after edit and offline keyboard navigation')
  assert not errors,errors
  print('PASS support, toggle, deep link, same day, unknown location')
+ p.context.close()
+ for lang,width,label in [('es',320,'Hasta 50 km'),('ca',360,'Fins a 50 km'),('fr',390,'À 50 km ou moins'),('en',1280,'Within 50 km')]:
+  rows.clear()
+  p=b.new_page(viewport={'width':width,'height':845},locale=lang)
+  p.add_init_script('localStorage.setItem("festibolt.language.v1","'+lang+'")')
+  p.context.route('**/*',intercept);p.on('pageerror',lambda e:errors.append(str(e)))
+  p.clock.set_fixed_time('2026-12-31T12:00:00Z')
+  p.goto(base,wait_until='domcontentloaded')
+  p.locator('fb-account input').first.fill('qa@example.invalid')
+  p.locator('fb-account input[type=password]').fill('synthetic')
+  p.locator('fb-account form button').click()
+  p.locator('#fb-dialog[open] .fb-onboard').wait_for()
+  p.keyboard.press('Escape')
+  p.context.set_offline(True)
+  before=p.evaluate("""()=>{
+    const v=fbProfile();
+    if(!fbProfileSave(v,{...v,done:true,artists:[resolveConcertArtist('Muse')],genres:[],city:'Mollet del Vallès',country:'ES',radius:'country'}))throw Error('save');
+    const qa=(id,city,coords,date)=>({id,artist:'QA '+id,guests:['Muse'],date,city,coords,country:'ES',venue:'QA'});
+    window.fbRadarListings=Array.from({length:13},(_,i)=>qa('far'+i,'Madrid',[40.42,-3.7],'2027-01-02'));
+    fbRadarListings.push(qa('unknown','QA',null,'2027-01-03'),qa('near','Barcelona',[41.39,2.17],'2027-01-04'));
+    concerts=[{id:'qa',title:'QA ticket',date:'2027-01-04',city:'Barcelona',artists:[],status:'ticket'}];
+    goArea('home');return fbProfile()
+  }""")
+  card=p.locator('.fb-concert-picks');near=card.get_by_role('button',name=label)
+  free=card.locator('[aria-pressed]').last
+  assert card.locator('[data-event]').count()==3
+  near.press('Enter')
+  assert near.get_attribute('aria-pressed')=='true' and near.evaluate('b=>document.activeElement===b')
+  assert card.locator('[data-event]').count()==1 and 'QA ticket' in card.inner_text()
+  assert not card.locator('[aria-expanded]').is_visible()
+  free.press('Space')
+  assert not card.locator('[data-event]').count() and card.get_by_role('status').inner_text()
+  assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+  near.press('Enter')
+  card.locator('[aria-expanded]').press('Enter')
+  assert card.locator('[data-event]').count()==12 and card.locator('[data-event=near]').count()==0
+  assert p.evaluate('fbProfile()')==before
+  p.evaluate("concerts=[];renderHome()")
+  assert near.get_attribute('aria-pressed')=='false' and card.locator('[aria-pressed]').count()==1
+  assert not errors,errors
+  print('PASS local filter before limit, ticket conflict, offline keyboard, empty reset, unchanged profile',lang,width,flush=True)
+  p.context.close()
  b.close()
