@@ -35,6 +35,30 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(assets)))
   p.locator('#fb-dialog[open] .fb-onboard').wait_for()
   p.keyboard.press('Escape')
   p.locator('#fb-dialog[open]').wait_for(state='hidden')
+  result=p.evaluate("""()=>{
+    const old=state.festivals,days=state.fbTicketDays;
+    try{
+      const id="resurrection-fest-2027",local="cruilla-2027";
+      state.festivals={[id]:"ticket",[local]:"going"};
+      state.fbTicketDays={[id]:["2027-07-01"]};
+      const e=fbRadarListings.find(e=>e.artist==="Rodrigo Cuevas"&&e.date==="2027-07-01");
+      const plan={name:"QA",kind:"concert",start:e.date,end:e.date,city:e.city,status:"ticket"};
+      const pick=(event=e,agenda=agendaEvents())=>fbConcertPicks([event],fbProfile(),new Set(),new Set(),[],()=>true,1,agenda)[0];
+      const festival=agendaEvents().find(f=>f.id===id);
+      const note=(a,b)=>{const copy=document.createElement("div");fbAgendaTiming(copy,a,b,"","");return copy.querySelector(".ma-coincidence").textContent};
+      const text=note(plan,festival);
+      const other=pick({...e,date:"2027-07-02"}),near=pick({...e,date:catalog.find(f=>f.id===local).startDate});
+      state.fbTicketDays={};
+      const pending=pick();
+      const custom=fbPersonalFestivalEvents({...catalog.find(f=>f.id===local),place:"Recinto por confirmar"})[0];
+      return [pick(e,[festival]).travel?.city,other.conflict,near.conflict,pending.pending?.id,pending.conflict,
+       pick({...e,date:custom.start},[custom]).conflict,text,note(plan,pending.pending),note(festival,plan)]
+    }finally{state.festivals=old;state.fbTicketDays=days}
+  }""")
+  assert result[:6]==['Viveiro',0,1,'resurrection-fest-2027',0,1],result
+  warning={'es':'Revisa el desplazamiento','en':'Check travel time','fr':'Vérifiez le trajet','ca':'Revisa el desplaçament'}[lang]
+  assert warning in result[6] and 'Viveiro' in result[6] and warning not in result[7] and warning in result[8] and 'Barcelona' in result[8],result
+  print('PASS festival travel, city, selected day, pending day, unknown location',lang,flush=True)
   p.evaluate("""()=>{
     for(const id of ['fb-f1b561b72aaabc','fb-1682a80295fb46','fb-26ea99309083be'])
       if(!fbShowRadarSave(id,true))throw Error('bookmark');
