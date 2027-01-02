@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>FestiBolt LAB - IndexedDB contract</title>
+<h1>Prueba local de almacenamiento</h1><p>Solo datos ficticios. Sin llamadas a Supabase.</p>
+<pre id="result">RUNNING</pre>
+<script type="module">
+import {openIndexedDBOutbox,createImportOutbox} from "../import-outbox.mjs";
+const report=document.querySelector("#result");
+const A="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", P="festibolt-lab";
+const database="festibolt-cloud-contract-"+crypto.randomUUID();
+const check=(v,msg)=>{if(!v)throw Error(msg)};
+let a,b,c;
+try{
+  a=await openIndexedDBOutbox({name:database});b=await openIndexedDBOutbox({name:database});
+  const calls=[];let start,release;
+  const started=new Promise(resolve=>start=resolve);
+  const transport={accountId:A,projectRef:P,async write(op){
+    calls.push(structuredClone(op));
+    if(calls.length===1){start();return new Promise(resolve=>release=resolve)}
+    return {status:"applied",revision:"1",seq:"1",deleted:false}
+  }};
+  const queue=store=>createImportOutbox({store,transport,accountId:A,projectRef:P,getActiveScope:async()=>({accountId:A,projectRef:P})});
+  const one=queue(a),two=queue(b);
+  await one.enqueueCreates([{kind:"artist_preference",recordKey:"fixture",payload:{seen:true},eligibility:"new",remoteRevision:"0"}],
+    {confirmedAccountId:A,confirmedProjectRef:P});
+  const first=one.sendNext();await started;
+  check((await two.sendNext()).status==="busy","duplicate claim");
+  a.close();a=null;
+  c=await openIndexedDBOutbox({name:database});
+  const reopened=queue(c),state=await reopened.inspect();
+  check(state.rows[0].status==="in_flight","claim not durable");
+  await reopened.recoverInterrupted({confirm:true});
+  check((await reopened.retryUncertain(state.rows[0].operationId)).status==="applied","retry failed");
+  check(JSON.stringify(calls[0])===JSON.stringify(calls[1]),"retry payload changed");
+  release({status:"applied",revision:"1",seq:"1",deleted:false});
+  // Closing the original connection simulates loss of the tab. Its late acknowledgement
+  // cannot change the persisted receipt. The promise may reject because the db is closed.
+  await first.catch(()=>null);
+  check((await reopened.inspect()).totals.applied===1,"receipt lost");
+  report.textContent="PASS: persisted claim, cross-connection exclusion, recovery, immutable retry and receipt";
+}catch(e){report.textContent="FAIL: "+e.message;console.error(e)}
+finally{
+  a?.close();b?.close();c?.close();indexedDB.deleteDatabase(database);
+}
+</script></html>

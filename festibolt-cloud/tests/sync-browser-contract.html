@@ -1,0 +1,25 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>FestiBolt sync IndexedDB LAB</title>
+<h1>Contrato de sincronización IndexedDB</h1><p>Datos ficticios, prueba aislada con nombre de base aleatorio. Sin red.</p><pre id="result">Ejecutando…</pre>
+<script type="module">
+import {openIndexedDBOutbox} from "../import-outbox.mjs";
+import {createSyncEngine} from "../sync-engine.mjs";
+import {createDemoSyncServer,fixtureAccount,fixtureProject} from "../lab/demo-sync.mjs";
+const result=document.getElementById("result"),name="festibolt-sync-fixture-"+crypto.randomUUID();
+const server=createDemoSyncServer(),scope={accountId:fixtureAccount,projectRef:fixtureProject,getActiveScope:async()=>({accountId:fixtureAccount,projectRef:fixtureProject})};
+const opened=[];const log=[];
+const assert=(v,m)=>{if(!v)throw Error(m);log.push("PASS: "+m)};
+try{
+ const s1=await openIndexedDBOutbox({name}),s2=await openIndexedDBOutbox({name});opened.push(s1,s2);
+ const create=(store)=>createSyncEngine({store,transport:server.transport(fixtureAccount,"browser"),...scope});
+ const a=create(s1),b=create(s2);await a.pullPage();const q=await a.stage({kind:"artist_preference",recordKey:"fixture",reviewedRevision:"0",payload:{favorite:true}},{confirmed:true});
+ assert((await b.inspect()).queue[0].operationId===q.operationId,"otra conexión lee la operación duradera");
+ server.loseNext("browser");const sent=await Promise.all([a.sendNext(),b.sendNext()]);
+ assert(sent.some(x=>x.status==="uncertain"),"respuesta perdida queda incierta");
+ assert((await b.inspect()).queue[0].operationId===q.operationId,"no se crea otra operación");
+ s1.close();s2.close();const s3=await openIndexedDBOutbox({name});opened.push(s3);const restarted=create(s3);
+ assert((await restarted.retryUncertain(q.operationId)).revision==="1","reintento exacto tras reabrir IndexedDB");
+ assert((await restarted.inspect()).queue.length===0,"recibo persistido antes de vaciar cola");
+ result.textContent=log.join("\n")+"\nPASS TOTAL";
+}catch(e){result.textContent=log.join("\n")+"\nFAIL: "+e.message;document.title="FAIL · FestiBolt sync IndexedDB"}
+finally{opened.forEach(s=>s.close());const req=indexedDB.deleteDatabase(name);req.onerror=()=>{result.textContent+="\nAviso: no se pudo eliminar la base ficticia"}}
+</script></html>

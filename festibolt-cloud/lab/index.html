@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FestiBolt · Cuenta LAB</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1120;--panel:#141e30;--muted:#a9b8cb;--ink:#f4f7fb;--accent:#65e8d0;--line:#35445d;--danger:#ffb6b6}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% 5%,#183a47 0,transparent 48%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:520px;margin:auto;padding:36px 20px 60px}.brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:800;letter-spacing:-.7px}.bolt{display:grid;place-items:center;width:39px;height:39px;border-radius:11px;background:var(--accent);color:#082521;font-size:25px}.notice{font-size:13px;border:1px solid #41655f;color:#c0f6e8;background:#183331;border-radius:12px;padding:12px 15px;margin:22px 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 12px 40px #0003}h1{font-size:29px;letter-spacing:-.8px;line-height:1.15;margin:0 0 12px}p{color:var(--muted);margin:0 0 20px}label{display:block;font-weight:650;font-size:14px;margin:16px 0 6px}input,select,button{font:inherit;border-radius:9px}input,select{width:100%;padding:12px;background:#0d1626;border:1px solid var(--line);color:var(--ink)}button{cursor:pointer;border:none;font-weight:700;background:var(--accent);color:#072724;padding:12px 15px;width:100%;margin-top:16px}button.secondary{color:var(--ink);background:transparent;border:1px solid var(--line)}button:disabled{opacity:.5;cursor:wait}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9deee1;outline-offset:3px}.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.links button{flex:1;min-width:134px;font-size:14px}.status{margin-top:16px;color:#c9f9e9;white-space:pre-wrap;overflow-wrap:anywhere}.status:empty{display:none}.error{color:var(--danger)}small{display:block;color:var(--muted);font-size:13px;margin:8px 0}.identity{font-size:13px;overflow-wrap:anywhere;color:var(--muted);margin-bottom:18px}[hidden]{display:none!important}@media(max-width:380px){.panel{padding:18px}main{padding:24px 12px}}
+</style></head>
+<body><main>
+<header class="brand"><span class="bolt" aria-hidden="true">⚡</span>FestiBolt</header>
+<div class="notice"><strong>LAB · Datos ficticios</strong><br>Demostración local, sin Supabase ni envío de información. No introduzcas datos personales.</div>
+<section class="panel" id="access">
+<h1>Tu cuenta FestiBolt</h1><p>Prueba el acceso, la gestión de perfil y el cierre de sesión con dos cuentas de ejemplo.</p>
+<form id="signin"><label for="account">Cuenta de demostración</label><select id="account"><option value="alex@example.invalid">Alex · perfil en español</option><option value="sam@example.invalid">Sam · perfil en català</option></select><button type="submit">Entrar en la demo</button></form>
+<div class="links"><button type="button" class="secondary" id="register">Crear cuenta</button><button type="button" class="secondary" id="reset">Recuperar acceso</button></div>
+<small>El alta real estará disponible únicamente por invitación cuando se active el piloto.</small>
+</section>
+<section class="panel" id="profile" hidden><h1>Tu perfil</h1><div class="identity" id="identity"></div>
+<form id="profile-form"><label for="display-name">Nombre visible (ficticio)</label><input id="display-name" maxlength="60" required autocomplete="off"><label for="locale">Idioma</label><select id="locale"><option value="es">Español</option><option value="ca">Català</option><option value="en">English</option><option value="fr">Français</option></select><label for="visibility">Visibilidad del perfil</label><select id="visibility"><option value="private">Solo yo</option><option value="friends">Amistades aceptadas</option></select><small>Preferencia de la futura función Friends; actualmente no se comparte nada.</small><button type="submit" id="save">Guardar perfil de prueba</button></form>
+<button type="button" class="secondary" id="refresh" hidden>Volver a cargar el perfil</button><button type="button" class="secondary" id="logout">Cerrar sesión</button>
+</section>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<noscript>Activa JavaScript para probar la demo.</noscript>
+<p style="margin-top:18px"><a href="./community.html" style="color:var(--accent)">Demo de notificaciones, foro y moderación</a></p>
+<p style="margin-top:18px"><a href="./operations.html" style="color:var(--accent)">Demo de catálogo, privacidad y sincronización</a></p>
+</main><script type="module" src="./auth-ui.mjs"></script></body></html>
